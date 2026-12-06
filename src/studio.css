@@ -407,6 +407,23 @@
   border-color: color-mix(in oklab, var(--st-warn) 25%, transparent);
 }
 
+.st-ctrl--danger {
+  color: var(--st-err);
+  border-color: color-mix(in oklab, var(--st-err) 28%, transparent);
+  background: transparent;
+}
+
+.st-ctrl--danger:hover {
+  background: var(--st-err-soft);
+  border-color: color-mix(in oklab, var(--st-err) 45%, transparent);
+}
+
+.st-ctrl--danger.is-armed {
+  background: var(--st-err);
+  border-color: var(--st-err);
+  color: #ffffff;
+}
+
 .st-ctrl kbd {
   font: 500 11px/1 var(--font-mono);
   padding: 2px 5px;
@@ -898,6 +915,7 @@
 .st-drawer[hidden],
 .st-sel-bar[hidden],
 .st-toast[hidden],
+.st-ctrl[hidden],
 #pill-en-hint[hidden] {
   display: none !important;
 }
@@ -946,6 +964,7 @@
   cursor: pointer;
 }
 
+.st-saved-item__edit,
 .st-saved-item__del {
   appearance: none;
   border: 0;
@@ -957,8 +976,43 @@
   cursor: pointer;
 }
 
+.st-saved-item__edit:hover {
+  color: var(--st-ink);
+  background: var(--st-surface-2);
+}
+
 .st-saved-item__del:hover {
   color: var(--st-err);
+  background: var(--st-err-soft);
+}
+
+.st-saved-empty {
+  font-size: 13px;
+  color: var(--st-muted);
+  padding: 6px 0 2px;
+}
+
+.st-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 4px;
+  font-family: var(--font-text);
+}
+
+.st-empty__title {
+  margin: 0;
+  font: 500 17px/1.35 var(--font-display);
+  color: var(--st-ink);
+}
+
+.st-empty__desc {
+  margin: 0;
+  font: 400 14px/1.5 var(--font-text);
+  color: var(--st-muted);
+  max-width: 46ch;
 }
 
 .st-form-grid {
@@ -984,6 +1038,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 32px;
 }
 
 .st-field input,
