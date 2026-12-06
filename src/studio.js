@@ -523,7 +523,7 @@ let activeSpeakTimer = null;
 let speechToken = 0;
 let isSpeakingSentence = false;
 
-const lastCaretStyle = { transform: "", height: "", opacity: "", pillTransform: "", pillOpacity: "" };
+const lastCaretStyle = { transform: "", height: "", opacity: "" };
 const inFlightWordTranslations = new Set();
 const el = {};
 
@@ -534,9 +534,6 @@ function cacheElements() {
     arena: "typing-wrapper",
     mobileInput: "mobile-typing-input",
     caret: "smooth-caret",
-    floatingPill: "floating-word-pill",
-    pillVnText: "pill-vn-text",
-    pillEnHint: "pill-en-hint",
     progressBar: "essay-progress-bar",
     statWpm: "stat-wpm",
     statAcc: "stat-accuracy",
@@ -899,11 +896,8 @@ function clearActiveEssay() {
   el.targetWordEn.textContent = "—";
   el.targetWordVn.textContent = "Chưa có bài viết";
   el.wordLengthBadge.textContent = "0 ký tự";
-  el.floatingPill.style.opacity = "0";
-  el.pillEnHint.hidden = true;
   el.caret.style.opacity = "0";
   lastCaretStyle.opacity = "0";
-  lastCaretStyle.pillOpacity = "0";
   el.wordsBreakdownContainer.replaceChildren();
 
   renderEmptyArenaState();
@@ -1479,10 +1473,6 @@ function updateCharSpansVisuals() {
 }
 
 function setCaretAndPillHidden() {
-  if (el.floatingPill && lastCaretStyle.pillOpacity !== "0") {
-    el.floatingPill.style.opacity = "0";
-    lastCaretStyle.pillOpacity = "0";
-  }
   if (el.caret && lastCaretStyle.opacity !== "0") {
     el.caret.style.opacity = "0";
     lastCaretStyle.opacity = "0";
@@ -1522,22 +1512,6 @@ function updateCaretAndPillPosition() {
   const caretY = spanRect.top - originTop + 2;
   const caretH = Math.max(20, spanRect.height - 4);
 
-  let pillX = 0;
-  let pillY = 0;
-  let showPill = false;
-
-  if (activeWordWrapper) {
-    const wordRect = activeWordWrapper.getBoundingClientRect();
-    const pillW = el.floatingPill.offsetWidth || 120;
-    const pillH = el.floatingPill.offsetHeight || 26;
-    const arenaInnerW = el.arena.clientWidth;
-
-    const rawCenterX = wordRect.left + wordRect.width / 2 - originLeft - pillW / 2;
-    pillX = Math.min(Math.max(10, rawCenterX), Math.max(10, arenaInnerW - pillW - 10));
-    pillY = Math.max(4, wordRect.top - originTop - pillH - 6);
-    showPill = true;
-  }
-
   const relBottom = spanRect.bottom - arenaRect.top;
   const relTop = spanRect.top - arenaRect.top;
   const arenaViewH = el.arena.clientHeight;
@@ -1557,18 +1531,6 @@ function updateCaretAndPillPosition() {
   if (lastCaretStyle.height !== nextCaretHeight) {
     el.caret.style.height = nextCaretHeight;
     lastCaretStyle.height = nextCaretHeight;
-  }
-
-  if (showPill) {
-    const nextPillTransform = `translate3d(${pillX.toFixed(1)}px, ${pillY.toFixed(1)}px, 0)`;
-    if (lastCaretStyle.pillTransform !== nextPillTransform) {
-      el.floatingPill.style.transform = nextPillTransform;
-      lastCaretStyle.pillTransform = nextPillTransform;
-    }
-    if (lastCaretStyle.pillOpacity !== "1") {
-      el.floatingPill.style.opacity = "1";
-      lastCaretStyle.pillOpacity = "1";
-    }
   }
 
   if (activeWordWrapper && activeWordWrapper !== prevActiveWordWrapper) {
@@ -1656,7 +1618,6 @@ function updateWordRecognitionCard() {
   if (isSentDone) {
     const wordCount = currentSentence.words.filter((w) => w.isWord).length;
     el.wordLengthBadge.textContent = `${wordCount} từ đã gõ`;
-    el.pillEnHint.hidden = true;
     el.targetWordEn.textContent = "✓ Đã gõ xong";
     el.targetWordVn.textContent =
       "Câu này đã hoàn thành. Nhấn › để tiếp tục hoặc Làm lại (Esc) nếu muốn gõ lại.";
@@ -1671,21 +1632,6 @@ function updateWordRecognitionCard() {
 
   if (activeWordObj.isWord) {
     const meaning = activeWordObj.meaning || lookupMeaning(activeWordObj.text);
-    el.pillVnText.textContent = meaning;
-
-    // Floating pill: ONLY show the 1 current hinted character — NEVER the full word!
-    const curCharItem = state.flatChars[state.currentCharIndex];
-    if (
-      curCharItem &&
-      curCharItem.wordIndex === state.currentWordIndex &&
-      isCharCurrentlyHinted(curCharItem, state.currentCharIndex, currentSentence.words)
-    ) {
-      el.pillEnHint.textContent = `Chữ: ${curCharItem.char}`;
-      el.pillEnHint.hidden = false;
-    } else {
-      el.pillEnHint.hidden = true;
-    }
-
     el.targetWordEn.textContent = getMaskedWordDisplay(
       activeWordObj,
       state.currentSentenceIndex,
@@ -1693,8 +1639,6 @@ function updateWordRecognitionCard() {
     );
     el.targetWordVn.textContent = meaning;
   } else {
-    el.pillVnText.textContent = "Dấu câu";
-    el.pillEnHint.hidden = true;
     el.targetWordEn.textContent = activeWordObj.text;
     el.targetWordVn.textContent = "Tự động bỏ qua dấu";
   }

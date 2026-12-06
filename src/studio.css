@@ -636,35 +636,6 @@
   animation: st-caret-blink 1.05s infinite ease-in-out;
 }
 
-/* 120FPS Floating Meaning Pill (GPU transform only - NO left/top transition) */
-#floating-word-pill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transform: translate3d(0, 0, 0);
-  will-change: transform, opacity;
-  transition: transform 85ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 120ms ease;
-  pointer-events: none;
-  z-index: 20;
-  white-space: nowrap;
-  background: var(--st-vn-bg);
-  color: var(--st-vn-ink);
-  font: 500 12px/1.2 var(--font-text);
-  padding: 5px 11px;
-  border-radius: 99px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.28);
-}
-
-#pill-en-hint {
-  font-family: var(--font-mono);
-  color: #f5b642;
-  border-left: 1px solid rgb(255 255 255 / 0.22);
-  padding-left: 6px;
-}
-
 /* Essay Display & Pre-rendered Character Spans */
 #essay-display {
   position: relative;
@@ -1227,8 +1198,7 @@
 .st-audio-pop[hidden],
 .st-sel-bar[hidden],
 .st-toast[hidden],
-.st-ctrl[hidden],
-#pill-en-hint[hidden] {
+.st-ctrl[hidden] {
   display: none !important;
 }
 
