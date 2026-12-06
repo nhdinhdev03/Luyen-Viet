@@ -216,22 +216,31 @@
           <!-- Left: Typing Pane -->
           <div class="st-main">
             <div class="st-subbar">
-              <div class="st-stepper">
+              <div id="sentence-stepper" class="st-stepper">
                 <button type="button" id="btn-prev-sent" aria-label="Câu trước" title="Câu trước (Mũi tên trái)">‹</button>
-                <span>Câu <strong id="current-sentence-num">1</strong>/<span id="total-sentences-num">8</span></span>
+                <span>Câu <strong id="current-sentence-num">0</strong>/<span id="total-sentences-num">0</span></span>
                 <button type="button" id="btn-next-sent" aria-label="Câu tiếp theo" title="Câu tiếp theo (Mũi tên phải)">›</button>
                 <span id="sentence-progress-percent" class="st-stepper__pct">0%</span>
               </div>
 
               <div class="st-ribbon__group">
-                <button type="button" id="reader-accent" class="st-ctrl" title="Đổi giọng đọc Anh-Mỹ hoặc Anh-Anh">
-                  Giọng <strong id="reader-accent-label">US</strong>
+                <button type="button" id="reader-accent" class="st-ctrl st-ctrl--voice" aria-haspopup="dialog" aria-expanded="false" aria-controls="voice-audio-popover" title="Chọn giọng đọc đa dạng (US, UK, AU, tự nhiên) và chỉnh âm thanh">
+                  <span>Giọng</span>
+                  <strong id="reader-accent-label">US</strong>
+                  <span class="st-ctrl__chev" aria-hidden="true">▾</span>
                 </button>
-                <button type="button" id="btn-speak-rate" class="st-ctrl" title="Đổi tốc độ đọc">
-                  <span id="rate-label">0.9x</span>
-                </button>
-                <button type="button" id="btn-speak-sentence" class="st-ctrl" title="Nghe cả câu tiếng Anh (Ctrl+S)">
-                  <span>Nghe câu</span><kbd>Ctrl+S</kbd>
+                <select id="select-speak-rate" class="st-select" aria-label="Tốc độ đọc tiếng Anh" title="Chọn tốc độ đọc (0.5x – 2.0x)">
+                  <option value="0.5">0.5x</option>
+                  <option value="0.75">0.75x</option>
+                  <option value="0.9">0.9x</option>
+                  <option value="1" selected>1.0x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                  <option value="1.75">1.75x</option>
+                  <option value="2">2.0x</option>
+                </select>
+                <button type="button" id="btn-speak-sentence" class="st-ctrl" title="Nghe hoặc dừng đọc cả câu tiếng Anh (Ctrl+S)">
+                  <span id="speak-sentence-label">Nghe câu</span><kbd>Ctrl+S</kbd>
                 </button>
                 <button type="button" id="btn-word-hint" class="st-ctrl st-ctrl--hint" title="Gợi ý đúng 1 ký tự đang gõ (Phím Tab)">
                   <span>Gợi ý 1 chữ</span><kbd>Tab</kbd>
@@ -294,12 +303,56 @@
           </div>
         </div>
 
+        <!-- In-Studio Voice & Audio Settings Popover -->
+        <div id="voice-audio-popover" class="st-audio-pop" role="dialog" aria-label="Cài đặt giọng đọc và tốc độ âm thanh" hidden>
+          <div class="st-audio-pop__head">
+            <strong>Giọng đọc &amp; tốc độ âm thanh</strong>
+            <div class="st-audio-pop__head-acts">
+              <button type="button" id="btn-test-voice" class="st-ctrl">Nghe thử</button>
+              <button type="button" id="btn-close-audio-pop" class="st-ctrl" aria-label="Đóng bảng âm thanh">Đóng</button>
+            </div>
+          </div>
+
+          <div class="st-audio-pop__section">
+            <span class="st-audio-pop__label">Tốc độ đọc (0.5x – 2.0x)</span>
+            <div id="audio-rate-chips" class="st-audio-chips" role="group" aria-label="Chọn nhanh tốc độ đọc"></div>
+          </div>
+
+          <div class="st-audio-pop__section">
+            <span class="st-audio-pop__label">Vùng giọng tiếng Anh</span>
+            <div id="audio-accent-chips" class="st-audio-chips" role="group" aria-label="Lọc giọng theo vùng miền"></div>
+          </div>
+
+          <div class="st-audio-pop__section">
+            <div class="st-audio-pop__row-head">
+              <span class="st-audio-pop__label">Chọn giọng đọc phù hợp</span>
+              <span id="audio-voice-count" class="st-audio-pop__meta">Tự động chọn giọng tự nhiên</span>
+            </div>
+            <div id="audio-voice-list" class="st-voice-list" role="listbox" aria-label="Danh sách giọng đọc"></div>
+          </div>
+
+          <div class="st-audio-pop__foot">
+            <div class="st-audio-pop__pitch">
+              <span class="st-audio-pop__label">Âm sắc</span>
+              <div id="audio-pitch-chips" class="st-audio-chips" role="group" aria-label="Chọn cao độ giọng đọc">
+                <button type="button" class="st-audio-chip" data-pitch="0.92">Trầm</button>
+                <button type="button" class="st-audio-chip is-active" data-pitch="1">Chuẩn</button>
+                <button type="button" class="st-audio-chip" data-pitch="1.08">Sáng</button>
+              </div>
+            </div>
+            <label class="st-audio-check">
+              <input type="checkbox" id="chk-auto-speak-done" checked>
+              <span>Tự đọc khi xong câu</span>
+            </label>
+          </div>
+        </div>
+
         <!-- In-Studio Selection Audio Popover -->
         <div id="selection-audio-toolbar" class="st-sel-bar" role="toolbar" aria-label="Nghe đoạn tiếng Anh đã chọn" hidden>
           <div id="selection-audio-preview" class="st-sel-bar__text"></div>
           <div class="st-sel-bar__btns">
             <button type="button" id="selection-play" class="st-ctrl st-ctrl--accent">Nghe đoạn chọn</button>
-            <button type="button" id="selection-play-slow" class="st-ctrl">Chậm 0.7x</button>
+            <button type="button" id="selection-play-slow" class="st-ctrl">Chậm 0.5x</button>
             <button type="button" id="selection-stop" class="st-ctrl" aria-label="Dừng đọc">Dừng</button>
             <button type="button" id="selection-close" class="st-ctrl" aria-label="Đóng thanh nghe">Đóng</button>
           </div>
