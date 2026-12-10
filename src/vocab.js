@@ -182,6 +182,27 @@ function clearDeckProgress(deckId) {
   } catch {}
 }
 
+const VI_DIACRITIC_RE =
+  /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i;
+
+// Common ASCII-only Vietnamese words (strictly excluding common English words)
+const VI_ASCII_STARTERS = new Set([
+  "xin", "theo", "khong", "nguoi", "cong", "viec", "thoi", "quen", "tien", "tieu",
+  "hoc", "ngay", "nha", "nhieu", "rat", "nhung", "cac", "cai", "su", "trong", "ngoai",
+  "tren", "duoi", "truoc", "sau", "khi", "neu", "tuy", "cho", "cua", "voi", "nhu",
+  "thay", "khien", "giup", "tao", "tang", "giam", "giu", "mang", "dua", "gui", "nhan",
+  "mua", "tra", "doc", "viet", "nghe", "noi", "xem", "tim", "biet", "hieu", "nghi",
+  "chon", "dong", "chay", "dung", "ngoi", "uong", "ngu", "choi", "thich", "yeu",
+  "ghet", "muon", "phai", "nen", "dang", "chua", "hoan", "thanh", "phat", "trien",
+  "giai", "quyet", "thien", "kiem", "soat", "tiet", "giao", "duc", "kinh", "truong",
+  "hoi", "suc", "khoe", "hoa", "gia", "dinh", "cuoc", "song", "thong", "quan", "trong",
+  "thuong", "xuyen", "luon", "doi", "luoi", "bieng", "thu", "gian", "thoai", "mai",
+  "nhanh", "cham", "khac", "giong", "chung", "rieng", "chinh", "phu", "moi", "tot",
+  "xau", "vui", "buon", "kho", "cao", "thap", "dai", "ngan", "gan", "sai", "hay",
+  "hoac", "va", "la", "co", "di", "lam", "len", "xuong", "vao", "qua", "lai", "tai",
+  "boi", "tu", "den", "ve", "mot", "hai", "bon", "bay", "tam", "chin", "muoi", "chao",
+]);
+
 /* ---------------- Bulk Import Parser ---------------- */
 function unescapeCustomSep(str) {
   return String(str || "")
@@ -195,7 +216,7 @@ function getSelectedRadioValue(name, fallback) {
 }
 
 function resolveDelimiters() {
-  const termMode = getSelectedRadioValue("vc-term-sep", "tab");
+  const termMode = getSelectedRadioValue("vc-term-sep", "auto");
   const cardMode = getSelectedRadioValue("vc-card-sep", "newline");
 
   let termSep = "\t";
@@ -244,11 +265,126 @@ function splitCsvFirstColumn(line) {
   return [col1, col2];
 }
 
-function parseImportText(rawText) {
-  const normalized = String(rawText || "").replace(/\r\n?/g, "\n");
-  if (!normalized.trim()) return { items: [], skipped: 0, termMode: "tab" };
+function splitEnViBoundary(line) {
+  const tokens = line.trim().split(/\s+/).filter(Boolean);
+  if (tokens.length < 2) return null;
 
-  const { termMode, termSep, cardSep } = resolveDelimiters();
+  const viFlags = tokens.map((t) => VI_DIACRITIC_RE.test(t));
+  const firstViIdx = viFlags.indexOf(true);
+  const lastViIdx = viFlags.lastIndexOf(true);
+  const firstClean = tokens[0].replace(/[^a-zA-Z]/g, "").toLowerCase();
+  const startsWithVi =
+    firstViIdx === 0 ||
+    (firstViIdx === 1 && Boolean(firstClean) && VI_ASCII_STARTERS.has(firstClean));
+
+  // Case B (checked before A when Vietnamese clearly starts the line, e.g. "Xin chào Hello", "Theo kịp keep up")
+  if (startsWithVi && lastViIdx >= 0 && lastViIdx < tokens.length - 1) {
+    let splitIdx = lastViIdx + 1;
+    while (splitIdx < tokens.length - 1) {
+      const cur = tokens[splitIdx].replace(/[^a-zA-Z]/g, "").toLowerCase();
+      if (cur && VI_ASCII_STARTERS.has(cur)) splitIdx++;
+      else break;
+    }
+    return [tokens.slice(0, splitIdx).join(" "), tokens.slice(splitIdx).join(" ")];
+  }
+
+  // Case A: English first, Vietnamese second (e.g. "Hello Xin chào", "keep up Theo kịp tiến độ")
+  if (firstViIdx >= 1) {
+    let splitIdx = firstViIdx;
+    while (splitIdx > 1) {
+      const prev = tokens[splitIdx - 1];
+      const cleanPrev = prev.replace(/[^a-zA-Z]/g, "").toLowerCase();
+      if (/^[A-Z]/.test(prev) && prev !== "I") {
+        splitIdx--;
+        break;
+      }
+      if (cleanPrev && VI_ASCII_STARTERS.has(cleanPrev)) {
+        splitIdx--;
+      } else {
+        break;
+      }
+    }
+    return [tokens.slice(0, splitIdx).join(" "), tokens.slice(splitIdx).join(" ")];
+  }
+
+  // Case C: Pure ASCII without diacritics (e.g. "Hello Xin chao", "keep up theo kip", "hello hi")
+  for (let i = 1; i < tokens.length; i++) {
+    const clean = tokens[i].replace(/[^a-zA-Z]/g, "").toLowerCase();
+    if (clean && VI_ASCII_STARTERS.has(clean)) {
+      return [tokens.slice(0, i).join(" "), tokens.slice(i).join(" ")];
+    }
+  }
+  for (let i = 1; i < tokens.length; i++) {
+    if (/^[A-Z]/.test(tokens[i]) && tokens[i] !== "I") {
+      return [tokens.slice(0, i).join(" "), tokens.slice(i).join(" ")];
+    }
+  }
+
+  // Final fallback for simple 2+ word space-separated input
+  return [tokens[0], tokens.slice(1).join(" ")];
+}
+
+function smartSplitLine(rawLine) {
+  // Strip optional list prefixes like "1. ", "2) ", "• ", "- "
+  const cleaned = rawLine.replace(/^\s*(?:\d+[.)]\s+|[•*]\s+|-\s+)/, "");
+  const trimmed = cleaned.trim();
+  if (!trimmed) return null;
+
+  // 1. Tab (Excel / Google Sheets / Quizlet)
+  const tabIdx = cleaned.indexOf("\t");
+  if (tabIdx > 0) {
+    return [cleaned.slice(0, tabIdx), cleaned.slice(tabIdx + 1)];
+  }
+
+  // 2. Spaced dash / en-dash / em-dash ("keep up - Theo kịp")
+  const dashMatch = trimmed.match(/^(.*?)\s+[-–—]\s+(.*)$/);
+  if (dashMatch && dashMatch[1].trim() && dashMatch[2].trim()) {
+    return [dashMatch[1], dashMatch[2]];
+  }
+
+  // 3. Colon ("keep up: Theo kịp")
+  const colonMatch = trimmed.match(/^([^:]+?)\s*:\s+(.+)$/);
+  if (colonMatch) {
+    return [colonMatch[1], colonMatch[2]];
+  }
+
+  // 4. Pipe or equals ("keep up | Theo kịp", "keep up = Theo kịp")
+  const pipeEqMatch = trimmed.match(/^([^|=]+?)\s*[|=]\s*(.+)$/);
+  if (pipeEqMatch && pipeEqMatch[1].trim() && pipeEqMatch[2].trim()) {
+    return [pipeEqMatch[1], pipeEqMatch[2]];
+  }
+
+  // 5. Multiple spaces ("Hello   Xin chào")
+  const multiSpaceMatch = trimmed.match(/^(.*?)\s{2,}(.+)$/);
+  if (multiSpaceMatch && multiSpaceMatch[1].trim() && multiSpaceMatch[2].trim()) {
+    return [multiSpaceMatch[1], multiSpaceMatch[2]];
+  }
+
+  // 6. Comma / CSV (avoid splitting a comma inside a Vietnamese meaning like "be laid back Thư giãn, thoải mái")
+  if (trimmed.includes(",")) {
+    const csvPair = splitCsvFirstColumn(trimmed);
+    if (csvPair) {
+      const leftClean = csvPair[0].trim();
+      const rightClean = csvPair[1].trim();
+      const leftMixesEnVi =
+        VI_DIACRITIC_RE.test(leftClean) && /\b[a-zA-Z]{2,}\b/.test(leftClean) && leftClean.split(/\s+/).length >= 3;
+      if (leftClean && rightClean && !leftMixesEnVi) {
+        return [leftClean, rightClean];
+      }
+    }
+  }
+
+  // 7. Smart English <-> Vietnamese space boundary ("Hello Xin chào", "keep up Theo kịp...")
+  return splitEnViBoundary(trimmed);
+}
+
+function parseImportText(rawText, overrideTermMode = null) {
+  const normalized = String(rawText || "").replace(/\r\n?/g, "\n");
+  if (!normalized.trim()) return { items: [], skipped: 0, termMode: overrideTermMode || "auto" };
+
+  const resolved = resolveDelimiters();
+  const termMode = overrideTermMode || resolved.termMode;
+  const { termSep, cardSep } = resolved;
   const rawCards = normalized.split(cardSep);
   const items = [];
   let skipped = 0;
@@ -260,7 +396,14 @@ function parseImportText(rawText) {
     let left = "";
     let right = "";
 
-    if (termMode === "comma") {
+    if (termMode === "auto") {
+      const pair = smartSplitLine(rawLine);
+      if (!pair) {
+        skipped++;
+        return;
+      }
+      [left, right] = pair;
+    } else if (termMode === "comma") {
       const pair = splitCsvFirstColumn(trimmed);
       if (!pair) {
         skipped++;
@@ -317,12 +460,28 @@ function renderImportPreview() {
     msg.className = "st-saved-empty";
     if (!raw.trim()) {
       msg.textContent =
-        "Dán dữ liệu dạng «Từ [Tab] Nghĩa» mỗi thẻ một dòng để xem trước ngay tại đây.";
-    } else if (termMode === "tab" && !raw.includes("\t")) {
+        "Dán dữ liệu từ Excel/Word/Docs hoặc nhập trực tiếp (vd: «Hello Xin chào», «keep up - Theo kịp», «Từ [Tab] Nghĩa»).";
+    } else if (termMode !== "auto") {
+      const autoAttempt = parseImportText(raw, "auto");
       msg.textContent =
-        "Chưa thấy ký tự Tab trong dữ liệu đã dán — thử chọn dấu phân cách Phẩy (,), Hai chấm (:) hoặc Gạch ngang ( - ) ở trên.";
+        termMode === "tab" && !raw.includes("\t")
+          ? "Chưa thấy ký tự Tab (phím Tab) trong dữ liệu — bạn đang ngăn cách bằng dấu cách hoặc ký tự khác. "
+          : "Chưa tách được cặp Từ – Nghĩa nào với dấu phân cách hiện tại. ";
+      if (autoAttempt.items.length > 0) {
+        const autoBtn = document.createElement("button");
+        autoBtn.type = "button";
+        autoBtn.className = "st-ctrl";
+        autoBtn.style.marginLeft = "6px";
+        autoBtn.textContent = `Chuyển sang Tự động (${autoAttempt.items.length} thẻ)`;
+        autoBtn.addEventListener("click", () => {
+          const autoRadio = vel.importDrawer?.querySelector('input[name="vc-term-sep"][value="auto"]');
+          if (autoRadio) autoRadio.checked = true;
+          renderImportPreview();
+        });
+        msg.appendChild(autoBtn);
+      }
     } else {
-      msg.textContent = "Chưa tách được cặp Từ – Nghĩa nào với dấu phân cách hiện tại.";
+      msg.textContent = "Mỗi dòng cần gồm cả Từ/Cụm và Nghĩa (vd: «Hello Xin chào» hoặc «keep up - Theo kịp»).";
     }
     vel.previewList.appendChild(msg);
     return;
@@ -1315,5 +1474,22 @@ export function initVocabStudio(studioBridge) {
       }
     },
     openImport: () => openImportDrawer(true),
+    reloadFromStorage() {
+      vState.autoRead = true;
+      loadDecksFromStorage();
+      syncVocabModeButtons();
+      if (vState.decks.length > 0) {
+        const keep =
+          vState.decks.find((d) => d.id === vState.currentDeckId) || vState.decks[0];
+        loadDeck(keep, true);
+        closeImportDrawer();
+      } else {
+        loadDeck(null, false);
+      }
+    },
+    getStats() {
+      const totalWords = vState.decks.reduce((sum, d) => sum + (d.items?.length || 0), 0);
+      return { deckCount: vState.decks.length, totalWords };
+    },
   };
 }

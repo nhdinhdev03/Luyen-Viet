@@ -48,6 +48,7 @@
   <link rel="stylesheet" href="assets/ui/chat/fragment.css">
   <link rel="stylesheet" href="assets/diagrams/diagram.css">
   <link rel="stylesheet" href="src/studio.css">
+  <link rel="stylesheet" href="src/summit.css">
 
   <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
   <script src="assets/backgrounds/backgrounds.js"></script>
@@ -83,13 +84,13 @@
               <p class="t-label">Nghe và dịch</p>
               <a href="#features">Bôi đen nghe phát âm<span>Giọng Anh-Mỹ và Anh-Anh</span></a>
               <a href="#studio" data-open-library>Thêm bài essay mới<span>Tự động tách câu và dịch Việt</span></a>
+              <a href="#statement">Phương pháp học<span>Rèn trí nhớ cơ tay &amp; phản xạ</span></a>
             </div>
           </div>
         </div>
       </div>
       <div class="nav__item"><a class="nav__link" href="#studio" data-open-vocab>Học từ vựng</a></div>
       <div class="nav__item"><a class="nav__link" href="#features">Tính năng</a></div>
-      <div class="nav__item"><a class="nav__link" href="#statement">Phương pháp</a></div>
       <div class="nav__item"><a class="nav__link" href="#faq">Hỏi đáp</a></div>
     </nav>
     <div class="nav__actions">
@@ -165,26 +166,45 @@
   <section class="section" id="studio" style="--h: 1; --hm: 2" aria-labelledby="studio-h">
     <div class="wrap">
       <div class="grid studio-head">
-        <h2 id="studio-h" class="span-5">Phòng luyện viết essay trực tiếp</h2>
-        <p class="span-6 start-7">Nhấp vào khung chữ bên dưới để gõ ngay, hoặc bôi đen bất kỳ cụm từ nào để nghe phát âm tiếng Anh gốc.</p>
+        <h2 id="studio-h" class="span-5">Không gian tự học tiếng Anh theo Unit</h2>
+        <p class="span-6 start-7">Học từ &amp; cụm theo Unit (SRS), áp dụng vào bài viết 5 bước, luyện đề có đồng hồ, luyện gõ essay và ôn lại lỗi hay sai ngay trên trình duyệt.</p>
       </div>
 
-      <div class="ui ui-studio fill" data-visual id="studio-app" role="region" aria-label="Không gian luyện viết essay và học từ vựng tương tác">
+      <div class="ui ui-studio fill" data-visual id="studio-app" role="region" aria-label="Không gian tự học tiếng Anh theo Unit, từ vựng, viết và luyện đề">
         <!-- Studio Mode Switcher Bar -->
         <div class="st-modebar">
-          <div class="st-seg st-seg--mode" role="tablist" aria-label="Chọn không gian học">
-            <button type="button" id="tab-studio-essay" role="tab" aria-selected="true" aria-controls="panel-essay" class="is-active">Luyện gõ Essay</button>
-            <button type="button" id="tab-studio-vocab" role="tab" aria-selected="false" aria-controls="panel-vocab">Học từ vựng</button>
+          <div class="st-seg st-seg--mode" role="tablist" aria-label="Chọn phân hệ học">
+            <button type="button" id="tab-studio-summit" role="tab" aria-selected="true" aria-controls="panel-summit-hub" class="is-active">Tổng quan &amp; Unit</button>
+            <button type="button" id="tab-studio-vmaster" role="tab" aria-selected="false" aria-controls="panel-summit-vocab">Vocabulary Master</button>
+            <button type="button" id="tab-studio-writing" role="tab" aria-selected="false" aria-controls="panel-summit-writing">Writing Studio</button>
+            <button type="button" id="tab-studio-exam" role="tab" aria-selected="false" aria-controls="panel-summit-exam">Ôn tập &amp; Luyện đề</button>
+            <button type="button" id="tab-studio-essay" role="tab" aria-selected="false" aria-controls="panel-essay">Luyện gõ Essay</button>
+            <button type="button" id="tab-studio-vocab" role="tab" aria-selected="false" aria-controls="panel-vocab">Từ nhanh</button>
           </div>
           <div class="st-ribbon__group">
+            <button type="button" id="btn-open-sync" class="st-ctrl" title="Sao lưu hoặc đồng bộ toàn bộ Unit, từ vựng, bài viết và tiến độ giữa các thiết bị">
+              Đồng bộ
+            </button>
             <button type="button" id="btn-theme-toggle" class="st-ctrl" aria-label="Đổi nền sáng hoặc tối cho phòng học" title="Đổi nền sáng/tối khung học">
               Nền gõ
             </button>
           </div>
         </div>
 
-        <!-- TAB PANEL 1: ESSAY TYPING STUDIO -->
-        <div id="panel-essay" class="st-tab-panel" role="tabpanel" aria-labelledby="tab-studio-essay">
+        <!-- TAB PANEL: 1. SUMMIT 2 UNIT HUB & HOME -->
+        <div id="panel-summit-hub" class="st-tab-panel" role="tabpanel" aria-labelledby="tab-studio-summit"></div>
+
+        <!-- TAB PANEL: 2. VOCABULARY MASTER (SRS + 5 STAGES) -->
+        <div id="panel-summit-vocab" class="st-tab-panel" role="tabpanel" aria-labelledby="tab-studio-vmaster" hidden></div>
+
+        <!-- TAB PANEL: 3. WRITING STUDIO (5 STEPS + DIFF + RUBRIC) -->
+        <div id="panel-summit-writing" class="st-tab-panel" role="tabpanel" aria-labelledby="tab-studio-writing" hidden></div>
+
+        <!-- TAB PANEL: 4. PRACTICE & TIMED EXAMS -->
+        <div id="panel-summit-exam" class="st-tab-panel" role="tabpanel" aria-labelledby="tab-studio-exam" hidden></div>
+
+        <!-- TAB PANEL 5: ESSAY TYPING STUDIO -->
+        <div id="panel-essay" class="st-tab-panel" role="tabpanel" aria-labelledby="tab-studio-essay" hidden>
           <!-- GPU scaleX Progress Hairline -->
           <div class="st-progress-track" aria-hidden="true">
             <div id="essay-progress-bar" class="st-progress-bar"></div>
@@ -560,14 +580,15 @@
             </div>
 
             <div class="st-field">
-              <textarea id="vc-import-textarea" class="is-mono vc-import-textarea" rows="6" placeholder="Từ 1&#9;Định nghĩa 1&#10;Từ 2&#9;Định nghĩa 2&#10;Từ 3&#9;Định nghĩa 3"></textarea>
+              <textarea id="vc-import-textarea" class="is-mono vc-import-textarea" rows="6" placeholder="Từ 1&#9;Định nghĩa 1&#10;keep up - Theo kịp tiến độ công việc&#10;Hello Xin chào"></textarea>
             </div>
 
-            <!-- Delimiter Options (Quizlet Import style) -->
+            <!-- Delimiter Options (Quizlet Import style + Smart Auto) -->
             <div class="vc-delim-grid">
               <fieldset class="vc-delim-group">
                 <legend>Giữa thuật ngữ và định nghĩa</legend>
-                <label class="vc-radio"><input type="radio" name="vc-term-sep" value="tab" checked><span>Tab</span></label>
+                <label class="vc-radio"><input type="radio" name="vc-term-sep" value="auto" checked><span>Tự động</span></label>
+                <label class="vc-radio"><input type="radio" name="vc-term-sep" value="tab"><span>Tab</span></label>
                 <label class="vc-radio"><input type="radio" name="vc-term-sep" value="comma"><span>Phẩy (,)</span></label>
                 <label class="vc-radio"><input type="radio" name="vc-term-sep" value="colon"><span>Hai chấm (:)</span></label>
                 <label class="vc-radio"><input type="radio" name="vc-term-sep" value="dash"><span>Gạch ngang ( - )</span></label>
@@ -648,6 +669,53 @@
               <input type="checkbox" id="chk-auto-speak-done" checked>
               <span>Tự đọc khi xong câu</span>
             </label>
+          </div>
+        </div>
+
+        <!-- Shared Cross-Device Sync & Backup Drawer -->
+        <div id="modal-sync" class="st-drawer" role="dialog" aria-labelledby="sync-drawer-title" hidden>
+          <div class="st-drawer__head">
+            <div>
+              <h3 id="sync-drawer-title" class="st-drawer__title">Đồng bộ &amp; sao lưu đa thiết bị</h3>
+            </div>
+            <button type="button" id="btn-close-sync" class="st-ctrl">Đóng</button>
+          </div>
+
+          <div class="st-sync-summary" id="sync-data-summary">Đang thống kê dữ liệu…</div>
+
+          <div class="st-sync-grid">
+            <div class="st-sync-card">
+              <h4>Cách 1: Tệp sao lưu (.json)</h4>
+              <p>Tải toàn bộ bài essay, bộ từ vựng, tiến độ học và cài đặt giọng đọc ra tệp để chép sang máy khác.</p>
+              <div class="st-ribbon__group">
+                <button type="button" id="btn-sync-export-file" class="st-ctrl st-ctrl--accent">Tải tệp đồng bộ (.json)</button>
+                <input type="file" id="sync-file-input" accept=".json,application/json" hidden>
+                <button type="button" id="btn-sync-import-file" class="st-ctrl">Nhập từ tệp (.json)</button>
+              </div>
+            </div>
+
+            <div class="st-sync-card">
+              <h4>Cách 2: Mã đồng bộ nhanh</h4>
+              <p>Sao chép mã gửi qua Zalo / Ghi chú rồi dán trên điện thoại hoặc máy tính khác để gộp dữ liệu ngay.</p>
+              <div class="st-ribbon__group">
+                <button type="button" id="btn-sync-copy-code" class="st-ctrl st-ctrl--accent">Tạo &amp; sao chép mã đồng bộ</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="st-field">
+            <div class="st-sync-label-row">
+              <label for="input-sync-code">Dán mã đồng bộ (VQ1:…) hoặc nội dung JSON từ thiết bị khác</label>
+              <label class="st-audio-check">
+                <input type="checkbox" id="chk-sync-replace">
+                <span>Ghi đè thay vì gộp</span>
+              </label>
+            </div>
+            <textarea id="input-sync-code" class="is-mono" rows="4" placeholder="Dán mã đồng bộ vào đây rồi nhấn Đồng bộ ngay…"></textarea>
+          </div>
+
+          <div class="st-ribbon__group">
+            <button type="button" id="btn-sync-apply-code" class="st-ctrl st-ctrl--accent">Đồng bộ ngay</button>
           </div>
         </div>
 
