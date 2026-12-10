@@ -87,6 +87,7 @@
           </div>
         </div>
       </div>
+      <div class="nav__item"><a class="nav__link" href="#studio" data-open-vocab>Học từ vựng</a></div>
       <div class="nav__item"><a class="nav__link" href="#features">Tính năng</a></div>
       <div class="nav__item"><a class="nav__link" href="#statement">Phương pháp</a></div>
       <div class="nav__item"><a class="nav__link" href="#faq">Hỏi đáp</a></div>
@@ -168,48 +169,59 @@
         <p class="span-6 start-7">Nhấp vào khung chữ bên dưới để gõ ngay, hoặc bôi đen bất kỳ cụm từ nào để nghe phát âm tiếng Anh gốc.</p>
       </div>
 
-      <div class="ui ui-studio fill" data-visual id="studio-app" role="region" aria-label="Không gian luyện gõ essay tương tác">
-        <!-- GPU scaleX Progress Hairline -->
-        <div class="st-progress-track" aria-hidden="true">
-          <div id="essay-progress-bar" class="st-progress-bar"></div>
-        </div>
-
-        <!-- Top Control Ribbon -->
-        <div class="st-ribbon">
-          <div class="st-ribbon__group">
-            <div class="st-seg" role="group" aria-label="Chế độ hiển thị chữ">
-              <button type="button" id="mode-ghost" aria-pressed="false" title="Hiện chữ mờ dẫn đường">Chữ mờ</button>
-              <button type="button" id="mode-first" aria-pressed="false" title="Chỉ hiện ký tự đầu mỗi từ">Đầu từ</button>
-              <button type="button" id="mode-mask" class="is-active" aria-pressed="true" title="Ẩn toàn bộ ký tự">Ẩn hết</button>
-            </div>
-
-            <div class="st-seg" role="group" aria-label="Chế độ kiểm lỗi">
-              <button type="button" id="err-mode-stop" class="is-active" aria-pressed="true" title="Chặn gõ tiếp khi sai, sai 2 lần tự gợi ý 1 ký tự hiện tại">Khóa sai</button>
-              <button type="button" id="err-mode-free" aria-pressed="false" title="Cho phép gõ tự do và xóa bằng Backspace">Tự do</button>
-            </div>
-
-            <div class="st-seg" role="group" aria-label="Bố cục hiển thị bài">
-              <button type="button" id="view-sentence" class="is-active" aria-pressed="true">Từng câu</button>
-              <button type="button" id="view-full" aria-pressed="false">Cả bài</button>
-            </div>
+      <div class="ui ui-studio fill" data-visual id="studio-app" role="region" aria-label="Không gian luyện viết essay và học từ vựng tương tác">
+        <!-- Studio Mode Switcher Bar -->
+        <div class="st-modebar">
+          <div class="st-seg st-seg--mode" role="tablist" aria-label="Chọn không gian học">
+            <button type="button" id="tab-studio-essay" role="tab" aria-selected="true" aria-controls="panel-essay" class="is-active">Luyện gõ Essay</button>
+            <button type="button" id="tab-studio-vocab" role="tab" aria-selected="false" aria-controls="panel-vocab">Học từ vựng</button>
           </div>
-
           <div class="st-ribbon__group">
-            <div class="st-stats" aria-label="Chỉ số luyện gõ">
-              <div class="st-stat"><span>WPM</span><strong id="stat-wpm">0</strong></div>
-              <div class="st-stat"><span>Đúng</span><strong id="stat-accuracy">100%</strong></div>
-              <div class="st-stat"><span>Gợi ý</span><strong id="stat-hints">0</strong></div>
-            </div>
-
-            <button type="button" id="btn-open-essay-modal" class="st-ctrl st-ctrl--accent" title="Quản lý bài đã lưu hoặc nhập bài essay mới">
-              <span id="current-essay-label">Nhập bài essay</span>
-            </button>
-
-            <button type="button" id="btn-theme-toggle" class="st-ctrl" aria-label="Đổi nền sáng hoặc tối cho khung gõ" title="Đổi nền sáng/tối khung gõ">
+            <button type="button" id="btn-theme-toggle" class="st-ctrl" aria-label="Đổi nền sáng hoặc tối cho phòng học" title="Đổi nền sáng/tối khung học">
               Nền gõ
             </button>
           </div>
         </div>
+
+        <!-- TAB PANEL 1: ESSAY TYPING STUDIO -->
+        <div id="panel-essay" class="st-tab-panel" role="tabpanel" aria-labelledby="tab-studio-essay">
+          <!-- GPU scaleX Progress Hairline -->
+          <div class="st-progress-track" aria-hidden="true">
+            <div id="essay-progress-bar" class="st-progress-bar"></div>
+          </div>
+
+          <!-- Top Control Ribbon -->
+          <div class="st-ribbon">
+            <div class="st-ribbon__group">
+              <div class="st-seg" role="group" aria-label="Chế độ hiển thị chữ">
+                <button type="button" id="mode-ghost" aria-pressed="false" title="Hiện chữ mờ dẫn đường">Chữ mờ</button>
+                <button type="button" id="mode-first" aria-pressed="false" title="Chỉ hiện ký tự đầu mỗi từ">Đầu từ</button>
+                <button type="button" id="mode-mask" class="is-active" aria-pressed="true" title="Ẩn toàn bộ ký tự">Ẩn hết</button>
+              </div>
+
+              <div class="st-seg" role="group" aria-label="Chế độ kiểm lỗi">
+                <button type="button" id="err-mode-stop" class="is-active" aria-pressed="true" title="Chặn gõ tiếp khi sai, sai 2 lần tự gợi ý 1 ký tự hiện tại">Khóa sai</button>
+                <button type="button" id="err-mode-free" aria-pressed="false" title="Cho phép gõ tự do và xóa bằng Backspace">Tự do</button>
+              </div>
+
+              <div class="st-seg" role="group" aria-label="Bố cục hiển thị bài">
+                <button type="button" id="view-sentence" class="is-active" aria-pressed="true">Từng câu</button>
+                <button type="button" id="view-full" aria-pressed="false">Cả bài</button>
+              </div>
+            </div>
+
+            <div class="st-ribbon__group">
+              <div class="st-stats" aria-label="Chỉ số luyện gõ">
+                <div class="st-stat"><span>WPM</span><strong id="stat-wpm">0</strong></div>
+                <div class="st-stat"><span>Đúng</span><strong id="stat-accuracy">100%</strong></div>
+                <div class="st-stat"><span>Gợi ý</span><strong id="stat-hints">0</strong></div>
+              </div>
+
+              <button type="button" id="btn-open-essay-modal" class="st-ctrl st-ctrl--accent" title="Quản lý bài đã lưu hoặc nhập bài essay mới">
+                <span id="current-essay-label">Nhập bài essay</span>
+              </button>
+            </div>
+          </div>
 
         <!-- Main Split Workspace -->
         <div class="st-workspace">
@@ -298,50 +310,6 @@
           </div>
         </div>
 
-        <!-- In-Studio Voice & Audio Settings Popover -->
-        <div id="voice-audio-popover" class="st-audio-pop" role="dialog" aria-label="Cài đặt giọng đọc và tốc độ âm thanh" hidden>
-          <div class="st-audio-pop__head">
-            <strong>Giọng đọc &amp; tốc độ âm thanh</strong>
-            <div class="st-audio-pop__head-acts">
-              <button type="button" id="btn-test-voice" class="st-ctrl">Nghe thử</button>
-              <button type="button" id="btn-close-audio-pop" class="st-ctrl" aria-label="Đóng bảng âm thanh">Đóng</button>
-            </div>
-          </div>
-
-          <div class="st-audio-pop__section">
-            <span class="st-audio-pop__label">Tốc độ đọc (0.5x – 2.0x)</span>
-            <div id="audio-rate-chips" class="st-audio-chips" role="group" aria-label="Chọn nhanh tốc độ đọc"></div>
-          </div>
-
-          <div class="st-audio-pop__section">
-            <span class="st-audio-pop__label">Vùng giọng tiếng Anh</span>
-            <div id="audio-accent-chips" class="st-audio-chips" role="group" aria-label="Lọc giọng theo vùng miền"></div>
-          </div>
-
-          <div class="st-audio-pop__section">
-            <div class="st-audio-pop__row-head">
-              <span class="st-audio-pop__label">Chọn giọng đọc phù hợp</span>
-              <span id="audio-voice-count" class="st-audio-pop__meta">Tự động chọn giọng tự nhiên</span>
-            </div>
-            <div id="audio-voice-list" class="st-voice-list" role="listbox" aria-label="Danh sách giọng đọc"></div>
-          </div>
-
-          <div class="st-audio-pop__foot">
-            <div class="st-audio-pop__pitch">
-              <span class="st-audio-pop__label">Âm sắc</span>
-              <div id="audio-pitch-chips" class="st-audio-chips" role="group" aria-label="Chọn cao độ giọng đọc">
-                <button type="button" class="st-audio-chip" data-pitch="0.92">Trầm</button>
-                <button type="button" class="st-audio-chip is-active" data-pitch="1">Chuẩn</button>
-                <button type="button" class="st-audio-chip" data-pitch="1.08">Sáng</button>
-              </div>
-            </div>
-            <label class="st-audio-check">
-              <input type="checkbox" id="chk-auto-speak-done" checked>
-              <span>Tự đọc khi xong câu</span>
-            </label>
-          </div>
-        </div>
-
         <!-- In-Studio Selection Audio Popover -->
         <div id="selection-audio-toolbar" class="st-sel-bar" role="toolbar" aria-label="Nghe đoạn tiếng Anh đã chọn" hidden>
           <div id="selection-audio-preview" class="st-sel-bar__text"></div>
@@ -352,9 +320,6 @@
             <button type="button" id="selection-close" class="st-ctrl" aria-label="Đóng thanh nghe">Đóng</button>
           </div>
         </div>
-
-        <!-- In-Studio Status Toast -->
-        <div id="app-toast" class="st-toast" role="status" aria-live="polite" hidden></div>
 
         <!-- In-Studio Drawer 1: Custom Essay Manager -->
         <div id="modal-custom" class="st-drawer" role="dialog" aria-labelledby="lib-drawer-title" hidden>
@@ -422,6 +387,272 @@
             <button type="button" id="btn-restart-essay" class="st-ctrl st-ctrl--accent">Gõ lại bài essay này</button>
           </div>
         </div>
+        </div><!-- /#panel-essay -->
+
+        <!-- TAB PANEL 2: VOCABULARY LEARN & BULK IMPORT -->
+        <div id="panel-vocab" class="st-tab-panel" role="tabpanel" aria-labelledby="tab-studio-vocab" hidden>
+          <div class="st-ribbon vc-ribbon">
+            <div class="st-ribbon__group">
+              <div class="st-seg" role="group" aria-label="Chiều hỏi từ vựng">
+                <button type="button" id="vc-dir-meaning" class="is-active" aria-pressed="true" title="Hiện nghĩa tiếng Việt, chọn hoặc gõ từ/cụm tiếng Anh">Nghĩa → Từ</button>
+                <button type="button" id="vc-dir-term" aria-pressed="false" title="Hiện từ/cụm tiếng Anh kèm phát âm, chọn nghĩa tiếng Việt">Từ → Nghĩa</button>
+              </div>
+
+              <div class="st-seg" role="group" aria-label="Hình thức học từ vựng">
+                <button type="button" id="vc-mode-mcq" class="is-active" aria-pressed="true" title="Chọn 1 trong 4 đáp án (phím 1-4)">Trắc nghiệm</button>
+                <button type="button" id="vc-mode-type" aria-pressed="false" title="Tự gõ lại từ hoặc cụm tiếng Anh">Tự gõ từ</button>
+              </div>
+
+              <button type="button" id="vc-btn-auto-read" class="st-ctrl vc-ctrl-on" aria-pressed="true" title="Tự động phát âm từ hoặc cụm tiếng Anh khi học">
+                Tự đọc: Bật
+              </button>
+            </div>
+
+            <div class="st-ribbon__group">
+              <button type="button" id="vc-btn-voice" class="st-ctrl st-ctrl--voice" aria-haspopup="dialog" aria-expanded="false" aria-controls="voice-audio-popover" title="Chọn giọng đọc (US, UK, AU, tự nhiên) và chỉnh âm thanh">
+                <span>Giọng</span>
+                <strong id="vc-voice-label">US</strong>
+                <span class="st-ctrl__chev" aria-hidden="true">▾</span>
+              </button>
+
+              <select id="vc-select-rate" class="st-select" aria-label="Tốc độ đọc từ vựng" title="Chọn tốc độ đọc (0.5x – 2.0x)">
+                <option value="0.5">0.5x</option>
+                <option value="0.75">0.75x</option>
+                <option value="0.9">0.9x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="1.75">1.75x</option>
+                <option value="2">2.0x</option>
+              </select>
+
+              <button type="button" id="vc-btn-open-import" class="st-ctrl st-ctrl--accent" title="Quản lý bộ từ vựng hoặc nhập danh sách từ và nghĩa mới">
+                <span id="vc-current-deck-label">Nhập từ vựng</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="vc-stage" id="vc-stage">
+            <!-- Segmented Mastery Progress Bar (Quizlet Learn style) -->
+            <div class="vc-progress-bar-wrap" id="vc-progress-wrap">
+              <span id="vc-mastered-count" class="vc-count-pill vc-count-pill--ok" title="Số từ đã thuộc">0</span>
+              <div id="vc-segments" class="vc-segments" aria-label="Tiến độ học bộ từ vựng">
+                <span class="vc-seg-track"><i class="vc-seg-fill"></i></span>
+                <span class="vc-seg-track"><i class="vc-seg-fill"></i></span>
+                <span class="vc-seg-track"><i class="vc-seg-fill"></i></span>
+                <span class="vc-seg-track"><i class="vc-seg-fill"></i></span>
+                <span class="vc-seg-track"><i class="vc-seg-fill"></i></span>
+                <span class="vc-seg-track"><i class="vc-seg-fill"></i></span>
+              </div>
+              <span id="vc-total-count" class="vc-count-pill" title="Tổng số từ trong bộ">0</span>
+              <div class="vc-progress-acts">
+                <button type="button" id="vc-btn-shuffle" class="st-ctrl" title="Trộn ngẫu nhiên thứ tự thẻ chưa thuộc">Trộn</button>
+                <button type="button" id="vc-btn-restart" class="st-ctrl" title="Học lại bộ từ vựng này từ đầu">Học lại</button>
+              </div>
+            </div>
+
+            <!-- Main Learn Card -->
+            <div id="vc-learn-card" class="vc-card" hidden>
+              <div class="vc-card__head">
+                <div class="vc-card__meta">
+                  <span id="vc-prompt-label" class="vc-card__label">Thuật ngữ</span>
+                  <span id="vc-card-badge" class="vc-card__badge" hidden>Ôn lại</span>
+                </div>
+                <button type="button" id="vc-btn-speak-prompt" class="st-ctrl vc-speak-btn" title="Nghe phát âm từ hoặc cụm tiếng Anh (Phím R)">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 6.2h2.6l3.4-3v9.6l-3.4-3H2.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M11 5.4a3.5 3.5 0 0 1 0 5.2M12.8 3.6a6 6 0 0 1 0 8.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                  <span>Nghe từ</span>
+                  <kbd>R</kbd>
+                </button>
+              </div>
+
+              <div id="vc-prompt-text" class="vc-card__prompt"></div>
+
+              <div class="vc-card__sub">
+                <span id="vc-instruction-label">Chọn đáp án đúng</span>
+                <span id="vc-shortcut-hint" class="vc-card__hint">Phím 1–4 chọn nhanh · R nghe phát âm</span>
+              </div>
+
+              <!-- 2x2 Multiple Choice Grid -->
+              <div id="vc-choices-grid" class="vc-choices" role="group" aria-label="Các đáp án lựa chọn"></div>
+
+              <!-- Active Recall Typing Mode -->
+              <div id="vc-type-box" class="vc-type-box" hidden>
+                <div id="vc-type-hint-preview" class="vc-type-hint" hidden></div>
+                <div class="vc-type-row">
+                  <input id="vc-type-input" type="text" class="vc-type-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Nhập từ hoặc cụm tiếng Anh rồi nhấn Enter…">
+                  <button type="button" id="vc-btn-type-hint" class="st-ctrl st-ctrl--hint" title="Gợi ý thêm 1 ký tự (Tab)"><span>Gợi ý 1 chữ</span><kbd>Tab</kbd></button>
+                  <button type="button" id="vc-btn-type-submit" class="st-ctrl st-ctrl--accent">Kiểm tra</button>
+                </div>
+              </div>
+
+              <!-- Instant Feedback Strip -->
+              <div id="vc-feedback" class="vc-feedback" hidden>
+                <div id="vc-feedback-text" class="vc-feedback__text"></div>
+                <div class="vc-feedback__acts">
+                  <button type="button" id="vc-btn-feedback-speak" class="st-ctrl">Nghe lại</button>
+                  <button type="button" id="vc-btn-next-card" class="st-ctrl st-ctrl--accent">Tiếp tục <kbd>Enter</kbd></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Empty State when 0 decks exist -->
+            <div id="vc-empty-state" class="vc-card vc-empty-card" hidden>
+              <h3 class="st-empty__title">Chưa có bộ từ vựng nào</h3>
+              <p class="st-empty__desc">Chép và dán danh sách từ vựng cùng nghĩa tiếng Việt từ Excel, Word, Google Docs hoặc nhập trực tiếp để bắt đầu học trắc nghiệm và luyện nghe phát âm.</p>
+              <button type="button" id="vc-btn-empty-import" class="st-ctrl st-ctrl--accent">Nhập từ vựng ngay</button>
+            </div>
+
+            <!-- Completion Summary -->
+            <div id="vc-done-state" class="vc-card vc-done-card" hidden>
+              <div class="st-drawer__head">
+                <h3 class="st-drawer__title">Đã hoàn thành bộ từ vựng!</h3>
+                <button type="button" id="vc-btn-done-import" class="st-ctrl">Đổi / nhập bộ từ</button>
+              </div>
+
+              <div class="st-summary-metrics">
+                <div class="st-metric-card"><span>Đã thuộc</span><strong id="vc-done-mastered">0</strong></div>
+                <div class="st-metric-card"><span>Độ chính xác</span><strong id="vc-done-acc">100%</strong></div>
+                <div class="st-metric-card"><span>Từ cần ôn lại</span><strong id="vc-done-missed">0</strong></div>
+              </div>
+
+              <div class="st-field">
+                <label><span>Các từ đã nhầm trong lượt học</span><span class="st-audio-pop__meta">Nhấp vào từ để nghe phát âm</span></label>
+                <div id="vc-done-missed-list" class="st-chips-list"></div>
+              </div>
+
+              <div class="st-ribbon__group">
+                <button type="button" id="vc-btn-practice-missed" class="st-ctrl st-ctrl--accent" hidden>Ôn lại từ hay sai</button>
+                <button type="button" id="vc-btn-done-restart" class="st-ctrl">Học lại toàn bộ</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bulk Import & Deck Manager Drawer -->
+          <div id="vc-import-drawer" class="st-drawer vc-import-drawer" role="dialog" aria-labelledby="vc-import-title" hidden>
+            <div class="st-drawer__head">
+              <h3 id="vc-import-title" class="st-drawer__title">Bộ từ vựng &amp; nhập dữ liệu</h3>
+              <button type="button" id="vc-btn-close-import" class="st-ctrl">Đóng</button>
+            </div>
+
+            <div class="st-field">
+              <label>
+                <span>Bộ từ vựng đã lưu trên trình duyệt</span>
+                <button type="button" id="vc-btn-clear-all-decks" class="st-ctrl st-ctrl--danger" hidden>Xóa tất cả</button>
+              </label>
+              <div id="vc-saved-decks-list" class="st-saved-list"></div>
+            </div>
+
+            <div class="vc-import-head">
+              <div>
+                <strong>Nhập dữ liệu.</strong>
+                <span>Chép và dán dữ liệu ở đây (từ Word, Excel, Google Docs, v.v.)</span>
+              </div>
+              <div class="st-ribbon__group">
+                <input type="file" id="vc-file-input" accept=".txt,.csv,.tsv" hidden>
+                <button type="button" id="vc-btn-upload-file" class="st-ctrl">Tải file .txt / .csv</button>
+                <button type="button" id="vc-btn-swap-cols" class="st-ctrl" title="Đảo vị trí cột Thuật ngữ và Định nghĩa">Đảo cột (Từ ↔ Nghĩa)</button>
+              </div>
+            </div>
+
+            <div class="st-field">
+              <label for="vc-input-deck-title">Tên bộ từ vựng (không bắt buộc)</label>
+              <input id="vc-input-deck-title" type="text" placeholder="Ví dụ: IELTS Work &amp; Idioms (để trống sẽ tự đặt tên)…">
+            </div>
+
+            <div class="st-field">
+              <textarea id="vc-import-textarea" class="is-mono vc-import-textarea" rows="6" placeholder="Từ 1&#9;Định nghĩa 1&#10;Từ 2&#9;Định nghĩa 2&#10;Từ 3&#9;Định nghĩa 3"></textarea>
+            </div>
+
+            <!-- Delimiter Options (Quizlet Import style) -->
+            <div class="vc-delim-grid">
+              <fieldset class="vc-delim-group">
+                <legend>Giữa thuật ngữ và định nghĩa</legend>
+                <label class="vc-radio"><input type="radio" name="vc-term-sep" value="tab" checked><span>Tab</span></label>
+                <label class="vc-radio"><input type="radio" name="vc-term-sep" value="comma"><span>Phẩy (,)</span></label>
+                <label class="vc-radio"><input type="radio" name="vc-term-sep" value="colon"><span>Hai chấm (:)</span></label>
+                <label class="vc-radio"><input type="radio" name="vc-term-sep" value="dash"><span>Gạch ngang ( - )</span></label>
+                <label class="vc-radio vc-radio--custom">
+                  <input type="radio" name="vc-term-sep" value="custom">
+                  <span>Tùy chỉnh</span>
+                  <input type="text" id="vc-custom-term-sep" class="vc-custom-sep" value="|" aria-label="Ký tự tùy chỉnh giữa từ và nghĩa">
+                </label>
+              </fieldset>
+
+              <fieldset class="vc-delim-group">
+                <legend>Giữa các thẻ</legend>
+                <label class="vc-radio"><input type="radio" name="vc-card-sep" value="newline" checked><span>Dòng mới</span></label>
+                <label class="vc-radio"><input type="radio" name="vc-card-sep" value="semicolon"><span>Chấm phẩy (;)</span></label>
+                <label class="vc-radio vc-radio--custom">
+                  <input type="radio" name="vc-card-sep" value="custom">
+                  <span>Tùy chỉnh</span>
+                  <input type="text" id="vc-custom-card-sep" class="vc-custom-sep" value="\n\n" aria-label="Ký tự tùy chỉnh giữa các thẻ">
+                </label>
+              </fieldset>
+            </div>
+
+            <!-- Live Import Preview -->
+            <div class="vc-preview-box">
+              <div class="vc-preview-box__head">
+                <strong>Xem trước</strong>
+                <span id="vc-preview-count" class="vc-preview-box__count">0 thẻ</span>
+              </div>
+              <div id="vc-preview-list" class="vc-preview-list"></div>
+            </div>
+
+            <div class="st-ribbon__group">
+              <button type="button" id="vc-btn-cancel-edit" class="st-ctrl" hidden>Hủy sửa</button>
+              <button type="button" id="vc-btn-clear-import" class="st-ctrl">Xóa ô nhập</button>
+              <button type="button" id="vc-btn-save-deck" class="st-ctrl st-ctrl--accent">Nhập và bắt đầu học</button>
+            </div>
+          </div>
+        </div><!-- /#panel-vocab -->
+
+        <!-- Shared In-Studio Voice & Audio Settings Popover -->
+        <div id="voice-audio-popover" class="st-audio-pop" role="dialog" aria-label="Cài đặt giọng đọc và tốc độ âm thanh" hidden>
+          <div class="st-audio-pop__head">
+            <strong>Giọng đọc &amp; tốc độ âm thanh</strong>
+            <div class="st-audio-pop__head-acts">
+              <button type="button" id="btn-test-voice" class="st-ctrl">Nghe thử</button>
+              <button type="button" id="btn-close-audio-pop" class="st-ctrl" aria-label="Đóng bảng âm thanh">Đóng</button>
+            </div>
+          </div>
+
+          <div class="st-audio-pop__section">
+            <span class="st-audio-pop__label">Tốc độ đọc (0.5x – 2.0x)</span>
+            <div id="audio-rate-chips" class="st-audio-chips" role="group" aria-label="Chọn nhanh tốc độ đọc"></div>
+          </div>
+
+          <div class="st-audio-pop__section">
+            <span class="st-audio-pop__label">Vùng giọng tiếng Anh</span>
+            <div id="audio-accent-chips" class="st-audio-chips" role="group" aria-label="Lọc giọng theo vùng miền"></div>
+          </div>
+
+          <div class="st-audio-pop__section">
+            <div class="st-audio-pop__row-head">
+              <span class="st-audio-pop__label">Chọn giọng đọc phù hợp</span>
+              <span id="audio-voice-count" class="st-audio-pop__meta">Tự động chọn giọng tự nhiên</span>
+            </div>
+            <div id="audio-voice-list" class="st-voice-list" role="listbox" aria-label="Danh sách giọng đọc"></div>
+          </div>
+
+          <div class="st-audio-pop__foot">
+            <div class="st-audio-pop__pitch">
+              <span class="st-audio-pop__label">Âm sắc</span>
+              <div id="audio-pitch-chips" class="st-audio-chips" role="group" aria-label="Chọn cao độ giọng đọc">
+                <button type="button" class="st-audio-chip" data-pitch="0.92">Trầm</button>
+                <button type="button" class="st-audio-chip is-active" data-pitch="1">Chuẩn</button>
+                <button type="button" class="st-audio-chip" data-pitch="1.08">Sáng</button>
+              </div>
+            </div>
+            <label class="st-audio-check">
+              <input type="checkbox" id="chk-auto-speak-done" checked>
+              <span>Tự đọc khi xong câu</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Shared In-Studio Status Toast -->
+        <div id="app-toast" class="st-toast" role="status" aria-live="polite" hidden></div>
       </div>
     </div>
   </section>

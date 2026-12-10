@@ -7,7 +7,10 @@
  * - Leak-free O(1) selection-to-speech & live background word meaning lookup for custom essays
  */
 
+import { initVocabStudio } from "./vocab.js";
+
 const STORAGE_ESSAYS_KEY = "essay_practice_list";
+const STORAGE_STUDIO_TAB_KEY = "vocaquill_studio_tab";
 const STORAGE_LAST_ESSAY_KEY = "vocaquill_last_essay_id";
 const STORAGE_WORD_DICT_KEY = "vocaquill_word_dict_cache";
 const STORAGE_PROGRESS_KEY = "vocaquill_essay_progress";
@@ -522,6 +525,9 @@ let activeUtterance = null;
 let activeSpeakTimer = null;
 let speechToken = 0;
 let isSpeakingSentence = false;
+let activeStudioTab = "essay";
+let vocabController = null;
+const audioSettingsListeners = new Set();
 
 const lastCaretStyle = { transform: "", height: "", opacity: "" };
 const inFlightWordTranslations = new Set();
@@ -530,6 +536,10 @@ const el = {};
 function cacheElements() {
   const ids = {
     studioApp: "studio-app",
+    tabStudioEssay: "tab-studio-essay",
+    tabStudioVocab: "tab-studio-vocab",
+    panelEssay: "panel-essay",
+    panelVocab: "panel-vocab",
     display: "essay-display",
     arena: "typing-wrapper",
     mobileInput: "mobile-typing-input",
@@ -640,6 +650,39 @@ function initStudio() {
     el.drawerLibrary.hidden = false;
   }
 
+  // Initialize Vocabulary Learn & Bulk Import Studio with shared audio engine
+  vocabController = initVocabStudio({
+    speakText,
+    stopSpeech,
+    showToast,
+    getSpeechRate: () => state.speechRate,
+    setSpeechRate: (r) => setSpeechRate(r, false),
+    toggleAudioPopover: (triggerBtn) => {
+      if (el.voiceAudioPopover && !el.voiceAudioPopover.hidden) {
+        closeAudioPopover(false);
+        if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "false");
+      } else {
+        openAudioPopover();
+        if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "true");
+      }
+    },
+    isAudioPopoverOpen: () => Boolean(el.voiceAudioPopover && !el.voiceAudioPopover.hidden),
+    onAudioSettingsChange: (cb) => {
+      audioSettingsListeners.add(cb);
+      cb(getCurrentAudioSnapshot());
+    },
+    getActiveTab: () => activeStudioTab,
+    switchTab: setStudioTab,
+  });
+
+  // Restore last active studio tab (Essay or Vocab)
+  try {
+    const savedTab = localStorage.getItem(STORAGE_STUDIO_TAB_KEY);
+    if (savedTab === "vocab") {
+      setStudioTab("vocab", false);
+    }
+  } catch {}
+
   window.addEventListener("resize", scheduleCaretUpdate, { passive: true });
   el.arena.addEventListener("scroll", scheduleCaretUpdate, { passive: true });
 
@@ -648,6 +691,57 @@ function initStudio() {
     ro.observe(el.display);
     ro.observe(el.arena);
   }
+}
+
+function setStudioTab(tab, persist = true) {
+  const nextTab = tab === "vocab" ? "vocab" : "essay";
+  activeStudioTab = nextTab;
+  stopSpeech();
+  closeAudioPopover(false);
+  hideSelectionToolbar();
+
+  const isVocab = nextTab === "vocab";
+  if (el.panelEssay) el.panelEssay.hidden = isVocab;
+  if (el.panelVocab) el.panelVocab.hidden = !isVocab;
+
+  if (el.tabStudioEssay) {
+    el.tabStudioEssay.classList.toggle("is-active", !isVocab);
+    el.tabStudioEssay.setAttribute("aria-selected", String(!isVocab));
+  }
+  if (el.tabStudioVocab) {
+    el.tabStudioVocab.classList.toggle("is-active", isVocab);
+    el.tabStudioVocab.setAttribute("aria-selected", String(isVocab));
+  }
+
+  if (persist) {
+    try {
+      localStorage.setItem(STORAGE_STUDIO_TAB_KEY, nextTab);
+    } catch {}
+  }
+
+  if (isVocab) {
+    vocabController?.onTabActivated();
+  } else {
+    scheduleCaretUpdate();
+    focusTypingArena();
+  }
+}
+
+function getCurrentAudioSnapshot() {
+  const pinnedVoice = state.speechVoiceURI
+    ? availableVoices.find((v) => v.voiceURI === state.speechVoiceURI) || null
+    : null;
+  const accentShort = pinnedVoice
+    ? getAccentShortFromLang(pinnedVoice.lang)
+    : getAccentShortFromLang(state.speechLocale);
+  const voiceBadge = pinnedVoice
+    ? `${accentShort} · ${formatVoiceDisplayName(pinnedVoice).split(/\s+/)[0]}`
+    : accentShort;
+  return {
+    rate: state.speechRate,
+    locale: state.speechLocale,
+    voiceBadge,
+  };
 }
 
 function initStudioTheme() {
@@ -2487,6 +2581,9 @@ function syncAudioControlsUI() {
   if (el.chkAutoSpeakDone) {
     el.chkAutoSpeakDone.checked = state.autoSpeakDone;
   }
+
+  const snap = getCurrentAudioSnapshot();
+  audioSettingsListeners.forEach((cb) => cb(snap));
 }
 
 function renderAudioRateChips() {
@@ -2694,7 +2791,9 @@ function closeAudioPopover(refocusArena = false) {
   if (!el.voiceAudioPopover || el.voiceAudioPopover.hidden) return;
   el.voiceAudioPopover.hidden = true;
   if (el.readerAccent) el.readerAccent.setAttribute("aria-expanded", "false");
-  if (refocusArena) focusTypingArena();
+  const vcVoiceBtn = document.getElementById("vc-btn-voice");
+  if (vcVoiceBtn) vcVoiceBtn.setAttribute("aria-expanded", "false");
+  if (refocusArena && activeStudioTab === "essay") focusTypingArena();
 }
 
 function hideSelectionToolbar() {
@@ -2757,6 +2856,7 @@ function isArenaActive() {
 }
 
 function focusTypingArena() {
+  if (activeStudioTab !== "essay") return;
   if (!el.drawerLibrary.hidden || !el.drawerCompletion.hidden) return;
   if (el.voiceAudioPopover && !el.voiceAudioPopover.hidden) return;
   if (!state.sentences.length) return;
@@ -2808,13 +2908,24 @@ function closeLibraryDrawer() {
 }
 
 function setupEventListeners() {
-  // Scoped keyboard handler: intercepts Tab / typing ONLY when typing arena is active
+  // Studio Mode Tabs (Essay Typing vs Vocabulary Learn)
+  el.tabStudioEssay?.addEventListener("click", () => setStudioTab("essay"));
+  el.tabStudioVocab?.addEventListener("click", () => setStudioTab("vocab"));
+  document.querySelectorAll("[data-open-vocab]").forEach((link) => {
+    link.addEventListener("click", () => {
+      setStudioTab("vocab");
+    });
+  });
+
+  // Scoped keyboard handler: intercepts Tab / typing ONLY when Essay tab & arena are active
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && el.voiceAudioPopover && !el.voiceAudioPopover.hidden) {
       e.preventDefault();
       closeAudioPopover(true);
       return;
     }
+
+    if (activeStudioTab !== "essay") return;
 
     if (e.key === "Escape" && !el.selectionToolbar.hidden) {
       e.preventDefault();
@@ -2945,7 +3056,7 @@ function setupEventListeners() {
     if (
       el.voiceAudioPopover &&
       !el.voiceAudioPopover.hidden &&
-      !e.target.closest("#voice-audio-popover, #reader-accent")
+      !e.target.closest("#voice-audio-popover, #reader-accent, #vc-btn-voice")
     ) {
       closeAudioPopover(false);
     }
@@ -3137,6 +3248,7 @@ function setupEventListeners() {
   el.btnOpenLibrary.addEventListener("click", () => openLibraryDrawer(false));
   document.querySelectorAll("[data-open-library]").forEach((link) => {
     link.addEventListener("click", () => {
+      setStudioTab("essay");
       openLibraryDrawer(false);
     });
   });
