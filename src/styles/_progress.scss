@@ -1,0 +1,447 @@
+// Progress Page (/progress) — Compact Desktop Table & Single-Column Mobile List
+
+.vq-prog-shell {
+  width: min(1060px, 100%);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vq-prog-resume {
+  &__headline {
+    font-size: clamp(18px, 2.6vw, 22px);
+    line-height: 1.3;
+  }
+
+  &__sub {
+    font-size: 14px;
+    color: var(--vq-muted);
+  }
+}
+
+.vq-prog-overview {
+  padding: 18px 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+
+    h1 {
+      margin-top: 3px;
+      font-size: clamp(22px, 3vw, 27px);
+      line-height: 1.2;
+    }
+  }
+
+  &__metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__pct {
+    font: 700 22px/1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    color: var(--vq-accent);
+  }
+}
+
+.vq-prog-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--vq-muted);
+}
+
+// Unit Accordion List
+.vq-prog-units {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vq-unit-card {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: border-color var(--t-btn);
+
+  &.is-open {
+    border-color: var(--vq-line-strong);
+  }
+
+  &__head {
+    appearance: none;
+    width: 100%;
+    padding: 15px 18px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 240px);
+    align-items: center;
+    gap: 12px 18px;
+    transition: background-color var(--t-btn);
+
+    &:hover {
+      background: var(--vq-paper-subtle);
+    }
+  }
+
+  &__title-col {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  &__chev {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--vq-line);
+    background: var(--vq-paper-subtle);
+    display: grid;
+    place-items: center;
+    flex: none;
+    color: var(--vq-muted);
+    margin-top: 1px;
+  }
+
+  &__names {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  &__name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+
+    h2 {
+      font-size: 17px;
+      line-height: 1.3;
+    }
+  }
+
+  &__vi {
+    font-size: 13.5px;
+    color: var(--vq-muted);
+  }
+
+  &__stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__numbers {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__count {
+    font-size: 13px;
+    color: var(--vq-muted);
+    white-space: nowrap;
+  }
+
+  &__pct {
+    font: 700 16px/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--vq-accent);
+  }
+
+  &__body {
+    border-top: 1px solid var(--vq-line);
+  }
+}
+
+// Desktop Compact Skill Table
+.vq-skill-table-head {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1.35fr) 150px minmax(190px, 0.9fr);
+  gap: 12px;
+  padding: 9px 18px;
+  background: var(--vq-paper-subtle);
+  border-bottom: 1px solid var(--vq-line);
+  font: 600 11.5px/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vq-muted);
+}
+
+.vq-skill-row-wrap {
+  border-bottom: 1px solid var(--vq-line);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &.is-empty-skill {
+    .vq-skill-row__summary {
+      color: var(--vq-muted);
+    }
+  }
+}
+
+.vq-skill-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1.35fr) 150px minmax(190px, 0.9fr);
+  align-items: center;
+  gap: 10px 12px;
+  padding: 11px 18px;
+
+  &__toggle {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--vq-ink);
+    font-size: 14.5px;
+    cursor: pointer;
+    text-align: left;
+
+    &:hover {
+      color: var(--vq-accent);
+    }
+  }
+
+  &__detail-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 4px 0;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+
+    &:hover .vq-skill-row__summary {
+      color: var(--vq-accent);
+    }
+  }
+
+  &__summary {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--vq-ink-soft);
+  }
+
+  &__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  &__progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__pct {
+    font: 700 13.5px/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    min-width: 38px;
+    text-align: right;
+    color: var(--vq-ink);
+  }
+
+  &__na {
+    font-size: 13px;
+    color: var(--vq-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  &__drawer {
+    padding: 10px 18px 14px;
+    background: var(--vq-paper-subtle);
+    border-top: 1px solid var(--vq-line);
+    animation: vq-view-in var(--t-view) forwards;
+  }
+}
+
+// Itemized Lesson / Exercise Sub-list
+.vq-sublist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vq-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 13px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper);
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+
+  &__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--vq-ink);
+
+    svg {
+      color: var(--vq-ok);
+      flex: none;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--vq-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.vq-sublist-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px;
+  font-size: 13.5px;
+  color: var(--vq-muted);
+}
+
+// Optional General Essays Section
+.vq-prog-general {
+  padding: 16px 18px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    h2 {
+      margin-top: 2px;
+      font-size: 18px;
+    }
+  }
+}
+
+// Mobile Single-Column List (<= 760px): counts, %, progress bar & action buttons visible together cleanly
+@media (max-width: 760px) {
+  .vq-prog-overview {
+    padding: 14px;
+  }
+
+  .vq-unit-card__head {
+    grid-template-columns: 1fr;
+    padding: 13px 14px;
+    gap: 10px;
+  }
+
+  .vq-skill-table-head {
+    display: none;
+  }
+
+  .vq-skill-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 13px 14px;
+
+    &__toggle {
+      min-height: var(--tap-min);
+      width: 100%;
+    }
+
+    &__detail-btn {
+      padding: 0;
+    }
+
+    &__progress {
+      width: 100%;
+    }
+
+    &__actions {
+      justify-content: flex-start;
+
+      .vq-btn {
+        flex: 0 1 auto;
+      }
+    }
+
+    &__drawer {
+      padding: 10px 12px 12px;
+    }
+  }
+
+  .vq-subrow {
+    padding: 11px 12px;
+
+    &__actions {
+      width: 100%;
+
+      .vq-btn {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}

@@ -68,6 +68,8 @@ export function collectSyncPayload(storage) {
   const wordDictCache = readJson(STORAGE_KEYS.WORD_DICT_CACHE, {}, storage);
   const readingProgress = readJson(STORAGE_KEYS.READING_PROGRESS, {}, storage);
   const listeningProgress = readJson(STORAGE_KEYS.LISTENING_PROGRESS, {}, storage);
+  const writingDrafts = readJson(STORAGE_KEYS.WRITING_DRAFTS, {}, storage);
+  const resumeActivity = readJson(STORAGE_KEYS.RESUME_ACTIVITY, null, storage);
 
   const theme = readRaw(STORAGE_KEYS.THEME, storage) === "dark" ? "dark" : "light";
   const speechLocale = readRaw(STORAGE_KEYS.SPEECH_LOCALE, storage) || "en-US";
@@ -89,6 +91,8 @@ export function collectSyncPayload(storage) {
     readingProgress: readingProgress && typeof readingProgress === "object" ? readingProgress : {},
     listeningProgress:
       listeningProgress && typeof listeningProgress === "object" ? listeningProgress : {},
+    writingDrafts: writingDrafts && typeof writingDrafts === "object" ? writingDrafts : {},
+    resumeActivity: resumeActivity && typeof resumeActivity === "object" ? resumeActivity : null,
     prefs: {
       theme,
       speechLocale,
@@ -117,6 +121,11 @@ function mergeVocabProgressObjects(existingRaw, incomingRaw, replaceMode, storag
     mergedWrong[deckId] = { ...(mergedWrong[deckId] || {}), ...items };
   }
 
+  const mergedPracticed = { ...existing.practiced };
+  for (const [deckId, items] of Object.entries(incoming.practiced || {})) {
+    mergedPracticed[deckId] = { ...(mergedPracticed[deckId] || {}), ...items };
+  }
+
   // Keep newer activeSession if both exist
   let activeSession = existing.activeSession || null;
   if (incoming.activeSession) {
@@ -131,6 +140,7 @@ function mergeVocabProgressObjects(existingRaw, incomingRaw, replaceMode, storag
     schemaVersion: 2,
     learned: mergedLearned,
     wrong: mergedWrong,
+    practiced: mergedPracticed,
     activeSession,
   };
 }
@@ -220,6 +230,23 @@ export function applySyncPayload(payload, replaceMode = false, storage) {
       { ...(existingListen || {}), ...payload.listeningProgress },
       storage
     );
+  }
+  if (payload.writingDrafts && typeof payload.writingDrafts === "object") {
+    const existingDrafts = replaceMode ? {} : readJson(STORAGE_KEYS.WRITING_DRAFTS, {}, storage);
+    writeJson(
+      STORAGE_KEYS.WRITING_DRAFTS,
+      { ...(existingDrafts || {}), ...payload.writingDrafts },
+      storage
+    );
+  }
+  if (payload.resumeActivity && typeof payload.resumeActivity === "object") {
+    const existingResume = replaceMode ? null : readJson(STORAGE_KEYS.RESUME_ACTIVITY, null, storage);
+    if (
+      !existingResume ||
+      (payload.resumeActivity.updatedAt || 0) >= (existingResume.updatedAt || 0)
+    ) {
+      writeJson(STORAGE_KEYS.RESUME_ACTIVITY, payload.resumeActivity, storage);
+    }
   }
 
   // 7. Preferences

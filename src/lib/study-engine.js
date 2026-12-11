@@ -333,18 +333,28 @@ export function submitTestSession(session, itemMap) {
 
 /* ---------------- Wrong Words & Mastery Progress Helpers ---------------- */
 export function recordStudyOutcome(vocabProgress, { deckId, itemId, isCorrect, mode, unitId, sectionId }) {
+  const now = Date.now();
   const next = {
     ...vocabProgress,
     learned: { ...(vocabProgress.learned || {}) },
     wrong: { ...(vocabProgress.wrong || {}) },
+    practiced: { ...(vocabProgress.practiced || {}) },
   };
   const deckLearned = { ...(next.learned[deckId] || {}) };
   const deckWrong = { ...(next.wrong[deckId] || {}) };
+  const deckPracticed = { ...(next.practiced[deckId] || {}) };
+
+  deckPracticed[itemId] = {
+    updatedAt: now,
+    mode,
+    unitId: unitId || "ALL",
+    sectionId: sectionId || "ALL",
+  };
 
   if (isCorrect) {
     const prev = deckLearned[itemId] || { correctCount: 0 };
     deckLearned[itemId] = {
-      masteredAt: Date.now(),
+      masteredAt: now,
       correctCount: (prev.correctCount || 0) + 1,
     };
     if (deckWrong[itemId]) {
@@ -354,7 +364,7 @@ export function recordStudyOutcome(vocabProgress, { deckId, itemId, isCorrect, m
     const prevW = deckWrong[itemId] || { count: 0 };
     deckWrong[itemId] = {
       count: (prevW.count || 0) + 1,
-      updatedAt: Date.now(),
+      updatedAt: now,
       mode,
       unitId: unitId || "ALL",
       sectionId: sectionId || "ALL",
@@ -363,6 +373,7 @@ export function recordStudyOutcome(vocabProgress, { deckId, itemId, isCorrect, m
 
   next.learned[deckId] = deckLearned;
   next.wrong[deckId] = deckWrong;
+  next.practiced[deckId] = deckPracticed;
   return next;
 }
 
@@ -382,6 +393,63 @@ export function getDeckMasteredCount(vocabProgress, deckId, validItemIds = null)
   if (!validItemIds) return ids.length;
   const allowed = validItemIds instanceof Set ? validItemIds : new Set(validItemIds);
   return ids.filter((id) => allowed.has(id)).length;
+}
+
+/**
+ * Count unique items that have completed at least one practice turn
+ * (inferred safely from learned, wrong, or practiced maps for backward compatibility).
+ */
+export function getDeckPracticedCount(vocabProgress, deckId, validItemIds = null) {
+  const learnedMap = vocabProgress?.learned?.[deckId] || {};
+  const wrongMap = vocabProgress?.wrong?.[deckId] || {};
+  const practicedMap = vocabProgress?.practiced?.[deckId] || {};
+  const seen = new Set([
+    ...Object.keys(learnedMap),
+    ...Object.keys(wrongMap),
+    ...Object.keys(practicedMap),
+  ]);
+  if (!validItemIds) return seen.size;
+  let count = 0;
+  for (const id of validItemIds) {
+    if (seen.has(id)) count++;
+  }
+  return count;
+}
+
+/**
+ * Format progress ratio (0..1) into an integer percentage.
+ * Strictly returns 100 ONLY when isCompleted === true (never rounds 99.6% up to 100%).
+ */
+export function formatProgressPercent(ratio, isCompleted) {
+  if (isCompleted) return 100;
+  const r = Number(ratio) || 0;
+  if (r <= 0) return 0;
+  return Math.min(99, Math.max(1, Math.round(r * 100)));
+}
+
+/**
+ * Single source of truth for vocabulary scope progress across /vocab and /progress.
+ * Keeps practiced (unique >= 1 turn), mastered ("Đã nhớ"), and wrong ("Cần ôn") separate.
+ */
+export function computeVocabScopeMetrics(vocabProgress, deckId, items = []) {
+  const ids = items.map((it) => it.id);
+  const total = ids.length;
+  const practiced = getDeckPracticedCount(vocabProgress, deckId, ids);
+  const mastered = getDeckMasteredCount(vocabProgress, deckId, ids);
+  const wrongIds = getDeckWrongItemIds(vocabProgress, deckId, ids);
+  const wrong = wrongIds.length;
+  const completed = total > 0 && practiced >= total;
+  const ratio = total > 0 ? Math.min(1, practiced / total) : 0;
+  return {
+    total,
+    practiced,
+    mastered,
+    wrong,
+    wrongIds,
+    completed,
+    ratio,
+    percent: formatProgressPercent(ratio, completed),
+  };
 }
 
 export function getSessionWrongIds(session) {

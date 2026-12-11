@@ -1,8 +1,19 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
 import { IconCheck, IconSpeaker } from "../../components/Icons.jsx";
-import { STORAGE_KEYS, readJson, readRaw, writeJson, writeRaw } from "../../lib/storage.js";
+import {
+  STORAGE_KEYS,
+  loadResumeActivity,
+  loadWritingDrafts,
+  readJson,
+  readRaw,
+  saveResumeActivity,
+  saveWritingDrafts,
+  writeJson,
+  writeRaw,
+} from "../../lib/storage.js";
 import { SPEECH_RATES, formatRateLabel } from "../../lib/speech.js";
 import {
   applyBackspace,
@@ -23,7 +34,31 @@ import { EssayLibraryModal } from "./EssayLibraryModal.jsx";
 import { EssayCompletionModal } from "./EssayCompletionModal.jsx";
 import { SelectionAudioBar } from "./SelectionAudioBar.jsx";
 
+// Memoized word chip so typing a character only re-renders the active/completed chip, not the whole list
+const EssayWordChip = memo(function EssayWordChip({
+  cleanText,
+  label,
+  meaning,
+  isActive,
+  isDone,
+  onPick,
+}) {
+  return (
+    <button
+      type="button"
+      className={`vq-word-chip ${isActive ? "is-active" : isDone ? "is-done" : ""}`}
+      onClick={() => onPick(cleanText)}
+    >
+      <span className="vq-word-chip__en" lang="en">
+        {label}
+      </span>
+      <span className="vq-word-chip__vn">{meaning}</span>
+    </button>
+  );
+});
+
 export function EssayStudioPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     essays,
     saveEssays,
@@ -32,17 +67,31 @@ export function EssayStudioPage() {
     audioModalOpen,
     setAudioModalOpen,
     syncModalOpen,
+    storageRevision,
     showToast,
   } = useApp();
   const { prefs: audioPrefs, badgeLabel, isSpeakingSentence, updatePrefs, speakText, stopSpeech } =
     useAudio();
 
+  const queryEssayId = searchParams.get("essayId") || "";
+  const queryUnitId = searchParams.get("unit") || "";
+  const queryOpenDraft = searchParams.get("draft") === "1";
+  const isReviewMode = searchParams.get("mode") === "review";
+
   const [mode, setMode] = useState("mask"); // "ghost" | "first" | "mask"
   const [errMode, setErrMode] = useState("stop"); // "stop" | "free"
   const [view, setView] = useState("sentence"); // "sentence" | "full"
 
-  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(() => queryOpenDraft);
   const [completionOpen, setCompletionOpen] = useState(false);
+  const [completedExplicitMap, setCompletedExplicitMap] = useState(() => {
+    const all = readJson(STORAGE_KEYS.ESSAY_PROGRESS, {});
+    const map = {};
+    for (const [id, rec] of Object.entries(all || {})) {
+      if (rec?.completedExplicitly) map[id] = true;
+    }
+    return map;
+  });
   const [shakeIdx, setShakeIdx] = useState(-1);
   const [selectionInfo, setSelectionInfo] = useState(null);
 
@@ -53,6 +102,8 @@ export function EssayStudioPage() {
   const isComposingRef = useRef(false);
   const inFlightLookupRef = useRef(new Set());
   const progressTimerRef = useRef(null);
+  const pendingPersistRef = useRef(null);
+  const shakeTimerRef = useRef(null);
 
   const loadEssaySession = useCallback(
     (essayObj, restoreProgress = true) => {
@@ -66,10 +117,28 @@ export function EssayStudioPage() {
 
   const [session, setSession] = useState(() => {
     if (!essays.length) return null;
+    if (queryEssayId) {
+      const requested = essays.find((e) => e.id === queryEssayId);
+      if (requested) return loadEssaySession(requested, !isReviewMode);
+    }
     const lastId = readRaw(STORAGE_KEYS.LAST_ESSAY);
     const initial = essays.find((e) => e.id === lastId) || essays[0];
     return loadEssaySession(initial, true);
   });
+
+  // React to URL query parameters (?essayId=..., ?draft=1, ?unit=...)
+  useEffect(() => {
+    if (queryOpenDraft) {
+      setLibraryOpen(true);
+    }
+    if (queryEssayId && essays.length) {
+      const requested = essays.find((e) => e.id === queryEssayId);
+      if (requested && requested.id !== session?.essayId) {
+        setSession(loadEssaySession(requested, !isReviewMode));
+        setCompletionOpen(false);
+      }
+    }
+  }, [queryOpenDraft, queryEssayId, isReviewMode, essays, loadEssaySession]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep session synchronized if essays are updated from Sync/other tab
   useEffect(() => {
@@ -90,21 +159,95 @@ export function EssayStudioPage() {
     writeRaw(STORAGE_KEYS.LAST_ESSAY, session?.essayId || null);
   }, [session?.essayId]);
 
+  // Re-sync explicit completion flags after Backup/Sync import in same tab
+  useEffect(() => {
+    if (storageRevision === 0) return;
+    const all = readJson(STORAGE_KEYS.ESSAY_PROGRESS, {});
+    const map = {};
+    for (const [id, rec] of Object.entries(all || {})) {
+      if (rec?.completedExplicitly) map[id] = true;
+    }
+    setCompletedExplicitMap(map);
+  }, [storageRevision]);
+
   // Debounced progress persistence to vocaquill_essay_progress
-  const persistProgress = useCallback((sess, immediate = false) => {
-    clearTimeout(progressTimerRef.current);
-    if (!sess?.essayId || !sess.sentences?.length) return;
-    const doSave = () => {
-      const all = readJson(STORAGE_KEYS.ESSAY_PROGRESS, {});
-      all[sess.essayId] = serializeEssayProgress(sess);
-      writeJson(STORAGE_KEYS.ESSAY_PROGRESS, all);
-    };
-    if (immediate) doSave();
-    else progressTimerRef.current = setTimeout(doSave, 220);
-  }, []);
+  // Flushes synchronously on unmount/pagehide so navigating away right after typing NEVER drops keystrokes!
+  const persistProgress = useCallback(
+    (sess, immediate = false, markCompleted = false) => {
+      clearTimeout(progressTimerRef.current);
+      pendingPersistRef.current = null;
+      if (!sess?.essayId || !sess.sentences?.length) return;
+      const doSave = () => {
+        pendingPersistRef.current = null;
+        const now = Date.now();
+        const all = readJson(STORAGE_KEYS.ESSAY_PROGRESS, {});
+        const prevRec = all?.[sess.essayId] || {};
+        const isNowDone = Boolean(markCompleted || prevRec.completedExplicitly);
+
+        if (isReviewMode) {
+          if (markCompleted) {
+            all[sess.essayId] = {
+              ...prevRec,
+              completedExplicitly: true,
+              updatedAt: now,
+            };
+            writeJson(STORAGE_KEYS.ESSAY_PROGRESS, all);
+          }
+          return;
+        }
+
+        all[sess.essayId] = {
+          ...serializeEssayProgress(sess),
+          completedExplicitly: isNowDone,
+          updatedAt: now,
+        };
+        writeJson(STORAGE_KEYS.ESSAY_PROGRESS, all);
+
+        if (isNowDone) {
+          setCompletedExplicitMap((prev) => ({ ...prev, [sess.essayId]: true }));
+          const curResume = loadResumeActivity();
+          if (curResume?.skill === "writing" && curResume.essayId === sess.essayId) {
+            saveResumeActivity(null);
+          }
+        } else {
+          const anyTyped = sess.sentences.some(
+            (s) => s.isCompleted || (Number(s.typedCharIndex) || 0) > 0
+          );
+          if (anyTyped) {
+            const targetEssay = essays.find((e) => e.id === sess.essayId);
+            saveResumeActivity({
+              skill: "writing",
+              isDraftOnly: false,
+              essayId: sess.essayId,
+              unitId: targetEssay?.unitId || "",
+              updatedAt: now,
+            });
+          }
+        }
+      };
+      if (immediate) {
+        doSave();
+      } else {
+        pendingPersistRef.current = doSave;
+        progressTimerRef.current = setTimeout(doSave, 220);
+      }
+    },
+    [isReviewMode, essays]
+  );
 
   useEffect(() => {
-    return () => clearTimeout(progressTimerRef.current);
+    const flushNow = () => {
+      clearTimeout(progressTimerRef.current);
+      if (typeof pendingPersistRef.current === "function") {
+        pendingPersistRef.current();
+      }
+    };
+    window.addEventListener("pagehide", flushNow);
+    return () => {
+      window.removeEventListener("pagehide", flushNow);
+      flushNow();
+      clearTimeout(shakeTimerRef.current);
+    };
   }, []);
 
   const currentSentence = session?.sentences?.[session.currentSentenceIndex] || null;
@@ -185,9 +328,18 @@ export function EssayStudioPage() {
   }, [libraryOpen, completionOpen, audioModalOpen, syncModalOpen, session]);
 
   const triggerShake = useCallback((idx) => {
+    clearTimeout(shakeTimerRef.current);
     setShakeIdx(idx);
-    setTimeout(() => setShakeIdx(-1), 200);
+    shakeTimerRef.current = setTimeout(() => setShakeIdx(-1), 200);
   }, []);
+
+  const handleSpeakChipWord = useCallback(
+    (wordText) => {
+      speakText(wordText);
+      focusTypingArena();
+    },
+    [speakText, focusTypingArena]
+  );
 
   const processSingleChar = useCallback(
     (ch) => {
@@ -210,7 +362,7 @@ export function EssayStudioPage() {
             showToast(`Chuyển sang câu ${res.wrappedToSentence} chưa hoàn thành.`);
           }
         } else if (res.event === "essay_done") {
-          persistProgress(res.session, true);
+          persistProgress(res.session, true, true);
           if (audioPrefs.autoSpeakDone && res.finishedSentenceText) {
             speakText(res.finishedSentenceText);
           }
@@ -431,31 +583,61 @@ export function EssayStudioPage() {
   }, [syncSelection]);
 
   // Essay CRUD handlers
-  const handleSaveEssay = ({ editingId, title, en, vn }) => {
+  const handleSaveEssay = ({ editingId, title, en, vn, unitId = "" }) => {
+    const now = Date.now();
     const nextList = essays.slice();
     let target;
     if (editingId) {
       const idx = nextList.findIndex((x) => x.id === editingId);
       if (idx >= 0) {
-        target = { ...nextList[idx], title, en, vn };
+        target = { ...nextList[idx], title, en, vn, unitId, updatedAt: now };
         nextList[idx] = target;
       }
     }
     if (!target) {
-      target = { id: `essay-${Date.now()}`, title, en, vn };
+      target = { id: `essay-${now}`, title, en, vn, unitId, updatedAt: now };
       nextList.unshift(target);
     }
     saveEssays(nextList);
+
+    // Clear the unsaved draft for this unit/general slot
+    const draftKey = unitId || "general";
+    const drafts = loadWritingDrafts();
+    if (drafts[draftKey]) {
+      delete drafts[draftKey];
+      saveWritingDrafts(drafts);
+    }
+    const curResume = loadResumeActivity();
+    if (curResume?.skill === "writing" && curResume.isDraftOnly && (curResume.unitId || "") === unitId) {
+      saveResumeActivity(null);
+    }
 
     // Clear stale progress on edit
     if (editingId) {
       const all = readJson(STORAGE_KEYS.ESSAY_PROGRESS, {});
       delete all[target.id];
       writeJson(STORAGE_KEYS.ESSAY_PROGRESS, all);
+      setCompletedExplicitMap((prev) => {
+        const copy = { ...prev };
+        delete copy[target.id];
+        return copy;
+      });
     }
     setSession(loadEssaySession(target, false));
     setCompletionOpen(false);
+    if (queryOpenDraft) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("draft");
+      setSearchParams(nextParams, { replace: true });
+    }
     showToast(editingId ? `Đã cập nhật "${target.title}".` : `Đã lưu "${target.title}".`);
+  };
+
+  const handleMarkEssayComplete = () => {
+    if (!session) return;
+    persistProgress(session, true, true);
+    setCompletedExplicitMap((prev) => ({ ...prev, [session.essayId]: true }));
+    showToast(`Đã đánh dấu hoàn tất bài viết "${session.title}".`);
   };
 
   const handleDeleteEssay = (essay) => {
@@ -502,6 +684,22 @@ export function EssayStudioPage() {
 
   return (
     <div className="vq-essay-shell vq-view-enter">
+      {isReviewMode ? (
+        <div
+          className="vq-alert vq-alert--warn"
+          role="status"
+          style={{ justifyContent: "space-between", alignItems: "center" }}
+        >
+          <span>
+            <strong>Lượt ôn lại bài viết</strong> — luyện gõ lại từ đầu mà không ảnh hưởng trạng
+            thái hoàn thành hay vị trí Học tiếp chính.
+          </span>
+          <Link to="/progress" className="vq-btn vq-btn--sm">
+            ← Về Tiến độ
+          </Link>
+        </div>
+      ) : null}
+
       {/* Compact Control Ribbon */}
       <div className="vq-essay-header">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", flex: "1 1 auto" }}>
@@ -679,6 +877,18 @@ export function EssayStudioPage() {
                 >
                   Làm lại
                 </button>
+                {session && !completedExplicitMap[session.essayId] ? (
+                  <button
+                    type="button"
+                    className="vq-btn vq-btn--sm vq-btn--soft"
+                    onClick={handleMarkEssayComplete}
+                  >
+                    <IconCheck size={15} />
+                    <span>Hoàn tất bài</span>
+                  </button>
+                ) : session ? (
+                  <span className="vq-badge vq-badge--ok">✓ Đã hoàn tất</span>
+                ) : null}
               </div>
             </div>
 
@@ -901,20 +1111,15 @@ export function EssayStudioPage() {
                       const meaning = lookupLocalMeaning(w.text, wordDictCache) || w.meaning;
 
                       return (
-                        <button
+                        <EssayWordChip
                           key={w.index}
-                          type="button"
-                          className={`vq-word-chip ${isActive ? "is-active" : isDone ? "is-done" : ""}`}
-                          onClick={() => {
-                            speakText(w.cleanText);
-                            focusTypingArena();
-                          }}
-                        >
-                          <span className="vq-word-chip__en" lang="en">
-                            {label}
-                          </span>
-                          <span className="vq-word-chip__vn">{meaning}</span>
-                        </button>
+                          cleanText={w.cleanText}
+                          label={label}
+                          meaning={meaning}
+                          isActive={isActive}
+                          isDone={isDone}
+                          onPick={handleSpeakChipWord}
+                        />
                       );
                     })}
                 </div>
@@ -1012,8 +1217,14 @@ export function EssayStudioPage() {
       {/* Modals */}
       <EssayLibraryModal
         open={libraryOpen}
+        initialUnitId={queryUnitId}
         onClose={() => {
           setLibraryOpen(false);
+          if (queryOpenDraft) {
+            const nextParams = new URLSearchParams(searchParams);
+            nextParams.delete("draft");
+            setSearchParams(nextParams, { replace: true });
+          }
           requestAnimationFrame(focusTypingArena);
         }}
         currentEssayId={session?.essayId || null}

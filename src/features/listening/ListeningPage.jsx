@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ENT503_UNITS } from "../../data/summit-ent503.js";
 import { LISTENING_EXERCISES, getListeningByUnit } from "../../data/listening-ent503.js";
 import {
@@ -11,8 +11,11 @@ import {
 import {
   STORAGE_KEYS,
   loadComprehensionProgress,
+  loadResumeActivity,
   saveComprehensionProgress,
+  saveResumeActivity,
 } from "../../lib/storage.js";
+import { useApp } from "../../context/AppContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
 import {
   IconCheck,
@@ -27,8 +30,14 @@ const QUICK_RATES = [0.75, 0.9, 1, 1.25];
 
 export default function ListeningPage() {
   const { unitId: paramUnitId, exerciseId: paramExerciseId } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { storageRevision } = useApp();
   const { prefs: audioPrefs, speakText, speakSequence, sequenceState, stopSpeech } = useAudio();
+
+  const isReviewMode = searchParams.get("mode") === "review";
+  const focusWrong = searchParams.get("focus") === "wrong";
+  const isResumeVisit = searchParams.get("resume") === "1";
 
   const [progress, setProgress] = useState(() =>
     loadComprehensionProgress(STORAGE_KEYS.LISTENING_PROGRESS)
@@ -62,11 +71,22 @@ export default function ListeningPage() {
   const [playCount, setPlayCount] = useState(0);
   const [selectedMainIdea, setSelectedMainIdea] = useState(null);
   const [blankAnswers, setBlankAnswers] = useState({});
+  const [currentLineIndex, setCurrentLineIndex] = useState(0);
+  const [restoredBanner, setRestoredBanner] = useState("");
   const [revealedHints, setRevealedHints] = useState({});
   const [result, setResult] = useState(null);
 
   const advanceTimerRef = useRef(null);
   const blankInputRefs = useRef({});
+  const submittedRef = useRef(false);
+  const stateRef = useRef({
+    step: 1,
+    playCount: 0,
+    selectedMainIdea: null,
+    blankAnswers: {},
+    currentLineIndex: 0,
+  });
+  stateRef.current = { step, playCount, selectedMainIdea, blankAnswers, currentLineIndex };
 
   const clearPendingAdvance = useCallback(() => {
     if (advanceTimerRef.current) {
@@ -75,17 +95,82 @@ export default function ListeningPage() {
     }
   }, []);
 
-  // Reset when changing exercise
+  // Hydrate saved draft for main mode (or start clean in review mode without touching main drafts!)
   useEffect(() => {
     clearPendingAdvance();
     stopSpeech();
+    submittedRef.current = false;
+    setRevealedHints({});
+    setResult(null);
+    setRestoredBanner("");
+
+    if (!isReviewMode && activeExercise?.id) {
+      const latest = loadComprehensionProgress(STORAGE_KEYS.LISTENING_PROGRESS);
+      setProgress(latest);
+      const draft = latest?.[activeExercise.id]?.draft;
+      if (draft) {
+        const totalLines = (activeExercise.lines || []).length || 1;
+        const safeLine = Math.min(totalLines - 1, Math.max(0, Number(draft.currentLineIndex) || 0));
+        setStep(draft.step === 2 ? 2 : 1);
+        setPlayCount(Number(draft.playCount) || 0);
+        setSelectedMainIdea(draft.selectedMainIdea ?? null);
+        setBlankAnswers(draft.blankAnswers && typeof draft.blankAnswers === "object" ? draft.blankAnswers : {});
+        setCurrentLineIndex(safeLine);
+        if (isResumeVisit || draft.step === 2 || safeLine > 0) {
+          setRestoredBanner(`Đã khôi phục tại Câu ${safeLine + 1}/${totalLines}`);
+        }
+        return;
+      }
+    } else if (storageRevision > 0) {
+      setProgress(loadComprehensionProgress(STORAGE_KEYS.LISTENING_PROGRESS));
+    }
+
     setStep(1);
     setPlayCount(0);
     setSelectedMainIdea(null);
     setBlankAnswers({});
-    setRevealedHints({});
-    setResult(null);
-  }, [activeExercise?.id, clearPendingAdvance, stopSpeech]);
+    setCurrentLineIndex(0);
+  }, [activeExercise?.id, isReviewMode, isResumeVisit, storageRevision, clearPendingAdvance, stopSpeech]);
+
+  const persistListeningDraft = useCallback(
+    (patch = {}) => {
+      if (isReviewMode || !activeExercise?.id) return;
+      const now = Date.now();
+      const cur = stateRef.current;
+      const nextDraft = {
+        step: patch.step ?? cur.step,
+        playCount: patch.playCount ?? cur.playCount,
+        selectedMainIdea:
+          patch.selectedMainIdea !== undefined ? patch.selectedMainIdea : cur.selectedMainIdea,
+        blankAnswers: patch.blankAnswers ?? cur.blankAnswers,
+        currentLineIndex:
+          patch.currentLineIndex !== undefined ? patch.currentLineIndex : cur.currentLineIndex,
+        updatedAt: now,
+      };
+      setProgress((prev) => {
+        const prevRec = prev[activeExercise.id] || {};
+        const next = {
+          ...prev,
+          [activeExercise.id]: {
+            ...prevRec,
+            unitId: activeExercise.unitId,
+            draft: nextDraft,
+            updatedAt: now,
+          },
+        };
+        saveComprehensionProgress(STORAGE_KEYS.LISTENING_PROGRESS, next);
+        return next;
+      });
+      saveResumeActivity({
+        skill: "listening",
+        unitId: activeExercise.unitId,
+        exerciseId: activeExercise.id,
+        currentLineIndex: nextDraft.currentLineIndex,
+        updatedAt: now,
+      });
+    },
+    [isReviewMode, activeExercise]
+  );
 
   useEffect(() => {
     return () => clearPendingAdvance();
@@ -127,12 +212,28 @@ export default function ListeningPage() {
       stopSpeech();
       return;
     }
-    setPlayCount((c) => c + 1);
-    speakSequence(activeExercise.lines, { rateOverride: playRate });
+    const nextPlayCount = playCount + 1;
+    setPlayCount(nextPlayCount);
+    if (!result) {
+      persistListeningDraft({ playCount: nextPlayCount });
+    }
+    speakSequence(activeExercise.lines, {
+      rateOverride: playRate,
+      onLineStart: (lineIdx) => {
+        if (!result) {
+          setCurrentLineIndex(lineIdx);
+          persistListeningDraft({ currentLineIndex: lineIdx, playCount: nextPlayCount });
+        }
+      },
+    });
   };
 
-  const handlePlayLine = (line) => {
+  const handlePlayLine = (line, lineIdx) => {
     if (!line?.text) return;
+    if (typeof lineIdx === "number" && !result) {
+      setCurrentLineIndex(lineIdx);
+      persistListeningDraft({ currentLineIndex: lineIdx });
+    }
     speakText(line.text, { rate: playRate });
   };
 
@@ -142,6 +243,13 @@ export default function ListeningPage() {
       if (result) return;
       clearPendingAdvance();
       setSelectedMainIdea(optionIdx);
+      const firstBlankIdx = blankLineIndices[0] ?? 0;
+      const targetLine = currentLineIndex > 0 ? currentLineIndex : firstBlankIdx;
+      persistListeningDraft({
+        selectedMainIdea: optionIdx,
+        step: 2,
+        currentLineIndex: targetLine,
+      });
       const reduced =
         typeof window !== "undefined" &&
         window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -150,7 +258,7 @@ export default function ListeningPage() {
         setStep(2);
       }, reduced ? 80 : 260);
     },
-    [result, clearPendingAdvance]
+    [result, clearPendingAdvance, blankLineIndices, currentLineIndex, persistListeningDraft]
   );
 
   // Keyboard shortcuts 1-4 in Step 1
@@ -170,45 +278,68 @@ export default function ListeningPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [step, result, activeExercise, handlePickMainIdea]);
 
-  // Autofocus first blank when entering Step 2
+  // Autofocus active line's blank (restoring exact resumed sentence!) when entering Step 2
   useEffect(() => {
     if (step === 2 && !result && blankLineIndices.length > 0) {
-      const firstIdx = blankLineIndices[0];
+      const targetIdx = blankLineIndices.includes(currentLineIndex)
+        ? currentLineIndex
+        : blankLineIndices[0];
       requestAnimationFrame(() =>
-        blankInputRefs.current[firstIdx]?.focus({ preventScroll: true })
+        blankInputRefs.current[targetIdx]?.focus({ preventScroll: true })
       );
     }
-  }, [step, result, blankLineIndices]);
+  }, [step, result, blankLineIndices, activeExercise?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSubmitListening = useCallback(() => {
-    if (!activeExercise || selectedMainIdea === null) return;
+    if (!activeExercise || selectedMainIdea === null || result || submittedRef.current) return;
+    submittedRef.current = true;
     clearPendingAdvance();
     stopSpeech();
     const graded = gradeListeningExercise(activeExercise, {
       mainIdeaIndex: selectedMainIdea,
       blankAnswers,
     });
+    const wrongLines = graded.blankResults.filter((r) => !r.isCorrect).map((r) => r.lineIndex);
+    const wrongMainIdea = !graded.mainIdeaCorrect;
+    const now = Date.now();
+
     setResult(graded);
     setStep(3);
+    setRestoredBanner("");
     setProgress((prev) => {
-      const prevRec = prev[activeExercise.id];
+      const prevRec = prev[activeExercise.id] || {};
       const next = {
         ...prev,
         [activeExercise.id]: {
+          ...prevRec,
+          unitId: activeExercise.unitId,
           completed: true,
-          allCorrect: Boolean(prevRec?.allCorrect || graded.allCorrect),
+          allCorrect: graded.allCorrect,
+          accuracyPct: graded.scorePct,
           lastScorePct: graded.scorePct,
-          updatedAt: Date.now(),
+          wrongLines,
+          wrongMainIdea,
+          attempts: (Number(prevRec.attempts) || 0) + 1,
+          draft: isReviewMode ? prevRec.draft || null : null,
+          updatedAt: now,
         },
       };
       saveComprehensionProgress(STORAGE_KEYS.LISTENING_PROGRESS, next);
       return next;
     });
-  }, [activeExercise, selectedMainIdea, blankAnswers, clearPendingAdvance, stopSpeech]);
+
+    if (!isReviewMode) {
+      const curResume = loadResumeActivity();
+      if (curResume?.skill === "listening" && curResume.exerciseId === activeExercise.id) {
+        saveResumeActivity(null);
+      }
+    }
+  }, [activeExercise, selectedMainIdea, blankAnswers, isReviewMode, clearPendingAdvance, stopSpeech]);
 
   const handleReset = () => {
     clearPendingAdvance();
     stopSpeech();
+    submittedRef.current = false;
     setStep(1);
     setSelectedMainIdea(null);
     setBlankAnswers({});
@@ -238,9 +369,50 @@ export default function ListeningPage() {
     isPlayingFull && activeExercise.lines.length
       ? Math.round(((sequenceState.index + 1) / activeExercise.lines.length) * 100)
       : 0;
+  const prevRecord = progress[activeExercise.id] || null;
+  const prevWrongLines = Array.isArray(prevRecord?.wrongLines) ? prevRecord.wrongLines : [];
 
   return (
     <div className="vq-comp-shell vq-view-enter">
+      {isReviewMode ? (
+        <div
+          className="vq-alert vq-alert--warn"
+          role="status"
+          style={{ justifyContent: "space-between", alignItems: "center" }}
+        >
+          <span>
+            <strong>Lượt ôn lại độc lập</strong> — không làm mất vị trí Học tiếp đang dở
+            {focusWrong && (prevWrongLines.length || prevRecord?.wrongMainIdea)
+              ? `. Lần trước cần xem lại: ${[
+                  prevRecord?.wrongMainIdea ? "Ý chính" : null,
+                  ...prevWrongLines.map((i) => `Câu ${i + 1}`),
+                ]
+                  .filter(Boolean)
+                  .join(", ")}.`
+              : "."}
+          </span>
+          <Link to="/progress" className="vq-btn vq-btn--sm">
+            ← Về Tiến độ
+          </Link>
+        </div>
+      ) : restoredBanner ? (
+        <div
+          className="vq-alert vq-alert--ok"
+          role="status"
+          style={{ justifyContent: "space-between", alignItems: "center" }}
+        >
+          <span>
+            <strong>{restoredBanner}</strong> — tiếp tục nghe và điền từ từ đúng vị trí trước đó.
+          </span>
+          <button
+            type="button"
+            className="vq-btn vq-btn--sm vq-btn--ghost"
+            onClick={() => setRestoredBanner("")}
+          >
+            Ẩn
+          </button>
+        </div>
+      ) : null}
       {/* Unit & Exercise Picker */}
       <section className="vq-comp-header" aria-label="Chọn Unit và bài nghe">
         <div className="vq-comp-header__top">
@@ -306,10 +478,10 @@ export default function ListeningPage() {
       </section>
 
       {/* 3-Step Listening Progress Indicator */}
-      <nav className="vq-stepper" aria-label="Các bước luyện nghe">
+      <nav className="vq-listen-stepper" aria-label="Các bước luyện nghe">
         <button
           type="button"
-          className={`vq-stepper__step ${step === 1 ? "is-current" : ""} ${
+          className={`vq-listen-stepper__step ${step === 1 ? "is-current" : ""} ${
             selectedMainIdea !== null ? "is-done" : ""
           }`}
           disabled={Boolean(result)}
@@ -318,13 +490,13 @@ export default function ListeningPage() {
             if (!result) setStep(1);
           }}
         >
-          <span className="vq-stepper__num">1</span>
+          <span className="vq-listen-stepper__num">1</span>
           <span>Nghe ý chính</span>
         </button>
 
         <button
           type="button"
-          className={`vq-stepper__step ${step === 2 ? "is-current" : ""} ${
+          className={`vq-listen-stepper__step ${step === 2 ? "is-current" : ""} ${
             result ? "is-done" : ""
           }`}
           disabled={Boolean(result) || selectedMainIdea === null}
@@ -333,12 +505,12 @@ export default function ListeningPage() {
             if (!result && selectedMainIdea !== null) setStep(2);
           }}
         >
-          <span className="vq-stepper__num">2</span>
+          <span className="vq-listen-stepper__num">2</span>
           <span>Điền từ từng câu</span>
         </button>
 
-        <div className={`vq-stepper__step ${step === 3 ? "is-current is-done" : "is-locked"}`}>
-          <span className="vq-stepper__num">3</span>
+        <div className={`vq-listen-stepper__step ${step === 3 ? "is-current is-done" : "is-locked"}`}>
+          <span className="vq-listen-stepper__num">3</span>
           <span>Đối chiếu lời thoại</span>
         </div>
       </nav>
@@ -474,14 +646,27 @@ export default function ListeningPage() {
               const val = blankAnswers[lineIdx] || "";
               const showLetterHint = Boolean(revealedHints[lineIdx]);
 
+              const isFocusedLine = currentLineIndex === lineIdx;
+              const wasWrongBefore = focusWrong && prevWrongLines.includes(lineIdx);
+
               return (
-                <div key={lineIdx} className="vq-cloze-item">
+                <div
+                  key={lineIdx}
+                  data-line-index={lineIdx}
+                  className={`vq-cloze-item ${isFocusedLine ? "is-active-line" : ""}`}
+                >
                   <div className="vq-cloze-item__head">
                     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                       <span className="vq-badge vq-badge--accent">
-                        Câu {lineIdx + 1}
+                        Câu {lineIdx + 1}/{activeExercise.lines.length}
                         {line.speaker && line.speaker !== "Narrator" ? ` · ${line.speaker}` : ""}
                       </span>
+                      {isFocusedLine ? (
+                        <span className="vq-badge vq-badge--ok">Đang chọn</span>
+                      ) : null}
+                      {wasWrongBefore ? (
+                        <span className="vq-badge vq-badge--warn">Câu cần ôn</span>
+                      ) : null}
                       <span className="vq-cloze-item__hint">Gợi ý nghĩa: {line.blank.hint}</span>
                     </div>
 
@@ -489,7 +674,7 @@ export default function ListeningPage() {
                       <button
                         type="button"
                         className="vq-btn vq-btn--sm"
-                        onClick={() => handlePlayLine(line)}
+                        onClick={() => handlePlayLine(line, lineIdx)}
                       >
                         <IconSpeaker size={15} />
                         <span>Nghe câu {lineIdx + 1}</span>
@@ -527,9 +712,19 @@ export default function ListeningPage() {
                       spellCheck={false}
                       value={val}
                       placeholder="Nhập từ còn thiếu…"
-                      onChange={(e) =>
-                        setBlankAnswers((prev) => ({ ...prev, [lineIdx]: e.target.value }))
-                      }
+                      onFocus={() => {
+                        setCurrentLineIndex(lineIdx);
+                        persistListeningDraft({ currentLineIndex: lineIdx });
+                      }}
+                      onChange={(e) => {
+                        const nextAnswers = { ...blankAnswers, [lineIdx]: e.target.value };
+                        setBlankAnswers(nextAnswers);
+                        setCurrentLineIndex(lineIdx);
+                        persistListeningDraft({
+                          blankAnswers: nextAnswers,
+                          currentLineIndex: lineIdx,
+                        });
+                      }}
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           e.preventDefault();

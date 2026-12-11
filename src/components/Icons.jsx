@@ -167,6 +167,30 @@ export function IconBook({ size = 17 }) {
   );
 }
 
+export function IconChevron({ open = false, size = 16 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      style={{
+        transform: open ? "rotate(180deg)" : "rotate(0deg)",
+        transition: "transform var(--t-btn)",
+      }}
+    >
+      <path
+        d="m5.5 7.75 4.5 4.5 4.5-4.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function IconMode({ mode, size = 24 }) {
   switch (mode) {
     case "flashcards":

@@ -36,10 +36,11 @@ export function AppProvider({ onReloadAudio, children }) {
   // Vocab UI memory (search query & scroll position restored when returning from study)
   const [vocabUi, setVocabUi] = useState({ query: "", scrollY: 0 });
 
-  // Global modals & toast
+  // Global modals, toast & cross-feature storage sync revision
   const [audioModalOpen, setAudioModalOpen] = useState(false);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
+  const [storageRevision, setStorageRevision] = useState(0);
   const toastTimerRef = useRef(null);
 
   const showToast = useCallback((msg) => {
@@ -68,6 +69,7 @@ export function AppProvider({ onReloadAudio, children }) {
     setEnt503Scope(loadEnt503Scope(nextEnt.units));
     setVocabProgress(loadVocabProgress());
     setWordDictCache(readJson(STORAGE_KEYS.WORD_DICT_CACHE, {}));
+    setStorageRevision((r) => r + 1);
     onReloadAudio?.();
   }, [onReloadAudio]);
 
@@ -192,6 +194,7 @@ export function AppProvider({ onReloadAudio, children }) {
       setSyncModalOpen,
       toastMsg,
       showToast,
+      storageRevision,
       reloadAllFromStorage,
       stats,
     }),
@@ -218,6 +221,7 @@ export function AppProvider({ onReloadAudio, children }) {
       syncModalOpen,
       toastMsg,
       showToast,
+      storageRevision,
       reloadAllFromStorage,
       stats,
     ]

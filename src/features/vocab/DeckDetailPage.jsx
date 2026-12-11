@@ -1,19 +1,54 @@
-import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import React, { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ENT503_DECK_ID, ENT503_DECK_TITLE } from "../../data/summit-ent503.js";
 import { useApp } from "../../context/AppContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
 import { IconCross, IconMode, IconSearch, IconSpeaker } from "../../components/Icons.jsx";
 import { MULTIPLAYER_MODES, SOLO_MODES, getModeMeta } from "../../lib/modes.js";
-import { countSummitTotal, filterVocabItems, getSummitItemsByScope } from "../../lib/search.js";
 import {
-  getDeckMasteredCount,
-  getDeckWrongItemIds,
+  countSummitTotal,
+  filterVocabItems,
+  formatSummitScopeTitle,
+  getSummitItemsByScope,
+} from "../../lib/search.js";
+import {
+  computeVocabScopeMetrics,
   getSessionProgressSummary,
   hydrateResumeSession,
 } from "../../lib/study-engine.js";
 import { STORAGE_KEYS, writeRaw } from "../../lib/storage.js";
 import { ImportDeckModal } from "./ImportDeckModal.jsx";
+
+const VocabTermRow = memo(function VocabTermRow({ item, isWrong, onSpeak }) {
+  return (
+    <div className="vq-term-row">
+      <div className="vq-term-row__main">
+        <span className="vq-term-row__en" lang="en">
+          {item.term}
+        </span>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+          {item.pos ? <span className="vq-term-row__pos">{item.pos}</span> : null}
+          {isWrong ? <span className="vq-badge vq-badge--warn">Cần ôn</span> : null}
+        </div>
+      </div>
+      <div className="vq-term-row__vi">{item.meaning}</div>
+      <div className="vq-term-row__ex" lang="en">
+        {item.example || ""}
+      </div>
+      <div className="vq-term-row__audio">
+        <button
+          type="button"
+          className="vq-btn vq-btn--icon"
+          aria-label={`Nghe phát âm ${item.term}`}
+          title={`Nghe phát âm ${item.term}`}
+          onClick={() => onSpeak(item.term)}
+        >
+          <IconSpeaker />
+        </button>
+      </div>
+    </div>
+  );
+});
 
 export function DeckDetailPage() {
   const { deckId: rawDeckId } = useParams();
@@ -124,41 +159,17 @@ export function DeckDetailPage() {
     [scopeItems, deferredQuery]
   );
 
-  const currentSection = useMemo(
-    () =>
-      isSummit && currentUnit && resolvedSectionId !== "ALL"
-        ? currentUnit.sections.find((s) => s.id === resolvedSectionId) || null
-        : null,
-    [isSummit, currentUnit, resolvedSectionId]
-  );
-
   const scopeTitle = useMemo(() => {
     if (!isSummit) return personalDeck?.title || "Bộ từ cá nhân";
-    if (!currentUnit) return ENT503_DECK_TITLE;
-    return currentSection
-      ? `Unit ${currentUnit.number} – ${currentUnit.title} · ${currentSection.label}`
-      : `Unit ${currentUnit.number} – ${currentUnit.title} · Ôn cả Unit`;
-  }, [isSummit, personalDeck, currentUnit, currentSection]);
+    return formatSummitScopeTitle(ent503Units, resolvedUnitId, resolvedSectionId, ENT503_DECK_TITLE);
+  }, [isSummit, personalDeck, ent503Units, resolvedUnitId, resolvedSectionId]);
 
-  const masteredInScope = useMemo(
-    () =>
-      getDeckMasteredCount(
-        vocabProgress,
-        deckId,
-        scopeItems.map((it) => it.id)
-      ),
+  const scopeMetrics = useMemo(
+    () => computeVocabScopeMetrics(vocabProgress, deckId, scopeItems),
     [vocabProgress, deckId, scopeItems]
   );
-
-  const wrongIdsInScope = useMemo(
-    () =>
-      getDeckWrongItemIds(
-        vocabProgress,
-        deckId,
-        scopeItems.map((it) => it.id)
-      ),
-    [vocabProgress, deckId, scopeItems]
-  );
+  const wrongIdsInScope = scopeMetrics.wrongIds;
+  const wrongIdSet = useMemo(() => new Set(wrongIdsInScope), [wrongIdsInScope]);
 
   if (!isSummit && !personalDeck) {
     return (
@@ -218,7 +229,7 @@ export function DeckDetailPage() {
     return `/vocab/${encodeURIComponent(sess.deckId)}/study/${sess.mode}?${params.toString()}`;
   };
 
-  const pct = scopeItems.length ? Math.round((masteredInScope / scopeItems.length) * 100) : 0;
+  const pct = scopeMetrics.percent;
 
   return (
     <div className="vq-stack vq-view-enter">
@@ -312,10 +323,15 @@ export function DeckDetailPage() {
             <h1>{scopeTitle}</h1>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-            <span className="vq-badge vq-badge--accent">{scopeItems.length} mục từ</span>
-            <span className="vq-badge vq-badge--ok">
-              Đã thuộc {masteredInScope}/{scopeItems.length} ({pct}%)
+            <span className="vq-badge vq-badge--accent">
+              Đã luyện {scopeMetrics.practiced}/{scopeMetrics.total} ({pct}%)
             </span>
+            {scopeMetrics.mastered > 0 ? (
+              <span className="vq-badge vq-badge--ok">Đã nhớ {scopeMetrics.mastered}</span>
+            ) : null}
+            {scopeMetrics.wrong > 0 ? (
+              <span className="vq-badge vq-badge--warn">Cần ôn {scopeMetrics.wrong}</span>
+            ) : null}
           </div>
         </div>
 
@@ -501,37 +517,14 @@ export function DeckDetailPage() {
           </div>
         ) : (
           <div className="vq-term-list">
-            {filteredItems.map((it) => {
-              const isWrong = wrongIdsInScope.includes(it.id);
-              return (
-                <div key={it.id} className="vq-term-row">
-                  <div className="vq-term-row__main">
-                    <span className="vq-term-row__en" lang="en">
-                      {it.term}
-                    </span>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                      {it.pos ? <span className="vq-term-row__pos">{it.pos}</span> : null}
-                      {isWrong ? <span className="vq-badge vq-badge--warn">Cần ôn</span> : null}
-                    </div>
-                  </div>
-                  <div className="vq-term-row__vi">{it.meaning}</div>
-                  <div className="vq-term-row__ex" lang="en">
-                    {it.example || ""}
-                  </div>
-                  <div className="vq-term-row__audio">
-                    <button
-                      type="button"
-                      className="vq-btn vq-btn--icon"
-                      aria-label={`Nghe phát âm ${it.term}`}
-                      title={`Nghe phát âm ${it.term}`}
-                      onClick={() => speakText(it.term)}
-                    >
-                      <IconSpeaker />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+            {filteredItems.map((it) => (
+              <VocabTermRow
+                key={it.id}
+                item={it}
+                isWrong={wrongIdSet.has(it.id)}
+                onSpeak={speakText}
+              />
+            ))}
           </div>
         )}
       </section>

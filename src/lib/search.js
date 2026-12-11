@@ -81,3 +81,23 @@ export function countSummitTotal(units) {
     0
   );
 }
+
+/**
+ * Canonical Summit 2 scope title shared across Vocab, StudySession, and Multiplayer pages.
+ */
+export function formatSummitScopeTitle(
+  units,
+  unitId = "ALL",
+  sectionId = "ALL",
+  fallbackTitle = "Summit 2 – ENT503"
+) {
+  if (!Array.isArray(units) || !units.length) return fallbackTitle;
+  if (!unitId || unitId === "ALL") return `${fallbackTitle} · Tất cả ${units.length} Unit`;
+  const u = units.find((x) => x.id === unitId);
+  if (!u) return fallbackTitle;
+  if (!sectionId || sectionId === "ALL") {
+    return `Unit ${u.number} – ${u.title} · Ôn cả Unit`;
+  }
+  const sec = (u.sections || []).find((s) => s.id === sectionId);
+  return `Unit ${u.number} – ${u.title} · ${sec ? sec.label : "Ôn cả Unit"}`;
+}

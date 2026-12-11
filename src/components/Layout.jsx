@@ -25,6 +25,7 @@ export function Layout() {
     location.pathname.startsWith("/vocab") || location.pathname.startsWith("/room");
   const isReadingRoute = location.pathname.startsWith("/reading");
   const isListeningRoute = location.pathname.startsWith("/listening");
+  const isProgressRoute = location.pathname.startsWith("/progress");
 
   // Persist last active top section and stop speech on route change
   useEffect(() => {
@@ -33,7 +34,16 @@ export function Layout() {
     else if (isVocabRoute) writeRaw(STORAGE_KEYS.STUDIO_TAB, "vocab");
     else if (isReadingRoute) writeRaw(STORAGE_KEYS.STUDIO_TAB, "reading");
     else if (isListeningRoute) writeRaw(STORAGE_KEYS.STUDIO_TAB, "listening");
-  }, [location.pathname, isEssayRoute, isVocabRoute, isReadingRoute, isListeningRoute, stopSpeech]);
+    else if (isProgressRoute) writeRaw(STORAGE_KEYS.STUDIO_TAB, "progress");
+  }, [
+    location.pathname,
+    isEssayRoute,
+    isVocabRoute,
+    isReadingRoute,
+    isListeningRoute,
+    isProgressRoute,
+    stopSpeech,
+  ]);
 
   return (
     <div className="vq-app">
@@ -43,7 +53,7 @@ export function Layout() {
 
       <header className="vq-header">
         <div className="vq-shell vq-header__inner">
-          <Link className="vq-brand" to="/vocab" aria-label="Trang chủ Vocaquill">
+          <Link className="vq-brand" to="/" aria-label="Trang chủ Vocaquill">
             <span className="vq-brand__mark" aria-hidden="true">
               V
             </span>
@@ -74,6 +84,12 @@ export function Layout() {
               className={`vq-nav__link ${isListeningRoute ? "is-active" : ""}`}
             >
               Nghe
+            </NavLink>
+            <NavLink
+              to="/progress"
+              className={`vq-nav__link ${isProgressRoute ? "is-active" : ""}`}
+            >
+              Tiến độ
             </NavLink>
           </nav>
 

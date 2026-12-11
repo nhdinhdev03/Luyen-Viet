@@ -41,6 +41,7 @@ const jsFiles = [
   "src/lib/import-parser.js",
   "src/lib/study-engine.js",
   "src/lib/comprehension-engine.js",
+  "src/lib/progress-engine.js",
   "src/lib/essay-engine.js",
   "src/lib/backup.js",
   "src/lib/speech.js",
@@ -163,12 +164,13 @@ if (fs.existsSync(distIndex)) {
   const hasMultiplayerChunk = distAssets.some((f) => /MultiplayerPage.*\.js$/i.test(f));
   const hasReadingChunk = distAssets.some((f) => /ReadingPage.*\.js$/i.test(f));
   const hasListeningChunk = distAssets.some((f) => /ListeningPage.*\.js$/i.test(f));
+  const hasProgressChunk = distAssets.some((f) => /ProgressPage.*\.js$/i.test(f));
   console.log(`   [OK] dist/index.html present (${distAssets.length} built assets)`);
   if (hasMultiplayerChunk) {
     console.log("   [OK] Multiplayer route is code-split into its own lazy chunk");
   }
-  if (hasReadingChunk && hasListeningChunk) {
-    console.log("   [OK] Reading and Listening routes are code-split into lazy chunks");
+  if (hasReadingChunk && hasListeningChunk && hasProgressChunk) {
+    console.log("   [OK] Reading, Listening, and Progress routes are code-split into lazy chunks");
   }
 } else {
   console.log("   [INFO] dist/ not built yet — run `npm run build` before production start");

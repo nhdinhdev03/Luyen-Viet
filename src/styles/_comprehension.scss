@@ -415,8 +415,8 @@
   border-top: 1px solid var(--vq-line);
 }
 
-// Listening 3-Step Stepper
-.vq-stepper {
+// Listening 3-Step Stepper (scoped name so it never collides with Essay's .vq-stepper)
+.vq-listen-stepper {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
@@ -524,11 +524,17 @@
 .vq-cloze-item {
   padding: 14px 16px;
   border-radius: var(--r-md);
-  border: 1px solid var(--vq-line);
+  border: 1.5px solid var(--vq-line);
   background: var(--vq-paper-subtle);
   display: flex;
   flex-direction: column;
   gap: 10px;
+  transition: border-color var(--t-btn), background-color var(--t-btn);
+
+  &.is-active-line {
+    border-color: var(--vq-accent);
+    background: var(--vq-accent-soft);
+  }
 
   &__head {
     display: flex;
@@ -701,7 +707,7 @@
     font-size: 15.5px;
   }
 
-  .vq-stepper {
+  .vq-listen-stepper {
     grid-template-columns: 1fr;
     gap: 6px;
 

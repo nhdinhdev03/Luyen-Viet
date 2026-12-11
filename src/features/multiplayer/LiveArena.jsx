@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { IconCheck, IconCross, IconSpeaker } from "../../components/Icons.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
 
@@ -6,6 +6,12 @@ export function LiveArena({ room, onSendAction }) {
   const { speakText } = useAudio();
   const [submittingIdx, setSubmittingIdx] = useState(-1);
   const lockRef = useRef(-1);
+
+  // Reset answer lock whenever a fresh game starts so question 0 is never permanently blocked
+  useEffect(() => {
+    lockRef.current = -1;
+    setSubmittingIdx(-1);
+  }, [room.startedAt]);
 
   const myTeam = room.teams.find((t) => t.id === room.myTeamId) || room.teams[0];
   const prompt = myTeam?.prompt;
@@ -19,11 +25,15 @@ export function LiveArena({ room, onSendAction }) {
     lockRef.current = prompt.index;
     setSubmittingIdx(prompt.index);
     try {
-      await onSendAction({
+      const data = await onSendAction({
         type: "live_answer",
         questionIndex: prompt.index,
         chosenItemId: itemId,
       });
+      if (!data) {
+        // Release lock on transient network failure so player can retry
+        lockRef.current = -1;
+      }
     } finally {
       setSubmittingIdx(-1);
     }

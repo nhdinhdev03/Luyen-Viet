@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { ENT503_DECK_ID, ENT503_DECK_TITLE } from "../../data/summit-ent503.js";
 import { useApp } from "../../context/AppContext.jsx";
 import { getModeMeta, isMultiplayerMode } from "../../lib/modes.js";
-import { getSummitItemsByScope } from "../../lib/search.js";
+import { formatSummitScopeTitle, getSummitItemsByScope } from "../../lib/search.js";
 import {
   createRoom,
   fetchRoomSnapshot,
@@ -47,12 +47,7 @@ export default function MultiplayerPage({ joinOnlyMode = false }) {
 
   const scopeTitle = useMemo(() => {
     if (!isSummit) return personalDeck?.title || "Bộ từ cá nhân";
-    if (unitId === "ALL") return `${ENT503_DECK_TITLE} · 10 Unit`;
-    const u = ent503Units.find((x) => x.id === unitId);
-    if (!u) return ENT503_DECK_TITLE;
-    if (sectionId === "ALL") return `Unit ${u.number} – ${u.title}`;
-    const s = u.sections.find((x) => x.id === sectionId);
-    return `Unit ${u.number} – ${u.title} · ${s ? s.name : ""}`;
+    return formatSummitScopeTitle(ent503Units, unitId, sectionId, ENT503_DECK_TITLE);
   }, [isSummit, personalDeck, ent503Units, unitId, sectionId]);
 
   const [myPlayerId, setMyPlayerId] = useState(() => getOrCreatePlayerId());
@@ -94,15 +89,16 @@ export default function MultiplayerPage({ joinOnlyMode = false }) {
       } catch {}
     });
 
+    // Fallback polling runs ONLY when SSE EventSource is not open (avoids noisy repeated network requests)
     const pollId = setInterval(async () => {
-      if (cancelled) return;
+      if (cancelled || es.readyState === EventSource.OPEN) return;
       try {
         const res = await fetchRoomSnapshot(activeCode, myPlayerId);
         if (!cancelled && res.ok && res.data?.room) {
           applySnapshot(res.data.room);
         }
       } catch {}
-    }, 3000);
+    }, 4000);
 
     return () => {
       cancelled = true;

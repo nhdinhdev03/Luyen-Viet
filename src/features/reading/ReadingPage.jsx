@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ENT503_UNITS } from "../../data/summit-ent503.js";
 import { READING_PASSAGES, getReadingByUnit } from "../../data/reading-ent503.js";
 import {
@@ -10,15 +10,24 @@ import {
 import {
   STORAGE_KEYS,
   loadComprehensionProgress,
+  loadResumeActivity,
   saveComprehensionProgress,
+  saveResumeActivity,
 } from "../../lib/storage.js";
+import { useApp } from "../../context/AppContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
 import { IconBook, IconCheck, IconCross, IconSpeaker, IconStop } from "../../components/Icons.jsx";
 
 export default function ReadingPage() {
   const { unitId: paramUnitId, exerciseId: paramExerciseId } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { storageRevision } = useApp();
   const { speakText, speakSequence, sequenceState, stopSpeech } = useAudio();
+  const submittedRef = useRef(false);
+
+  const isReviewMode = searchParams.get("mode") === "review";
+  const focusWrong = searchParams.get("focus") === "wrong";
 
   const [progress, setProgress] = useState(() =>
     loadComprehensionProgress(STORAGE_KEYS.READING_PROGRESS)
@@ -52,15 +61,79 @@ export default function ReadingPage() {
   const [activePhrase, setActivePhrase] = useState(null);
   const [showTranslation, setShowTranslation] = useState(false);
 
-  // Reset exercise state when switching passages
+  // Hydrate saved draft for main mode (or start clean in review mode without touching main drafts!)
   useEffect(() => {
     stopSpeech();
-    setSelectedMainIdea(null);
-    setSelectedEvidence(null);
+    submittedRef.current = false;
     setResult(null);
     setActivePhrase(null);
     setShowTranslation(false);
-  }, [activeExercise?.id, stopSpeech]);
+    if (!isReviewMode && activeExercise?.id) {
+      const latest = loadComprehensionProgress(STORAGE_KEYS.READING_PROGRESS);
+      setProgress(latest);
+      const draft = latest?.[activeExercise.id]?.draft;
+      if (draft) {
+        setSelectedMainIdea(draft.selectedMainIdea ?? null);
+        setSelectedEvidence(draft.selectedEvidence ?? null);
+        return;
+      }
+    } else if (storageRevision > 0) {
+      setProgress(loadComprehensionProgress(STORAGE_KEYS.READING_PROGRESS));
+    }
+    setSelectedMainIdea(null);
+    setSelectedEvidence(null);
+  }, [activeExercise?.id, isReviewMode, storageRevision, stopSpeech]);
+
+  const persistReadingDraft = useCallback(
+    (nextMainIdea, nextEvidence, currentStep) => {
+      if (isReviewMode || !activeExercise?.id) return;
+      const now = Date.now();
+      setProgress((prev) => {
+        const prevRec = prev[activeExercise.id] || {};
+        const next = {
+          ...prev,
+          [activeExercise.id]: {
+            ...prevRec,
+            unitId: activeExercise.unitId,
+            draft: {
+              selectedMainIdea: nextMainIdea,
+              selectedEvidence: nextEvidence,
+              currentStep,
+              updatedAt: now,
+            },
+            updatedAt: now,
+          },
+        };
+        saveComprehensionProgress(STORAGE_KEYS.READING_PROGRESS, next);
+        return next;
+      });
+      saveResumeActivity({
+        skill: "reading",
+        unitId: activeExercise.unitId,
+        exerciseId: activeExercise.id,
+        updatedAt: now,
+      });
+    },
+    [isReviewMode, activeExercise]
+  );
+
+  const handleSelectMainIdea = useCallback(
+    (optionIdx) => {
+      if (result) return;
+      setSelectedMainIdea(optionIdx);
+      persistReadingDraft(optionIdx, selectedEvidence, selectedEvidence === null ? 2 : 2);
+    },
+    [result, selectedEvidence, persistReadingDraft]
+  );
+
+  const handleSelectEvidence = useCallback(
+    (sentenceIdx) => {
+      if (result) return;
+      setSelectedEvidence(sentenceIdx);
+      persistReadingDraft(selectedMainIdea, sentenceIdx, selectedMainIdea === null ? 1 : 2);
+    },
+    [result, selectedMainIdea, persistReadingDraft]
+  );
 
   const unitStats = useMemo(
     () => getUnitCompletionStats(READING_PASSAGES, progress, activeUnit.id),
@@ -93,29 +166,59 @@ export default function ReadingPage() {
   };
 
   const handleCheck = useCallback(() => {
-    if (!activeExercise || selectedMainIdea === null || selectedEvidence === null) return;
+    if (
+      !activeExercise ||
+      selectedMainIdea === null ||
+      selectedEvidence === null ||
+      result ||
+      submittedRef.current
+    ) {
+      return;
+    }
+    submittedRef.current = true;
     const graded = gradeReadingExercise(activeExercise, {
       mainIdeaIndex: selectedMainIdea,
       evidenceIndex: selectedEvidence,
     });
     setResult(graded);
+    const now = Date.now();
+    const wrongItems = [
+      !graded.mainIdeaCorrect ? "mainIdea" : null,
+      !graded.evidenceCorrect ? "evidence" : null,
+    ].filter(Boolean);
+    const accuracyPct = Math.round((graded.score / graded.maxScore) * 100);
+
     setProgress((prev) => {
-      const prevRec = prev[activeExercise.id];
+      const prevRec = prev[activeExercise.id] || {};
       const next = {
         ...prev,
         [activeExercise.id]: {
+          ...prevRec,
+          unitId: activeExercise.unitId,
           completed: true,
-          allCorrect: Boolean(prevRec?.allCorrect || graded.allCorrect),
+          allCorrect: graded.allCorrect,
+          accuracyPct,
           lastScore: graded.score,
-          updatedAt: Date.now(),
+          wrongItems,
+          attempts: (Number(prevRec.attempts) || 0) + 1,
+          draft: isReviewMode ? prevRec.draft || null : null,
+          updatedAt: now,
         },
       };
       saveComprehensionProgress(STORAGE_KEYS.READING_PROGRESS, next);
       return next;
     });
-  }, [activeExercise, selectedMainIdea, selectedEvidence]);
+
+    if (!isReviewMode) {
+      const curResume = loadResumeActivity();
+      if (curResume?.skill === "reading" && curResume.exerciseId === activeExercise.id) {
+        saveResumeActivity(null);
+      }
+    }
+  }, [activeExercise, selectedMainIdea, selectedEvidence, isReviewMode]);
 
   const handleReset = () => {
+    submittedRef.current = false;
     setSelectedMainIdea(null);
     setSelectedEvidence(null);
     setResult(null);
@@ -143,21 +246,38 @@ export default function ReadingPage() {
         const optionIdx = Number(e.key) - 1;
         if (activeExercise?.mainIdea?.options?.[optionIdx]) {
           e.preventDefault();
-          setSelectedMainIdea(optionIdx);
+          handleSelectMainIdea(optionIdx);
         }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [result, activeExercise]);
+  }, [result, activeExercise, handleSelectMainIdea]);
 
   if (!activeExercise) return null;
 
   const isPlayingPassage = sequenceState.playing;
   const canCheck = selectedMainIdea !== null && selectedEvidence !== null;
+  const prevRecord = progress[activeExercise.id] || null;
+  const prevWrongLabels = (prevRecord?.wrongItems || []).map((k) =>
+    k === "mainIdea" ? "Ý chính" : "Câu bằng chứng"
+  );
 
   return (
     <div className="vq-comp-shell vq-view-enter">
+      {isReviewMode ? (
+        <div className="vq-alert vq-alert--warn" role="status" style={{ justifyContent: "space-between", alignItems: "center" }}>
+          <span>
+            <strong>Lượt ôn lại độc lập</strong> — kết quả ôn không làm mất vị trí Học tiếp đang dở
+            {focusWrong && prevWrongLabels.length
+              ? `. Lần trước cần xem lại: ${prevWrongLabels.join(", ")}.`
+              : "."}
+          </span>
+          <Link to="/progress" className="vq-btn vq-btn--sm">
+            ← Về Tiến độ
+          </Link>
+        </div>
+      ) : null}
       {/* Unit Selector & Progress Bar */}
       <section className="vq-comp-header" aria-label="Chọn Unit và bài đọc">
         <div className="vq-comp-header__top">
@@ -271,7 +391,7 @@ export default function ReadingPage() {
                   key={sIdx}
                   className={rowCls}
                   onClick={() => {
-                    if (!result) setSelectedEvidence(sIdx);
+                    if (!result) handleSelectEvidence(sIdx);
                   }}
                 >
                   <button
@@ -282,7 +402,7 @@ export default function ReadingPage() {
                     disabled={Boolean(result)}
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (!result) setSelectedEvidence(sIdx);
+                      if (!result) handleSelectEvidence(sIdx);
                     }}
                   >
                     {sIdx + 1}
@@ -424,7 +544,7 @@ export default function ReadingPage() {
                     className={cls}
                     disabled={Boolean(result)}
                     aria-pressed={selectedMainIdea === idx}
-                    onClick={() => setSelectedMainIdea(idx)}
+                    onClick={() => handleSelectMainIdea(idx)}
                   >
                     <span className="vq-option-btn__num">{idx + 1}</span>
                     <span>{opt}</span>
@@ -467,7 +587,7 @@ export default function ReadingPage() {
                     className={cls}
                     disabled={Boolean(result)}
                     aria-pressed={selectedEvidence === sIdx}
-                    onClick={() => setSelectedEvidence(sIdx)}
+                    onClick={() => handleSelectEvidence(sIdx)}
                   >
                     Câu {sIdx + 1}
                   </button>

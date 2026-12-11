@@ -14,7 +14,3 @@ export function getReadingByUnit(unitId) {
   if (!unitId || unitId === "ALL") return READING_PASSAGES;
   return READING_PASSAGES.filter((p) => p.unitId === unitId);
 }
-
-export function getReadingById(id) {
-  return READING_PASSAGES.find((p) => p.id === id) || null;
-}

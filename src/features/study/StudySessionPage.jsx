@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ENT503_DECK_ID, ENT503_DECK_TITLE } from "../../data/summit-ent503.js";
 import { useApp } from "../../context/AppContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
 import { getModeMeta, isSoloMode } from "../../lib/modes.js";
-import { getSummitItemsByScope } from "../../lib/search.js";
+import { formatSummitScopeTitle, getSummitItemsByScope } from "../../lib/search.js";
 import {
   answerLearnStep,
   createFlashcardsSession,
@@ -17,6 +17,10 @@ import {
   submitTestSession,
   updateTestAnswer,
 } from "../../lib/study-engine.js";
+import {
+  loadResumeActivity,
+  saveResumeActivity,
+} from "../../lib/storage.js";
 import { FlashcardsView } from "./FlashcardsView.jsx";
 import { LearnView } from "./LearnView.jsx";
 import { TestView } from "./TestView.jsx";
@@ -26,7 +30,7 @@ export function StudySessionPage() {
   const { deckId: rawDeckId, mode } = useParams();
   const deckId = decodeURIComponent(rawDeckId || ENT503_DECK_ID);
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
+  const lastFlashcardMarkRef = useRef("");
 
   const {
     ent503Units,
@@ -41,6 +45,7 @@ export function StudySessionPage() {
   const unitId = searchParams.get("unit") || "ALL";
   const sectionId = searchParams.get("section") || "ALL";
   const isReviewWrong = searchParams.get("review") === "wrong";
+  const isReviewRun = searchParams.get("mode") === "review" || isReviewWrong;
   const modeMeta = getModeMeta(mode);
 
   const isSummit = deckId === ENT503_DECK_ID;
@@ -59,12 +64,7 @@ export function StudySessionPage() {
 
   const scopeTitle = useMemo(() => {
     if (!isSummit) return personalDeck?.title || "Bộ từ cá nhân";
-    if (unitId === "ALL") return `${ENT503_DECK_TITLE} · Tất cả 10 Unit`;
-    const u = ent503Units.find((x) => x.id === unitId);
-    if (!u) return ENT503_DECK_TITLE;
-    if (sectionId === "ALL") return `Unit ${u.number} – ${u.title} · Ôn cả Unit`;
-    const s = u.sections.find((x) => x.id === sectionId);
-    return `Unit ${u.number} – ${u.title} · ${s ? s.label : "Ôn cả Unit"}`;
+    return formatSummitScopeTitle(ent503Units, unitId, sectionId, ENT503_DECK_TITLE);
   }, [isSummit, personalDeck, ent503Units, unitId, sectionId]);
 
   const backToDeckUrl = useMemo(() => {
@@ -133,22 +133,24 @@ export function StudySessionPage() {
     ]
   );
 
-  // Initialize session: automatically hydrate matching unfinished session (exact resume on F5 & "Học tiếp"!)
+  // Initialize session: automatically hydrate matching unfinished MAIN session (never clobber when in review run!)
   const [session, setSession] = useState(() => {
     if (!isSoloMode(mode) || !scopeItems.length) return null;
-    const saved = vocabProgress.activeSession;
-    const matchesCurrentRoute =
-      saved &&
-      !saved.completed &&
-      saved.deckId === deckId &&
-      saved.mode === mode &&
-      (saved.unitId || "ALL") === unitId &&
-      (saved.sectionId || "ALL") === sectionId &&
-      Boolean(saved.isReviewWrong) === isReviewWrong;
+    if (!isReviewRun) {
+      const saved = vocabProgress.activeSession;
+      const matchesCurrentRoute =
+        saved &&
+        !saved.completed &&
+        saved.deckId === deckId &&
+        saved.mode === mode &&
+        (saved.unitId || "ALL") === unitId &&
+        (saved.sectionId || "ALL") === sectionId &&
+        Boolean(saved.isReviewWrong) === isReviewWrong;
 
-    if (matchesCurrentRoute) {
-      const hydrated = hydrateResumeSession(saved, scopeItems);
-      if (hydrated) return hydrated;
+      if (matchesCurrentRoute) {
+        const hydrated = hydrateResumeSession(saved, scopeItems);
+        if (hydrated) return hydrated;
+      }
     }
     return buildFreshSession();
   });
@@ -156,32 +158,53 @@ export function StudySessionPage() {
   // Holds feedback for Learn mode between submitting an answer and clicking "Tiếp tục"
   const [learnFeedback, setLearnFeedback] = useState(null);
 
-  // Sync activeSession to localStorage whenever session changes
+  // Sync activeSession & main resume pointer ONLY for primary (non-review) sessions
   useEffect(() => {
-    if (!session) return;
+    if (!session || isReviewRun) return;
     if (session.completed && !learnFeedback) {
       setActiveStudySession(null);
+      const curResume = loadResumeActivity();
+      if (curResume?.skill === "vocab") {
+        saveResumeActivity(null);
+      }
     } else {
       setActiveStudySession(session);
+      const hasProgress =
+        (session.mode === "flashcards" && Object.keys(session.results || {}).length > 0) ||
+        (session.mode === "learn" && (session.attempts || 0) > 0) ||
+        (session.mode === "test" && (session.questions || []).some((q) => q.answered));
+      if (hasProgress && deckId === ENT503_DECK_ID) {
+        saveResumeActivity({
+          skill: "vocab",
+          deckId,
+          unitId,
+          sectionId,
+          mode: session.mode,
+          updatedAt: session.updatedAt || Date.now(),
+        });
+      }
     }
-  }, [session, learnFeedback, setActiveStudySession]);
+  }, [session, learnFeedback, isReviewRun, deckId, unitId, sectionId, setActiveStudySession]);
 
   // Re-initialize cleanly if route params change (e.g. clicking "Ôn lại N từ" or switching modes)
-  const routeKey = `${deckId}|${mode}|${unitId}|${sectionId}|${isReviewWrong}`;
+  const routeKey = `${deckId}|${mode}|${unitId}|${sectionId}|${isReviewWrong}|${isReviewRun}`;
   const [lastRouteKey, setLastRouteKey] = useState(routeKey);
   if (routeKey !== lastRouteKey) {
     setLastRouteKey(routeKey);
     setLearnFeedback(null);
-    const saved = vocabProgress.activeSession;
-    const matches =
-      saved &&
-      !saved.completed &&
-      saved.deckId === deckId &&
-      saved.mode === mode &&
-      (saved.unitId || "ALL") === unitId &&
-      (saved.sectionId || "ALL") === sectionId &&
-      Boolean(saved.isReviewWrong) === isReviewWrong;
-    const hydrated = matches ? hydrateResumeSession(saved, scopeItems) : null;
+    let hydrated = null;
+    if (!isReviewRun) {
+      const saved = vocabProgress.activeSession;
+      const matches =
+        saved &&
+        !saved.completed &&
+        saved.deckId === deckId &&
+        saved.mode === mode &&
+        (saved.unitId || "ALL") === unitId &&
+        (saved.sectionId || "ALL") === sectionId &&
+        Boolean(saved.isReviewWrong) === isReviewWrong;
+      hydrated = matches ? hydrateResumeSession(saved, scopeItems) : null;
+    }
     setSession(hydrated || buildFreshSession());
   }
 
@@ -240,8 +263,11 @@ export function StudySessionPage() {
     setSession(fresh);
   };
 
-  // Flashcards callbacks
+  // Flashcards callbacks (guarded against rapid double-click double-recording on the same card index)
   const handleMarkFlashcard = (itemId, verdict) => {
+    const key = `${session.updatedAt || 0}:${session.currentIndex}:${itemId}`;
+    if (lastFlashcardMarkRef.current === key) return;
+    lastFlashcardMarkRef.current = key;
     recordItemResult({
       deckId,
       itemId,
@@ -364,7 +390,9 @@ export function StudySessionPage() {
           <span className="vq-study-topbar__scope">{session.scopeTitle}</span>
         </div>
         {session.isReviewWrong ? (
-          <span className="vq-badge vq-badge--warn">Lượt ôn từ sai</span>
+          <span className="vq-badge vq-badge--warn">Lượt ôn từ sai · tách khỏi bài đang dở</span>
+        ) : isReviewRun ? (
+          <span className="vq-badge vq-badge--warn">Lượt ôn lại · tách khỏi bài đang dở</span>
         ) : null}
       </div>
 

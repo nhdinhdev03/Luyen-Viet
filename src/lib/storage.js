@@ -24,6 +24,8 @@ export const STORAGE_KEYS = {
   VOCAB_PROGRESS_LEGACY_BACKUP: "vocaquill_vocab_progress_v1_backup",
   READING_PROGRESS: "vocaquill_reading_progress",
   LISTENING_PROGRESS: "vocaquill_listening_progress",
+  WRITING_DRAFTS: "vocaquill_writing_drafts",
+  RESUME_ACTIVITY: "vocaquill_resume_activity",
 };
 
 export const LEGACY_SAMPLE_ESSAY_IDS = new Set(["default-1", "default-2"]);
@@ -88,6 +90,7 @@ export function createEmptyVocabProgress() {
     schemaVersion: 2,
     learned: {}, // { [deckId]: { [itemId]: { masteredAt, correctCount } } }
     wrong: {}, // { [deckId]: { [itemId]: { count, updatedAt, mode, unitId, sectionId } } }
+    practiced: {}, // { [deckId]: { [itemId]: { updatedAt, mode, unitId, sectionId } } }
     activeSession: null, // exact resume snapshot
   };
 }
@@ -101,7 +104,9 @@ export function normalizeVocabProgress(rawObj, storage) {
   // Idempotent backup if legacy keys existed before schemaVersion 2
   const hasLegacyKeys =
     rawObj.schemaVersion !== 2 &&
-    Object.keys(rawObj).some((k) => !["schemaVersion", "learned", "wrong", "activeSession"].includes(k));
+    Object.keys(rawObj).some(
+      (k) => !["schemaVersion", "learned", "wrong", "practiced", "activeSession"].includes(k)
+    );
   if (hasLegacyKeys && storage) {
     if (!readRaw(STORAGE_KEYS.VOCAB_PROGRESS_LEGACY_BACKUP, storage)) {
       writeJson(STORAGE_KEYS.VOCAB_PROGRESS_LEGACY_BACKUP, rawObj, storage);
@@ -116,6 +121,9 @@ export function normalizeVocabProgress(rawObj, storage) {
   }
   if (rawObj.wrong && typeof rawObj.wrong === "object" && !Array.isArray(rawObj.wrong)) {
     merged.wrong = rawObj.wrong;
+  }
+  if (rawObj.practiced && typeof rawObj.practiced === "object" && !Array.isArray(rawObj.practiced)) {
+    merged.practiced = rawObj.practiced;
   }
   if (rawObj.activeSession && typeof rawObj.activeSession === "object") {
     merged.activeSession = rawObj.activeSession;
@@ -193,4 +201,23 @@ export function loadComprehensionProgress(storageKey, storage) {
 
 export function saveComprehensionProgress(storageKey, progressMap, storage) {
   return writeJson(storageKey, progressMap || {}, storage);
+}
+
+export function loadWritingDrafts(storage) {
+  const parsed = readJson(STORAGE_KEYS.WRITING_DRAFTS, {}, storage);
+  return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+}
+
+export function saveWritingDrafts(draftsMap, storage) {
+  return writeJson(STORAGE_KEYS.WRITING_DRAFTS, draftsMap || {}, storage);
+}
+
+export function loadResumeActivity(storage) {
+  const parsed = readJson(STORAGE_KEYS.RESUME_ACTIVITY, null, storage);
+  return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+}
+
+export function saveResumeActivity(activity, storage) {
+  if (!activity) return writeRaw(STORAGE_KEYS.RESUME_ACTIVITY, null, storage);
+  return writeJson(STORAGE_KEYS.RESUME_ACTIVITY, activity, storage);
 }

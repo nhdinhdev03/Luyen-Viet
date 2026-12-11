@@ -6,6 +6,11 @@ export function MatchArena({ room, clockOffsetMs, onSendAction, showToast }) {
   const [mismatchIds, setMismatchIds] = useState([]);
   const [elapsedMs, setElapsedMs] = useState(0);
   const submittingRef = useRef(false);
+  const mismatchTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => clearTimeout(mismatchTimerRef.current);
+  }, []);
 
   const myTeam = room.teams.find((t) => t.id === room.myTeamId) || room.teams[0];
   const board = myTeam?.board || [];
@@ -58,7 +63,8 @@ export function MatchArena({ room, clockOffsetMs, onSendAction, showToast }) {
         showToast(`${data.matchedByName || "Đồng đội"} vừa ghép xong cặp thẻ này!`);
       } else if (data?.outcome === "mismatch") {
         setMismatchIds([firstId, secondId]);
-        setTimeout(() => setMismatchIds([]), 420);
+        clearTimeout(mismatchTimerRef.current);
+        mismatchTimerRef.current = setTimeout(() => setMismatchIds([]), 420);
       }
     } finally {
       submittingRef.current = false;

@@ -92,6 +92,16 @@ export function AudioProvider({ onToast, children }) {
     }
   }, []);
 
+  useEffect(() => {
+    return () => {
+      tokenRef.current++;
+      clearTimeout(timerRef.current);
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
   const speakText = useCallback(
     (text, langOrOpts = null, rateOverride = null) => {
       const clean = String(text || "").replace(/\s+/g, " ").trim();

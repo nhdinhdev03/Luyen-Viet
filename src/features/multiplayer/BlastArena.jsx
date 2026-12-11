@@ -8,6 +8,12 @@ export function BlastArena({ room, playerId, clockOffsetMs, onSendAction, onRefr
   const arenaRef = useRef(null);
   const targetRefs = useRef(new Map());
   const lockRoundRef = useRef(-1);
+  const missTimerRef = useRef(null);
+
+  useEffect(() => {
+    lockRoundRef.current = -1;
+    return () => clearTimeout(missTimerRef.current);
+  }, [room.startedAt]);
 
   const [remainingMs, setRemainingMs] = useState(() =>
     room.endsAt ? Math.max(0, room.endsAt - (Date.now() + clockOffsetMs)) : 0
@@ -107,10 +113,13 @@ export function BlastArena({ room, playerId, clockOffsetMs, onSendAction, onRefr
       roundIndex: round.roundIndex,
       chosenItemId: itemId,
     });
-    if (data?.outcome === "miss") {
+    if (!data || data?.outcome === "miss") {
       lockRoundRef.current = -1;
-      setMissedItemId(itemId);
-      setTimeout(() => setMissedItemId(null), 320);
+      if (data?.outcome === "miss") {
+        setMissedItemId(itemId);
+        clearTimeout(missTimerRef.current);
+        missTimerRef.current = setTimeout(() => setMissedItemId(null), 320);
+      }
     }
   };
 

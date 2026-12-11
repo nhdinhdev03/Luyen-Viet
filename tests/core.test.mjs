@@ -11,6 +11,7 @@ import {
   getSummitItemsByScope,
   filterVocabItems,
   countSummitTotal,
+  formatSummitScopeTitle,
 } from "../src/lib/search.js";
 import { parseImportText } from "../src/lib/import-parser.js";
 import {
@@ -23,6 +24,8 @@ import {
   submitTestSession,
   recordStudyOutcome,
   getDeckWrongItemIds,
+  getDeckPracticedCount,
+  computeVocabScopeMetrics,
   getSessionWrongIds,
   hydrateResumeSession,
 } from "../src/lib/study-engine.js";
@@ -51,6 +54,12 @@ import {
   gradeListeningExercise,
   getUnitCompletionStats,
 } from "../src/lib/comprehension-engine.js";
+import {
+  formatProgressPercent,
+  computeUnitProgress,
+  computeAllUnitsProgress,
+  resolveTopResumeCard,
+} from "../src/lib/progress-engine.js";
 import { isValidFrontendRoute } from "../server.mjs";
 
 function createMemoryStorage(initial = {}) {
@@ -330,6 +339,7 @@ describe("Server frontend route fallback whitelist", () => {
     assert.equal(isValidFrontendRoute("/reading/u03/u03-r2"), true);
     assert.equal(isValidFrontendRoute("/listening"), true);
     assert.equal(isValidFrontendRoute("/listening/u09/u09-l5"), true);
+    assert.equal(isValidFrontendRoute("/progress"), true);
 
     assert.equal(isValidFrontendRoute("/nonexistent"), false);
     assert.equal(isValidFrontendRoute("/reading/invalid-unit"), false);
@@ -395,5 +405,304 @@ describe("Reading & Listening datasets and comprehension engine", () => {
     );
     assert.equal(stats.completedCount, 1);
     assert.equal(stats.total, 6);
+  });
+});
+
+describe("Progress engine (/progress): consistent math, scoping, drafts, and resume isolation", () => {
+  it("computes average across content-bearing activities (50% vocab + 100% reading = 75%), excludes empty skills, and never shows 100% for empty units", () => {
+    const miniUnit = {
+      id: "u-mini",
+      number: 1,
+      displayTitle: "01. Mini Unit",
+      title: "Mini Unit",
+      sections: [
+        {
+          id: "u-mini-l1",
+          label: "Lesson 1",
+          items: [
+            { id: "m1", term: "one", meaning: "một" },
+            { id: "m2", term: "two", meaning: "hai" },
+          ],
+        },
+      ],
+    };
+    const miniReading = [
+      { id: "mini-r1", unitId: "u-mini", title: "R1", lessonTag: "Lesson 1", sentences: ["A."], phrases: [], mainIdea: { options: ["a", "b", "c", "d"], correctIndex: 0 }, evidenceSentenceIndex: 0 },
+    ];
+
+    // 1 of 2 vocab practiced (50%) + 1 reading completed (100%) -> avg = 75%, Writing has 0 items so excluded!
+    let vp = normalizeVocabProgress({});
+    vp = recordStudyOutcome(vp, { deckId: ENT503_DECK_ID, itemId: "m1", isCorrect: false, mode: "learn", unitId: "u-mini", sectionId: "u-mini-l1" });
+    assert.equal(getDeckPracticedCount(vp, ENT503_DECK_ID, ["m1", "m2"]), 1);
+
+    const res = computeUnitProgress(miniUnit, {
+      readingPassages: miniReading,
+      listeningExercises: [],
+      vocabProgress: vp,
+      readingProgress: { "mini-r1": { unitId: "u-mini", completed: true, allCorrect: true, accuracyPct: 100, wrongItems: [], attempts: 1 } },
+      listeningProgress: {},
+      essays: [],
+      essayProgress: {},
+      writingDrafts: {},
+    });
+
+    assert.equal(res.skills.writing.hasContent, false);
+    assert.equal(res.skills.listening.hasContent, false);
+    assert.equal(res.totalActivities, 2); // 1 vocab lesson + 1 reading passage (empty skills excluded)
+    assert.equal(res.completedActivities, 1);
+    assert.equal(res.percent, 75);
+    assert.equal(res.skills.vocab.practicedItems, 1);
+    assert.equal(res.skills.vocab.masteredItems, 0);
+    assert.equal(res.skills.vocab.wrongCount, 1);
+
+    // Reviewing mini-r1 a 2nd time must NOT increase completedActivities, totalActivities, or percent
+    const resAfterReview = computeUnitProgress(miniUnit, {
+      readingPassages: miniReading,
+      listeningExercises: [],
+      vocabProgress: vp,
+      readingProgress: { "mini-r1": { unitId: "u-mini", completed: true, allCorrect: true, accuracyPct: 100, wrongItems: [], attempts: 2 } },
+      listeningProgress: {},
+      essays: [],
+      essayProgress: {},
+      writingDrafts: {},
+    });
+    assert.equal(resAfterReview.completedActivities, 1);
+    assert.equal(resAfterReview.totalActivities, 2);
+    assert.equal(resAfterReview.percent, 75);
+
+    // Completely empty unit must NEVER show 100%
+    const emptyUnit = { id: "u-empty", number: 99, displayTitle: "Empty", title: "Empty", sections: [] };
+    const emptyRes = computeUnitProgress(emptyUnit, {
+      readingPassages: [],
+      listeningExercises: [],
+      vocabProgress: normalizeVocabProgress({}),
+    });
+    assert.equal(emptyRes.totalActivities, 0);
+    assert.equal(emptyRes.percent, 0);
+
+    // Strict 100% guard: 99.7% ratio when not truly completed caps at 99%
+    assert.equal(formatProgressPercent(0.997, false), 99);
+    assert.equal(formatProgressPercent(1, true), 100);
+  });
+
+  it("strictly scopes wrong items by Unit (Unit 6 never leaks Unit 1 errors) and preserves Listening Câu 3 resume across isolated review", () => {
+    const u01FirstItem = ENT503_UNITS[0].sections[0].items[0];
+    let vp = normalizeVocabProgress({});
+    vp = recordStudyOutcome(vp, {
+      deckId: ENT503_DECK_ID,
+      itemId: u01FirstItem.id,
+      isCorrect: false,
+      mode: "learn",
+      unitId: "u01",
+      sectionId: ENT503_UNITS[0].sections[0].id,
+    });
+
+    const readingProgress = {
+      "u01-r1": { unitId: "u01", completed: true, allCorrect: false, accuracyPct: 50, wrongItems: ["evidence"], attempts: 1, updatedAt: 1000 },
+    };
+    const newerTs = Date.now() + 10_000;
+    const listeningProgress = {
+      "u01-l1": { unitId: "u01", completed: true, allCorrect: false, accuracyPct: 75, wrongLines: [1], wrongMainIdea: false, attempts: 2, updatedAt: 2000 },
+      "u06-l2": {
+        unitId: "u06",
+        completed: false,
+        draft: {
+          step: 2,
+          selectedMainIdea: 1,
+          blankAnswers: { 0: "overbooked", 1: "delay" },
+          currentLineIndex: 2, // Câu 3/4
+          playCount: 1,
+          updatedAt: newerTs,
+        },
+        updatedAt: newerTs,
+      },
+    };
+    const resumeActivity = {
+      skill: "listening",
+      unitId: "u06",
+      exerciseId: "u06-l2",
+      currentLineIndex: 2,
+      updatedAt: newerTs,
+    };
+
+    const all = computeAllUnitsProgress(ENT503_UNITS, {
+      readingPassages: READING_PASSAGES,
+      listeningExercises: LISTENING_EXERCISES,
+      vocabProgress: vp,
+      readingProgress,
+      listeningProgress,
+      essays: [],
+      essayProgress: {},
+      writingDrafts: {},
+    });
+
+    const u1 = all.units.find((u) => u.id === "u01");
+    const u6 = all.units.find((u) => u.id === "u06");
+    assert.equal(u1.skills.vocab.wrongCount, 1);
+    assert.equal(u1.skills.reading.wrongCount, 1);
+    assert.equal(u1.skills.listening.wrongCount, 1);
+    // Unit 6 must have ZERO errors leaked from Unit 1!
+    assert.equal(u6.totalWrongCount, 0);
+    assert.equal(u6.skills.vocab.wrongCount, 0);
+    assert.equal(u6.skills.reading.wrongCount, 0);
+    assert.equal(u6.skills.listening.wrongCount, 0);
+    // Most recently studied Unit should be u06 (ts=5000 > u01 ts=2000)
+    assert.equal(all.mostRecentUnitId, "u06");
+
+    // Top resume card must point straight to Unit 6 · Nghe · Bài 2 · Câu 3/4 even after reviewing u01-l1!
+    const top = resolveTopResumeCard({
+      resumeActivity,
+      units: ENT503_UNITS,
+      readingPassages: READING_PASSAGES,
+      listeningExercises: LISTENING_EXERCISES,
+      vocabProgress: vp,
+      readingProgress,
+      listeningProgress,
+      essays: [],
+      essayProgress: {},
+      writingDrafts: {},
+    });
+    assert.ok(top);
+    assert.equal(top.headline, "Unit 6 · Nghe · Bài 2 · Câu 3/4");
+    assert.equal(top.url, "/listening/u06/u06-l2?resume=1");
+  });
+
+  it("treats writing drafts as in-progress (not completed) until explicitly completed", () => {
+    const writingDrafts = {
+      u06: { unitId: "u06", title: "My Travel Essay", en: "Traveling teaches patience.", vn: "", updatedAt: 6000 },
+    };
+    const u6 = computeUnitProgress(ENT503_UNITS[5], {
+      readingPassages: READING_PASSAGES,
+      listeningExercises: LISTENING_EXERCISES,
+      vocabProgress: normalizeVocabProgress({}),
+      writingDrafts,
+    });
+    assert.equal(u6.skills.writing.hasContent, true);
+    assert.equal(u6.skills.writing.completedCount, 0);
+    assert.equal(u6.skills.writing.items[0].status, "in_progress");
+    assert.equal(u6.skills.writing.items[0].completed, false);
+  });
+
+  it("keeps 'completed 100%', 'answered correctly', and 'needs review' separate, and matches /vocab vs /progress metrics identically", () => {
+    const unit1 = ENT503_UNITS[0];
+    const sec0 = unit1.sections[0];
+    let vp = normalizeVocabProgress({});
+    // Practice ALL items in sec0: first item WRONG, rest CORRECT
+    sec0.items.forEach((it, idx) => {
+      vp = recordStudyOutcome(vp, {
+        deckId: ENT503_DECK_ID,
+        itemId: it.id,
+        isCorrect: idx !== 0,
+        mode: "learn",
+        unitId: unit1.id,
+        sectionId: sec0.id,
+      });
+    });
+
+    const vocabViewMetrics = computeVocabScopeMetrics(vp, ENT503_DECK_ID, sec0.items);
+    const progUnit = computeUnitProgress(unit1, {
+      readingPassages: READING_PASSAGES,
+      listeningExercises: LISTENING_EXERCISES,
+      vocabProgress: vp,
+      readingProgress: {
+        "u01-r1": { unitId: "u01", completed: true, allCorrect: false, accuracyPct: 50, wrongItems: ["evidence"], attempts: 1 },
+      },
+      listeningProgress: {},
+    });
+    const progSec0 = progUnit.skills.vocab.lessons[0];
+
+    // Exact parity between /vocab and /progress!
+    assert.equal(vocabViewMetrics.percent, progSec0.percent);
+    assert.equal(vocabViewMetrics.practiced, progSec0.practiced);
+    assert.equal(vocabViewMetrics.mastered, progSec0.mastered);
+    assert.equal(vocabViewMetrics.wrong, progSec0.wrong);
+
+    // Completed 100% of items practiced while STILL keeping 1 item in "Cần ôn"!
+    assert.equal(progSec0.completed, true);
+    assert.equal(progSec0.percent, 100);
+    assert.equal(progSec0.mastered, sec0.items.length - 1);
+    assert.equal(progSec0.wrong, 1);
+
+    // Reading passage is completed (100% activity progress) while STILL having 50% accuracy & 1 wrong item!
+    const progR1 = progUnit.skills.reading.items[0];
+    assert.equal(progR1.completed, true);
+    assert.equal(progR1.percent, 100);
+    assert.equal(progR1.accuracyPct, 50);
+    assert.equal(progR1.wrongCount, 1);
+
+    // Every single Unit & Lesson produces a clean scope title with no "undefined"
+    for (const u of ENT503_UNITS) {
+      assert.ok(!formatSummitScopeTitle(ENT503_UNITS, u.id, "ALL").includes("undefined"));
+      for (const s of u.sections) {
+        assert.ok(!formatSummitScopeTitle(ENT503_UNITS, u.id, s.id).includes("undefined"));
+      }
+    }
+  });
+
+  it("round-trips personal decks, essays, independent Unit 1 & Unit 6 drafts, and all skill progress through VQ1 and JSON backup", () => {
+    const srcStore = createMemoryStorage({
+      [STORAGE_KEYS.ESSAYS]: JSON.stringify([
+        { id: "e-u1", unitId: "u01", title: "U1 Essay", en: "Goals guide daily work.", vn: ["Mục tiêu dẫn lối."] },
+      ]),
+      [STORAGE_KEYS.ESSAY_PROGRESS]: JSON.stringify({
+        "e-u1": { currentSentenceIndex: 0, sentences: [{ isCompleted: false, typedCharIndex: 4, typedWordIndex: 0, wrongChars: [] }], completedExplicitly: false, updatedAt: 1000 },
+      }),
+      [STORAGE_KEYS.VOCAB_DECKS]: JSON.stringify([
+        { id: "vdeck-p1", title: "Bộ từ riêng test", items: [{ id: "p1", term: "resilience", meaning: "khả năng phục hồi" }] },
+      ]),
+      [STORAGE_KEYS.VOCAB_PROGRESS]: JSON.stringify({
+        schemaVersion: 2,
+        learned: { [ENT503_DECK_ID]: { "ent503-u01-preview-1": { masteredAt: 2000, correctCount: 1 } } },
+        wrong: { [ENT503_DECK_ID]: { "ent503-u01-preview-2": { count: 1, updatedAt: 2001 } } },
+        practiced: {
+          [ENT503_DECK_ID]: {
+            "ent503-u01-preview-1": { updatedAt: 2000 },
+            "ent503-u01-preview-2": { updatedAt: 2001 },
+          },
+        },
+        activeSession: null,
+      }),
+      [STORAGE_KEYS.READING_PROGRESS]: JSON.stringify({
+        "u01-r1": { unitId: "u01", completed: true, allCorrect: false, accuracyPct: 50, wrongItems: ["evidence"], attempts: 1, updatedAt: 3000 },
+      }),
+      [STORAGE_KEYS.LISTENING_PROGRESS]: JSON.stringify({
+        "u06-l2": { unitId: "u06", completed: false, draft: { step: 2, selectedMainIdea: 1, blankAnswers: { 0: "overbooked" }, currentLineIndex: 2, playCount: 1, updatedAt: 4000 }, updatedAt: 4000 },
+      }),
+      [STORAGE_KEYS.WRITING_DRAFTS]: JSON.stringify({
+        u01: { unitId: "u01", title: "Draft U1", en: "Dreams start small.", vn: "", updatedAt: 5000 },
+        u06: { unitId: "u06", title: "Draft U6", en: "Pack essentials carefully.", vn: "", updatedAt: 5100 },
+      }),
+      [STORAGE_KEYS.RESUME_ACTIVITY]: JSON.stringify({
+        skill: "listening",
+        unitId: "u06",
+        exerciseId: "u06-l2",
+        currentLineIndex: 2,
+        updatedAt: 4000,
+      }),
+    });
+
+    const exportedPayload = collectSyncPayload(srcStore);
+    const vq1Code = encodeSyncCode(exportedPayload);
+    const jsonRaw = JSON.stringify(exportedPayload);
+
+    // Import via VQ1 into a fresh device store
+    const dstVq1 = createMemoryStorage();
+    applySyncPayload(decodeSyncPayload(vq1Code), true, dstVq1);
+    const afterVq1 = collectSyncPayload(dstVq1);
+    assert.equal(afterVq1.essays.length, 1);
+    assert.equal(afterVq1.vocabDecks.length, 1);
+    assert.equal(afterVq1.writingDrafts.u01.title, "Draft U1");
+    assert.equal(afterVq1.writingDrafts.u06.title, "Draft U6");
+    assert.equal(afterVq1.readingProgress["u01-r1"].accuracyPct, 50);
+    assert.equal(afterVq1.listeningProgress["u06-l2"].draft.currentLineIndex, 2);
+    assert.equal(afterVq1.resumeActivity.exerciseId, "u06-l2");
+    assert.equal(Object.keys(afterVq1.vocabProgress.practiced[ENT503_DECK_ID]).length, 2);
+
+    // Import via raw JSON into another fresh device store
+    const dstJson = createMemoryStorage();
+    applySyncPayload(decodeSyncPayload(jsonRaw), false, dstJson);
+    const afterJson = collectSyncPayload(dstJson);
+    assert.deepEqual(afterJson.writingDrafts, exportedPayload.writingDrafts);
+    assert.deepEqual(afterJson.listeningProgress, exportedPayload.listeningProgress);
   });
 });
