@@ -1,0 +1,478 @@
+// Essay Typing Studio (/essay) — Large typing canvas, inline audio/hint, IME & mobile keyboard safe
+
+.vq-essay-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+}
+
+.vq-essay-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper);
+
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.vq-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper-subtle);
+
+  button {
+    appearance: none;
+    min-height: 36px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--vq-muted);
+    font: 600 13px/1 var(--font-text);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--t-btn), color var(--t-btn);
+
+    &.is-active {
+      background: var(--vq-paper);
+      color: var(--vq-accent);
+      box-shadow: var(--shadow-sm);
+    }
+  }
+}
+
+.vq-essay-metrics {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+
+  &__item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    color: var(--vq-muted);
+
+    strong {
+      font: 700 15px/1 var(--font-mono);
+      color: var(--vq-ink);
+    }
+  }
+}
+
+.vq-essay-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(270px, 0.95fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.vq-essay-pane {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.vq-essay-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--vq-line);
+  background: var(--vq-paper-subtle);
+}
+
+.vq-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+
+  &.is-done {
+    color: var(--vq-ok);
+  }
+}
+
+.vq-typing-arena {
+  position: relative;
+  min-height: 230px;
+  max-height: 56svh;
+  overflow-y: auto;
+  padding: 24px 24px 22px;
+  cursor: text;
+  outline: none;
+
+  &:focus-visible,
+  &:focus-within {
+    box-shadow: inset 0 0 0 2px var(--vq-accent);
+  }
+}
+
+// Hidden mobile/IME input positioned cleanly so virtual keyboard never obscures active line
+.vq-mobile-ime-input {
+  position: fixed;
+  left: 8px;
+  top: 40%;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  font-size: 16px; // prevents iOS auto-zoom on focus
+}
+
+.vq-essay-text {
+  font: 500 clamp(19px, 2.2vw, 24px)/1.9 var(--font-mono);
+  letter-spacing: 0.01em;
+  user-select: text;
+  word-wrap: break-word;
+}
+
+.vq-sent-block {
+  &.is-dim {
+    opacity: 0.48;
+  }
+
+  &.is-done-block {
+    opacity: 0.72;
+  }
+}
+
+.vq-word-wrap {
+  display: inline-block;
+  padding: 0 2px;
+  border-radius: 5px;
+  transition: background-color var(--t-btn);
+
+  &.is-active-word {
+    background: var(--vq-accent-soft);
+  }
+}
+
+.vq-char {
+  display: inline;
+  position: relative;
+
+  &--correct {
+    color: var(--vq-ok);
+  }
+
+  &--wrong {
+    color: var(--vq-err);
+    background: var(--vq-err-soft);
+    border-radius: 3px;
+  }
+
+  &--hinted {
+    color: var(--vq-warn);
+    background: var(--vq-warn-soft);
+    border-radius: 3px;
+    font-weight: 700;
+  }
+
+  &--first {
+    color: var(--vq-ink-soft);
+  }
+
+  &--ghost {
+    color: var(--vq-muted);
+    opacity: 0.52;
+  }
+
+  &--masked {
+    color: var(--vq-line-strong);
+  }
+
+  &--cursor {
+    box-shadow: inset 2.5px 0 0 var(--vq-accent);
+  }
+
+  &--shake {
+    animation: vq-shake 180ms ease;
+  }
+}
+
+@keyframes vq-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(-3px);
+  }
+  70% {
+    transform: translateX(3px);
+  }
+}
+
+// Quick action strip docked directly below typing canvas (close to cursor & mobile thumbs!)
+.vq-arena-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--vq-line);
+  background: var(--vq-paper-subtle);
+
+  &__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+// Word breakdown strip
+.vq-chips-bar {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 12px 14px;
+  border-top: 1px solid var(--vq-line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+    font-size: 12.5px;
+    color: var(--vq-muted);
+
+    strong {
+      color: var(--vq-ink);
+    }
+  }
+
+  &__list {
+    display: flex;
+    gap: 7px;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+}
+
+.vq-word-chip {
+  flex: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper-subtle);
+  cursor: pointer;
+  text-align: left;
+
+  &.is-active {
+    border-color: var(--vq-accent);
+    background: var(--vq-accent-soft);
+  }
+
+  &.is-done {
+    border-color: rgb(19 108 67 / 0.3);
+    background: var(--vq-ok-soft);
+  }
+
+  &__en {
+    font: 600 13px/1.2 var(--font-mono);
+    color: var(--vq-ink);
+  }
+
+  &__vn {
+    font-size: 12px;
+    color: var(--vq-muted);
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// Side column: Vietnamese translation + active word inspector
+.vq-essay-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vq-vn-card {
+  padding: 16px 18px;
+  border-radius: var(--r-lg);
+  background: var(--vq-note-bg);
+  color: var(--vq-note-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--vq-note-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  p {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+}
+
+.vq-inspector-card {
+  padding: 16px 18px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--vq-muted);
+  }
+
+  &__word {
+    font: 700 20px/1.25 var(--font-mono);
+    color: var(--vq-ink);
+    word-break: break-word;
+  }
+
+  &__meaning {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--vq-ink);
+  }
+}
+
+// Floating Selection-to-Speech Toolbar (auto-flips above/below selection)
+.vq-sel-bar {
+  position: fixed;
+  z-index: 95;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: min(380px, calc(100vw - 24px));
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--vq-accent);
+  background: var(--vq-paper);
+  box-shadow: var(--shadow-pop);
+  animation: vq-view-in var(--t-view) both;
+
+  &__preview {
+    width: 100%;
+    font-size: 12.5px;
+    color: var(--vq-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// Mobile virtual keyboard adaptation: keep active line unobstructed
+html[data-kb-open="true"] {
+  .vq-header {
+    position: static;
+  }
+
+  .vq-typing-arena {
+    min-height: 110px;
+    max-height: calc(var(--vvh, 420px) - 170px);
+    padding: 14px;
+  }
+}
+
+@media (max-width: 920px) {
+  .vq-essay-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .vq-typing-arena {
+    min-height: 150px;
+    padding: 16px;
+  }
+
+  .vq-btn kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .vq-essay-header {
+    padding: 10px 12px;
+    gap: 8px;
+
+    &__controls {
+      width: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      .vq-seg {
+        flex: none;
+      }
+    }
+  }
+
+  .vq-seg button {
+    min-height: var(--tap-min);
+    padding: 0 12px;
+    font-size: 13.5px;
+  }
+
+  .vq-essay-voice-dup {
+    display: none;
+  }
+
+  .vq-chips-bar__list {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}

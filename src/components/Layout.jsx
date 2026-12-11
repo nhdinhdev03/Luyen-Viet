@@ -1,0 +1,130 @@
+import React, { useEffect } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useApp } from "../context/AppContext.jsx";
+import { useAudio } from "../context/AudioContext.jsx";
+import { STORAGE_KEYS, writeRaw } from "../lib/storage.js";
+import { IconSpeaker, IconSync, IconTheme } from "./Icons.jsx";
+import { AudioPopover } from "./AudioPopover.jsx";
+import { SyncModal } from "../features/backup/SyncModal.jsx";
+
+export function Layout() {
+  const location = useLocation();
+  const {
+    theme,
+    toggleTheme,
+    audioModalOpen,
+    setAudioModalOpen,
+    syncModalOpen,
+    setSyncModalOpen,
+    toastMsg,
+  } = useApp();
+  const { badgeLabel, stopSpeech } = useAudio();
+
+  const isEssayRoute = location.pathname.startsWith("/essay");
+  const isVocabRoute =
+    location.pathname.startsWith("/vocab") || location.pathname.startsWith("/room");
+
+  // Persist last active top section and stop speech on route change
+  useEffect(() => {
+    stopSpeech();
+    if (isEssayRoute) writeRaw(STORAGE_KEYS.STUDIO_TAB, "essay");
+    else if (isVocabRoute) writeRaw(STORAGE_KEYS.STUDIO_TAB, "vocab");
+  }, [location.pathname, isEssayRoute, isVocabRoute, stopSpeech]);
+
+  return (
+    <div className="vq-app">
+      <a className="skip-link" href="#main-content">
+        Chuyển đến nội dung chính
+      </a>
+
+      <header className="vq-header">
+        <div className="vq-shell vq-header__inner">
+          <Link className="vq-brand" to="/vocab" aria-label="Trang chủ Vocaquill">
+            <span className="vq-brand__mark" aria-hidden="true">
+              V
+            </span>
+            <span>Vocaquill</span>
+          </Link>
+
+          <nav className="vq-nav" aria-label="Hai mục chính">
+            <NavLink
+              to="/essay"
+              className={({ isActive }) => `vq-nav__link ${isActive ? "is-active" : ""}`}
+            >
+              Gõ essay
+            </NavLink>
+            <NavLink
+              to="/vocab"
+              className={`vq-nav__link ${isVocabRoute ? "is-active" : ""}`}
+            >
+              Bộ từ riêng
+            </NavLink>
+          </nav>
+
+          <div className="vq-header-actions">
+            <button
+              type="button"
+              className="vq-btn"
+              aria-label="Cài đặt giọng đọc và tốc độ"
+              aria-haspopup="dialog"
+              aria-expanded={audioModalOpen}
+              onClick={() => setAudioModalOpen(true)}
+            >
+              <IconSpeaker size={17} />
+              <span>{badgeLabel.full}</span>
+            </button>
+
+            <button
+              type="button"
+              className="vq-btn"
+              aria-label="Đồng bộ và sao lưu dữ liệu"
+              aria-haspopup="dialog"
+              aria-expanded={syncModalOpen}
+              onClick={() => setSyncModalOpen(true)}
+            >
+              <IconSync size={17} />
+              <span className="vq-hide-xs">Đồng bộ</span>
+            </button>
+
+            <button
+              type="button"
+              className="vq-btn vq-btn--icon"
+              aria-label={theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
+              title={theme === "dark" ? "Chuyển nền sáng" : "Chuyển nền tối"}
+              onClick={toggleTheme}
+            >
+              <IconTheme dark={theme === "dark"} size={18} />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content" className="vq-main">
+        <div className="vq-shell">
+          <Outlet />
+        </div>
+      </main>
+
+      <footer className="vq-footer">
+        <div className="vq-shell vq-footer__inner">
+          <span>
+            <strong>Vocaquill</strong> — Sổ học luyện gõ essay &amp; từ vựng Summit 2 – ENT503.
+          </span>
+          <div className="vq-footer__links">
+            <a href="/privacy.html">Quyền riêng tư</a>
+            <a href="/terms.html">Điều khoản</a>
+          </div>
+        </div>
+      </footer>
+
+      <AudioPopover open={audioModalOpen} onClose={() => setAudioModalOpen(false)} />
+      <SyncModal open={syncModalOpen} onClose={() => setSyncModalOpen(false)} />
+
+      {toastMsg ? (
+        <div className="vq-toast" role="status" aria-live="polite">
+          {toastMsg}
+        </div>
+      ) : null}
+    </div>
+  );
+}

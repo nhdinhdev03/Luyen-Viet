@@ -1,0 +1,226 @@
+// Multiplayer Rooms (Lazy-loaded): Entry, Lobby, Quizlet Live, Blast, Team Match, Finished
+
+.vq-mp-shell {
+  width: min(940px, 100%);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vq-mp-entry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.vq-mp-card {
+  padding: 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  h2 {
+    font-size: 19px;
+    margin-top: 3px;
+  }
+}
+
+.vq-room-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 22px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--vq-accent);
+  background: var(--vq-paper);
+
+  &__code {
+    font: 700 clamp(28px, 4vw, 38px)/1.1 var(--font-mono);
+    letter-spacing: 0.1em;
+    color: var(--vq-accent);
+  }
+}
+
+.vq-teams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.vq-team-card {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vq-player-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper-subtle);
+  font-size: 13px;
+}
+
+.vq-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vq-ok);
+
+  &.is-off {
+    background: var(--vq-muted);
+    opacity: 0.5;
+  }
+}
+
+// Quizlet Live Race
+.vq-race-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vq-race-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 170px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+
+  &__track {
+    height: 12px;
+    border-radius: var(--r-pill);
+    background: var(--vq-paper-subtle);
+    overflow: hidden;
+  }
+
+  &__fill {
+    height: 100%;
+    border-radius: inherit;
+    transition: width var(--t-view);
+  }
+}
+
+// Blast Moving Targets Arena
+.vq-blast-arena {
+  position: relative;
+  height: clamp(270px, 46svh, 390px);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--vq-line-strong);
+  background: var(--vq-paper-subtle);
+  overflow: hidden;
+}
+
+.vq-blast-target {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 120px;
+  max-width: 230px;
+  min-height: var(--tap-min);
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--vq-accent);
+  background: var(--vq-paper);
+  color: var(--vq-ink);
+  font: 600 14px/1.3 var(--font-text);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  will-change: transform;
+
+  &:hover {
+    background: var(--vq-accent-soft);
+  }
+
+  &.is-miss {
+    border-color: var(--vq-err);
+    background: var(--vq-err-soft);
+    color: var(--vq-err);
+  }
+}
+
+// Team Match Board
+.vq-match-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.vq-match-tile {
+  min-height: 82px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--vq-line-strong);
+  background: var(--vq-paper);
+  color: var(--vq-ink);
+  font: 500 14px/1.35 var(--font-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 5px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--t-btn), background-color var(--t-btn), transform var(--t-btn);
+
+  &.is-term {
+    font-weight: 700;
+  }
+
+  &.is-selected {
+    border-color: var(--vq-accent);
+    background: var(--vq-accent-soft);
+    box-shadow: var(--vq-focus-ring);
+  }
+
+  &.is-matched {
+    border-color: rgb(19 108 67 / 0.35);
+    background: var(--vq-ok-soft);
+    color: var(--vq-ok);
+    opacity: 0.72;
+    cursor: default;
+  }
+
+  &.is-mismatch {
+    border-color: var(--vq-err);
+    background: var(--vq-err-soft);
+    color: var(--vq-err);
+  }
+
+  &__by {
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 720px) {
+  .vq-mp-entry-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vq-match-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vq-race-row {
+    grid-template-columns: 1fr auto;
+
+    &__track {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+  }
+}

@@ -12,13 +12,21 @@ const ROOT = path.resolve(__dirname, "..");
 
 const jsFiles = [
   "server.mjs",
-  "src/studio.js",
-  "src/vocab.js",
-  "src/vocab-multiplayer.js",
+  "vite.config.js",
   "src/data/summit-ent503.js",
+  "src/data/core-dictionary.js",
+  "src/lib/modes.js",
+  "src/lib/storage.js",
+  "src/lib/search.js",
+  "src/lib/import-parser.js",
+  "src/lib/study-engine.js",
+  "src/lib/essay-engine.js",
+  "src/lib/backup.js",
+  "src/lib/speech.js",
+  "src/lib/multiplayer-api.js",
 ];
 
-console.log("1. Checking JavaScript/Module syntax...");
+console.log("1. Checking JavaScript module syntax...");
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   if (!fs.existsSync(full)) {
@@ -51,7 +59,9 @@ const seenIds = new Set();
 
 ENT503_UNITS.forEach((u, idx) => {
   if (u.displayTitle !== expectedUnitTitles[idx]) {
-    throw new Error(`Unit ${idx + 1} title mismatch: got "${u.displayTitle}", expected "${expectedUnitTitles[idx]}"`);
+    throw new Error(
+      `Unit ${idx + 1} title mismatch: got "${u.displayTitle}", expected "${expectedUnitTitles[idx]}"`
+    );
   }
   let unitCount = 0;
   for (const sec of u.sections) {
@@ -75,16 +85,23 @@ if (grandTotal !== ENT503_EXPECTED_TOTAL) {
 }
 console.log(`   [OK] Total ENT503 items: ${grandTotal}/${ENT503_EXPECTED_TOTAL} (0 missing, 0 duplicates)`);
 
-console.log("\n3. Checking index.html navigation & asset references...");
-const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-const tabMatches = [...indexHtml.matchAll(/data-study-tab="([^"]+)"/g)].map((m) => m[1]);
-if (JSON.stringify(tabMatches) !== JSON.stringify(["essay", "vocab"])) {
-  throw new Error(`Expected strictly ["essay", "vocab"] study tabs, found ${JSON.stringify(tabMatches)}`);
-}
-for (const asset of ["assets/system.css", "src/studio.css", "src/vocab-quizlet.css", "src/studio.js"]) {
-  if (!fs.existsSync(path.join(ROOT, asset))) {
-    throw new Error(`Missing referenced asset: ${asset}`);
+console.log("\n3. Checking Vite entry, legal pages, and production build output...");
+for (const rel of ["index.html", "public/privacy.html", "public/terms.html", "public/favicon.svg"]) {
+  if (!fs.existsSync(path.join(ROOT, rel))) {
+    throw new Error(`Missing required file: ${rel}`);
   }
 }
-console.log(`   [OK] Navigation tabs strictly: ${tabMatches.join(", ")}`);
+
+const distIndex = path.join(ROOT, "dist", "index.html");
+if (fs.existsSync(distIndex)) {
+  const distAssets = fs.readdirSync(path.join(ROOT, "dist", "assets"));
+  const hasMultiplayerChunk = distAssets.some((f) => /MultiplayerPage.*\.js$/i.test(f));
+  console.log(`   [OK] dist/index.html present (${distAssets.length} built assets)`);
+  if (hasMultiplayerChunk) {
+    console.log("   [OK] Multiplayer route is code-split into its own lazy chunk");
+  }
+} else {
+  console.log("   [INFO] dist/ not built yet — run `npm run build` before production start");
+}
+
 console.log("\nALL BUILD & DATA INTEGRITY CHECKS PASSED!");

@@ -1,0 +1,111 @@
+// Vocaquill "Sổ học hiện đại" — Design Tokens (Light Paper & Dark Ink)
+// No violet/lavender; crisp contrast; consistent radii, spacing, hairline rules & motion.
+
+:root {
+  // Palette — Light Paper
+  --vq-bg: #f6f4ef;
+  --vq-paper: #fcfbf8;
+  --vq-paper-subtle: #efece4;
+  --vq-paper-hover: #eae6dc;
+  --vq-ink: #17201c;
+  --vq-ink-soft: #313d37;
+  --vq-muted: #54625b;
+  --vq-line: #dfdacf;
+  --vq-line-strong: #c9c3b6;
+
+  // Primary Action — Xanh mực (Ink Green)
+  --vq-accent: #14533c;
+  --vq-accent-hover: #0e3f2d;
+  --vq-accent-soft: #e6f0eb;
+  --vq-accent-ink: #ffffff;
+  --vq-secondary: #1e4b6e;
+  --vq-secondary-soft: #e8f0f6;
+
+  // Semantic Feedback
+  --vq-ok: #136c43;
+  --vq-ok-soft: #e6f5ed;
+  --vq-err: #b42318;
+  --vq-err-soft: #feeceb;
+  --vq-warn: #945611;
+  --vq-warn-soft: #fdf3e2;
+
+  // Translation & Notebook Contrast Card
+  --vq-note-bg: #18231e;
+  --vq-note-ink: #f4f2ec;
+  --vq-note-muted: #b8c4bc;
+
+  // Focus Ring
+  --vq-focus: #14533c;
+  --vq-focus-ring: 0 0 0 3px rgb(20 83 60 / 0.24);
+
+  // Typography
+  --font-display: "Funnel Display", system-ui, -apple-system, sans-serif;
+  --font-text: "Funnel Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  // Spacing Scale
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  // Radii
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  // Elevation (flat notebook hairlines + subtle paper shadow)
+  --shadow-sm: 0 1px 2px rgb(23 32 28 / 0.05);
+  --shadow-md: 0 8px 24px -10px rgb(23 32 28 / 0.14), 0 2px 6px rgb(23 32 28 / 0.05);
+  --shadow-pop: 0 16px 40px -12px rgb(23 32 28 / 0.22), 0 2px 8px rgb(23 32 28 / 0.08);
+
+  // Motion
+  --t-btn: 120ms ease;
+  --t-view: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  // Layout
+  --shell-max: 1180px;
+  --header-h: 64px;
+  --tap-min: 44px;
+}
+
+html[data-theme="dark"] {
+  --vq-bg: #111513;
+  --vq-paper: #181e1b;
+  --vq-paper-subtle: #202824;
+  --vq-paper-hover: #28322d;
+  --vq-ink: #f0f2ee;
+  --vq-ink-soft: #d2dad5;
+  --vq-muted: #9ead9f;
+  --vq-line: #2b3530;
+  --vq-line-strong: #3d4a43;
+
+  --vq-accent: #2e8b62;
+  --vq-accent-hover: #38a072;
+  --vq-accent-soft: rgb(74 180 128 / 0.16);
+  --vq-accent-ink: #ffffff;
+  --vq-secondary: #6cb0e0;
+  --vq-secondary-soft: rgb(108 176 224 / 0.15);
+
+  --vq-ok: #52c788;
+  --vq-ok-soft: rgb(82 199 136 / 0.15);
+  --vq-err: #f97066;
+  --vq-err-soft: rgb(249 112 102 / 0.17);
+  --vq-warn: #f5b954;
+  --vq-warn-soft: rgb(245 185 84 / 0.16);
+
+  --vq-note-bg: #1f2823;
+  --vq-note-ink: #f0f2ee;
+  --vq-note-muted: #a9b8af;
+
+  --vq-focus: #68d39c;
+  --vq-focus-ring: 0 0 0 3px rgb(104 211 156 / 0.32);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.28);
+  --shadow-md: 0 10px 28px -12px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 18px 44px -10px rgb(0 0 0 / 0.65);
+}

@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const ROOT_DIR = path.dirname(__filename);
+const DIST_DIR = path.join(ROOT_DIR, "dist");
+const PUBLIC_DIR = path.join(ROOT_DIR, "public");
 const PORT = Number(process.env.PORT) || 4173;
 
 const MIME_TYPES = {
@@ -1237,36 +1239,96 @@ async function handleApiRequest(req, res, urlObj) {
   sendJson(res, 404, { ok: false, error: "API_NOT_FOUND", message: "Không tìm thấy API." });
 }
 
-/* ---------------- Static File Server ---------------- */
-function serveStaticFile(req, res, urlObj) {
-  let reqPath = decodeURIComponent(urlObj.pathname || "/");
-  if (reqPath === "/") reqPath = "/index.html";
+/* ---------------- Static File Server & Valid SPA Route Fallback ---------------- */
+const VALID_SPA_ROUTE_PATTERNS = [
+  /^\/$/,
+  /^\/essay\/?$/,
+  /^\/vocab\/?$/,
+  /^\/vocab\/[^/]+\/?$/,
+  /^\/vocab\/[^/]+\/study\/(?:flashcards|learn|test)\/?$/,
+  /^\/vocab\/[^/]+\/room\/(?:live|blast|match)(?:\/[A-Za-z0-9_-]+)?\/?$/,
+  /^\/room\/join\/?$/,
+];
 
-  const safePath = path.normalize(path.join(ROOT_DIR, reqPath));
-  if (!safePath.startsWith(ROOT_DIR)) {
+export function isValidFrontendRoute(pathname) {
+  return VALID_SPA_ROUTE_PATTERNS.some((re) => re.test(pathname));
+}
+
+function sendFileStream(req, res, filePath, cacheControl = "no-cache") {
+  const ext = path.extname(filePath).toLowerCase();
+  const mime = MIME_TYPES[ext] || "application/octet-stream";
+  res.writeHead(200, {
+    "Content-Type": mime,
+    "Cache-Control": cacheControl,
+  });
+  if (req.method === "HEAD") {
+    res.end();
+    return;
+  }
+  fs.createReadStream(filePath).pipe(res);
+}
+
+function serveStaticFile(req, res, urlObj) {
+  let reqPath;
+  try {
+    reqPath = decodeURIComponent(urlObj.pathname || "/");
+  } catch {
+    res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Bad Request");
+    return;
+  }
+
+  const hasDist = fs.existsSync(path.join(DIST_DIR, "index.html"));
+  const baseDir = hasDist ? DIST_DIR : ROOT_DIR;
+
+  if (reqPath === "/") {
+    const entry = path.join(baseDir, "index.html");
+    if (fs.existsSync(entry)) {
+      sendFileStream(req, res, entry, "no-cache");
+      return;
+    }
+  }
+
+  const candidateInBase = path.normalize(path.join(baseDir, reqPath));
+  if (!candidateInBase.startsWith(baseDir)) {
     res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Forbidden");
     return;
   }
 
-  fs.stat(safePath, (err, stat) => {
-    if (err || !stat.isFile()) {
-      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Not Found");
+  fs.stat(candidateInBase, (err, stat) => {
+    if (!err && stat.isFile()) {
+      const isImmutableAsset = reqPath.startsWith("/assets/") && /\.[a-f0-9]{8,}\./i.test(reqPath);
+      sendFileStream(
+        req,
+        res,
+        candidateInBase,
+        isImmutableAsset ? "public, max-age=31536000, immutable" : "no-cache"
+      );
       return;
     }
 
-    const ext = path.extname(safePath).toLowerCase();
-    const mime = MIME_TYPES[ext] || "application/octet-stream";
-    res.writeHead(200, {
-      "Content-Type": mime,
-      "Cache-Control": "no-cache",
-    });
-    if (req.method === "HEAD") {
-      res.end();
-      return;
+    // Fallback to public/ static legal/icon/share files if dist hasn't copied them
+    const publicAllowed = new Set(["/privacy.html", "/terms.html", "/favicon.svg", "/share.jpg"]);
+    if (publicAllowed.has(reqPath)) {
+      const publicFile = path.join(PUBLIC_DIR, reqPath);
+      if (fs.existsSync(publicFile) && fs.statSync(publicFile).isFile()) {
+        sendFileStream(req, res, publicFile, "no-cache");
+        return;
+      }
     }
-    fs.createReadStream(safePath).pipe(res);
+
+    // Only fallback to index.html for explicitly valid frontend routes
+    if ((req.method === "GET" || req.method === "HEAD") && isValidFrontendRoute(reqPath)) {
+      const indexEntry = path.join(baseDir, "index.html");
+      if (fs.existsSync(indexEntry)) {
+        sendFileStream(req, res, indexEntry, "no-cache");
+        return;
+      }
+    }
+
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Not Found");
   });
 }
 
@@ -1284,6 +1346,10 @@ const server = http.createServer((req, res) => {
   serveStaticFile(req, res, urlObj);
 });
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Vocaquill server running at http://localhost:${PORT}`);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  server.listen(PORT, "0.0.0.0", () => {
+    console.log(`Vocaquill server running at http://localhost:${PORT}`);
+  });
+}
+
+export { server };
