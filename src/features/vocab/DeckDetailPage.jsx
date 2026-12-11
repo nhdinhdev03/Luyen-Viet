@@ -406,6 +406,7 @@ export function DeckDetailPage() {
             <button
               key={m.id}
               type="button"
+              data-mode={m.id}
               className="vq-mode-card"
               disabled={!scopeItems.length}
               onClick={() => {
@@ -441,6 +442,7 @@ export function DeckDetailPage() {
             <button
               key={m.id}
               type="button"
+              data-mode={m.id}
               className="vq-mode-card"
               onClick={() => navigate(buildRoomLink(m.id))}
             >

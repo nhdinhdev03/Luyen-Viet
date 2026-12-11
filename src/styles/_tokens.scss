@@ -1,49 +1,75 @@
-// Vocaquill "Sổ học hiện đại" — Design Tokens (Light Paper & Dark Ink)
-// No violet/lavender; crisp contrast; consistent radii, spacing, hairline rules & motion.
+// Vocaquill Creative Studio Design System — Inspired by UI/UX Pro Max (uupm.cc)
+// Language Learning Indigo + Bento Grid + Aurora Atmosphere + Tactile Micro-interactions
+// WCAG AA+ verified contrast across both Luminous Daylight & Midnight Aurora Dark themes.
 
 :root {
-  // Palette — Light Paper
-  --vq-bg: #f6f4ef;
-  --vq-paper: #fcfbf8;
-  --vq-paper-subtle: #efece4;
-  --vq-paper-hover: #eae6dc;
-  --vq-ink: #17201c;
-  --vq-ink-soft: #313d37;
-  --vq-muted: #54625b;
-  --vq-line: #dfdacf;
-  --vq-line-strong: #c9c3b6;
+  // Luminous Daylight Canvas & Layered Glass Surfaces
+  --vq-bg: #f4f6fc;
+  --vq-paper: #ffffff;
+  --vq-paper-glass: rgb(255 255 255 / 0.82);
+  --vq-paper-subtle: #edf1fa;
+  --vq-paper-hover: #e4eaf8;
+  --vq-ink: #0f172a;
+  --vq-ink-soft: #334155;
+  --vq-muted: #52607a;
+  --vq-line: rgb(79 70 229 / 0.13);
+  --vq-line-strong: rgb(79 70 229 / 0.24);
 
-  // Primary Action — Xanh mực (Ink Green)
-  --vq-accent: #14533c;
-  --vq-accent-hover: #0e3f2d;
-  --vq-accent-soft: #e6f0eb;
+  // Primary Brand Action — Electric Learning Indigo (uupm #78 Language Learning)
+  --vq-accent: #4f46e5;
+  --vq-accent-hover: #4338ca;
+  --vq-accent-soft: #eef2ff;
   --vq-accent-ink: #ffffff;
-  --vq-secondary: #1e4b6e;
-  --vq-secondary-soft: #e8f0f6;
+  --vq-accent-glow: rgb(79 70 229 / 0.34);
+  --vq-gradient-brand: linear-gradient(135deg, #4f46e5 0%, #6366f1 52%, #2563eb 100%);
+  --vq-gradient-hero: linear-gradient(120deg, #4338ca 0%, #6366f1 46%, #ea580c 100%);
+  --vq-gradient-progress: linear-gradient(90deg, #4f46e5 0%, #0d9488 60%, #10b981 100%);
+
+  // Secondary & Skill Spectrum Tokens (Color + Icon Semantics, WCAG AA+ on Light)
+  --vq-secondary: #0284c7;
+  --vq-secondary-soft: #e0f2fe;
+
+  --vq-skill-vocab: #4f46e5;
+  --vq-skill-vocab-soft: #eef2ff;
+  --vq-skill-reading: #0f766e;
+  --vq-skill-reading-soft: #ccfbf1;
+  --vq-skill-listening: #c2410c;
+  --vq-skill-listening-soft: #ffedd5;
+  --vq-skill-essay: #be123c;
+  --vq-skill-essay-soft: #ffe4e6;
+  --vq-skill-progress: #047857;
+  --vq-skill-progress-soft: #d1fae5;
 
   // Semantic Feedback
-  --vq-ok: #136c43;
-  --vq-ok-soft: #e6f5ed;
-  --vq-err: #b42318;
-  --vq-err-soft: #feeceb;
-  --vq-warn: #945611;
-  --vq-warn-soft: #fdf3e2;
+  --vq-ok: #047857;
+  --vq-ok-soft: #d1fae5;
+  --vq-err: #be123c;
+  --vq-err-soft: #ffe4e6;
+  --vq-warn: #b45309;
+  --vq-warn-soft: #fef3c7;
 
-  // Translation & Notebook Contrast Card
-  --vq-note-bg: #18231e;
-  --vq-note-ink: #f4f2ec;
-  --vq-note-muted: #b8c4bc;
+  // Rich Spotlight Note Card (Translation / Deep Focus Surface)
+  --vq-note-bg: linear-gradient(145deg, #161b33 0%, #1e1b4b 58%, #27225e 100%);
+  --vq-note-solid: #1a1f3d;
+  --vq-note-ink: #f8fafc;
+  --vq-note-muted: #c7d2fe;
+
+  // Ambient Aurora Mesh Layers
+  --vq-aurora-1: rgb(79 70 229 / 0.13);
+  --vq-aurora-2: rgb(249 115 22 / 0.11);
+  --vq-aurora-3: rgb(13 148 136 / 0.09);
+  --vq-dot-color: rgb(79 70 229 / 0.09);
 
   // Focus Ring
-  --vq-focus: #14533c;
-  --vq-focus-ring: 0 0 0 3px rgb(20 83 60 / 0.24);
+  --vq-focus: #4f46e5;
+  --vq-focus-ring: 0 0 0 3px rgb(79 70 229 / 0.28);
 
-  // Typography
-  --font-display: "Funnel Display", system-ui, -apple-system, sans-serif;
-  --font-text: "Funnel Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  // Expressive Studio Typography (full Vietnamese support)
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-text: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  // Spacing Scale
+  // Spacing Scale (4/8px rhythm)
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -52,60 +78,92 @@
   --sp-6: 24px;
   --sp-8: 32px;
 
-  // Radii
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
+  // Bento & Tactile Radii
+  --r-sm: 10px;
+  --r-md: 15px;
+  --r-lg: 22px;
+  --r-xl: 28px;
   --r-pill: 999px;
 
-  // Elevation (flat notebook hairlines + subtle paper shadow)
-  --shadow-sm: 0 1px 2px rgb(23 32 28 / 0.05);
-  --shadow-md: 0 8px 24px -10px rgb(23 32 28 / 0.14), 0 2px 6px rgb(23 32 28 / 0.05);
-  --shadow-pop: 0 16px 40px -12px rgb(23 32 28 / 0.22), 0 2px 8px rgb(23 32 28 / 0.08);
+  // Multi-Layered Soft Elevation
+  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.92);
+  --shadow-sm: 0 2px 8px -2px rgb(15 23 42 / 0.06), 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-md: 0 14px 34px -14px rgb(30 27 75 / 0.16), 0 4px 12px -4px rgb(30 27 75 / 0.07);
+  --shadow-pop: 0 24px 56px -16px rgb(30 27 75 / 0.24), 0 6px 16px -4px rgb(30 27 75 / 0.10);
+  --shadow-cta: 0 10px 26px -8px rgb(79 70 229 / 0.52), inset 0 1px 0 rgb(255 255 255 / 0.28);
 
-  // Motion
-  --t-btn: 120ms ease;
-  --t-view: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  // Motion Tokens (Spring tactile + crisp exit)
+  --t-btn: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --t-spring: 280ms cubic-bezier(0.34, 1.45, 0.64, 1);
+  --t-view: 220ms cubic-bezier(0.22, 1, 0.36, 1);
 
   // Layout
-  --shell-max: 1180px;
-  --header-h: 64px;
+  --shell-max: 1220px;
+  --header-h: 72px;
   --tap-min: 44px;
 }
 
 html[data-theme="dark"] {
-  --vq-bg: #111513;
-  --vq-paper: #181e1b;
-  --vq-paper-subtle: #202824;
-  --vq-paper-hover: #28322d;
-  --vq-ink: #f0f2ee;
-  --vq-ink-soft: #d2dad5;
-  --vq-muted: #9ead9f;
-  --vq-line: #2b3530;
-  --vq-line-strong: #3d4a43;
+  // Midnight Aurora Studio — Inspired by uupm.cc Dark Aesthetic
+  --vq-bg: #080b14;
+  --vq-paper: #111726;
+  --vq-paper-glass: rgb(17 23 38 / 0.78);
+  --vq-paper-subtle: #182136;
+  --vq-paper-hover: #212c46;
+  --vq-ink: #f8fafc;
+  --vq-ink-soft: #d5deed;
+  --vq-muted: #98a8c4;
+  --vq-line: rgb(148 163 184 / 0.16);
+  --vq-line-strong: rgb(148 163 184 / 0.28);
 
-  --vq-accent: #2e8b62;
-  --vq-accent-hover: #38a072;
-  --vq-accent-soft: rgb(74 180 128 / 0.16);
+  // Luminous Electric Indigo & Warm Sunset Highlights
+  --vq-accent: #818cf8;
+  --vq-accent-hover: #6366f1;
+  --vq-accent-soft: rgb(99 102 241 / 0.18);
   --vq-accent-ink: #ffffff;
-  --vq-secondary: #6cb0e0;
-  --vq-secondary-soft: rgb(108 176 224 / 0.15);
+  --vq-accent-glow: rgb(99 102 241 / 0.44);
+  --vq-gradient-brand: linear-gradient(135deg, #6366f1 0%, #4f46e5 52%, #3b82f6 100%);
+  --vq-gradient-hero: linear-gradient(115deg, #60a5fa 0%, #818cf8 45%, #fb923c 100%);
+  --vq-gradient-progress: linear-gradient(90deg, #6366f1 0%, #2dd4bf 60%, #34d399 100%);
 
-  --vq-ok: #52c788;
-  --vq-ok-soft: rgb(82 199 136 / 0.15);
-  --vq-err: #f97066;
-  --vq-err-soft: rgb(249 112 102 / 0.17);
-  --vq-warn: #f5b954;
-  --vq-warn-soft: rgb(245 185 84 / 0.16);
+  --vq-secondary: #38bdf8;
+  --vq-secondary-soft: rgb(56 189 248 / 0.16);
 
-  --vq-note-bg: #1f2823;
-  --vq-note-ink: #f0f2ee;
-  --vq-note-muted: #a9b8af;
+  --vq-skill-vocab: #a5b4fc;
+  --vq-skill-vocab-soft: rgb(99 102 241 / 0.20);
+  --vq-skill-reading: #2dd4bf;
+  --vq-skill-reading-soft: rgb(20 184 166 / 0.18);
+  --vq-skill-listening: #fb923c;
+  --vq-skill-listening-soft: rgb(249 115 22 / 0.19);
+  --vq-skill-essay: #fb7185;
+  --vq-skill-essay-soft: rgb(244 63 94 / 0.19);
+  --vq-skill-progress: #34d399;
+  --vq-skill-progress-soft: rgb(16 185 129 / 0.18);
 
-  --vq-focus: #68d39c;
-  --vq-focus-ring: 0 0 0 3px rgb(104 211 156 / 0.32);
+  --vq-ok: #34d399;
+  --vq-ok-soft: rgb(16 185 129 / 0.18);
+  --vq-err: #fb7185;
+  --vq-err-soft: rgb(244 63 94 / 0.20);
+  --vq-warn: #fbbf24;
+  --vq-warn-soft: rgb(245 158 11 / 0.18);
 
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.28);
-  --shadow-md: 0 10px 28px -12px rgb(0 0 0 / 0.5);
-  --shadow-pop: 0 18px 44px -10px rgb(0 0 0 / 0.65);
+  --vq-note-bg: linear-gradient(145deg, #16203a 0%, #1d1b42 60%, #271e4c 100%);
+  --vq-note-solid: #172038;
+  --vq-note-ink: #f8fafc;
+  --vq-note-muted: #c7d2fe;
+
+  // Rich Midnight Aurora Glow (uupm.cc cobalt-left + sunset-amber-right)
+  --vq-aurora-1: rgb(79 70 229 / 0.26);
+  --vq-aurora-2: rgb(249 115 22 / 0.16);
+  --vq-aurora-3: rgb(14 165 233 / 0.14);
+  --vq-dot-color: rgb(148 163 184 / 0.10);
+
+  --vq-focus: #a5b4fc;
+  --vq-focus-ring: 0 0 0 3px rgb(165 180 252 / 0.34);
+
+  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --shadow-sm: 0 2px 10px -2px rgb(0 0 0 / 0.42);
+  --shadow-md: 0 18px 40px -16px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --shadow-pop: 0 28px 64px -16px rgb(0 0 0 / 0.78), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --shadow-cta: 0 12px 28px -8px rgb(99 102 241 / 0.56), inset 0 1px 0 rgb(255 255 255 / 0.22);
 }

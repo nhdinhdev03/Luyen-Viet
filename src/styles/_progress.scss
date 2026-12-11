@@ -1,17 +1,18 @@
-// Progress Page (/progress) — Compact Desktop Table & Single-Column Mobile List
+// Progress Page (/progress) — Luminous Bento Overview, Sculpted Unit Accordions & Mobile List
 
 .vq-prog-shell {
-  width: min(1060px, 100%);
+  width: min(1080px, 100%);
   margin-inline: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .vq-prog-resume {
   &__headline {
-    font-size: clamp(18px, 2.6vw, 22px);
-    line-height: 1.3;
+    font-size: clamp(19px, 2.6vw, 23px);
+    font-weight: 800;
+    line-height: 1.28;
   }
 
   &__sub {
@@ -21,26 +22,39 @@
 }
 
 .vq-prog-overview {
-  padding: 18px 20px;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--vq-line);
-  background: var(--vq-paper);
-  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+  padding: 22px 24px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--vq-line-strong);
+  background: var(--vq-paper-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-md), var(--shadow-inset);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3.5px;
+    background: var(--vq-gradient-progress);
+  }
 
   &__top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 16px;
+    gap: 12px 16px;
 
     h1 {
-      margin-top: 3px;
-      font-size: clamp(22px, 3vw, 27px);
-      line-height: 1.2;
+      margin-top: 4px;
+      font-size: clamp(24px, 3vw, 31px);
+      font-weight: 800;
+      line-height: 1.18;
     }
   }
 
@@ -48,19 +62,22 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
   }
 
   &__pct {
-    font: 700 22px/1 var(--font-display);
+    font: 800 clamp(26px, 3vw, 32px) / 1 var(--font-display);
     font-variant-numeric: tabular-nums;
-    color: var(--vq-accent);
+    background: var(--vq-gradient-progress);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 }
 
 .vq-prog-note {
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 13.5px;
+  line-height: 1.55;
   color: var(--vq-muted);
 }
 
@@ -68,31 +85,32 @@
 .vq-prog-units {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .vq-unit-card {
-  border-radius: var(--r-lg);
-  border: 1px solid var(--vq-line);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--vq-line-strong);
   background: var(--vq-paper);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm), var(--shadow-inset);
   overflow: hidden;
-  transition: border-color var(--t-btn);
+  transition: border-color var(--t-btn), box-shadow var(--t-btn);
 
   &.is-open {
-    border-color: var(--vq-line-strong);
+    border-color: rgb(79 70 229 / 0.34);
+    box-shadow: var(--shadow-md), var(--shadow-inset);
   }
 
   &__head {
     appearance: none;
     width: 100%;
-    padding: 15px 18px;
+    padding: 16px 20px;
     border: 0;
     background: transparent;
     text-align: left;
     cursor: pointer;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(170px, 240px);
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 250px);
     align-items: center;
     gap: 12px 18px;
     transition: background-color var(--t-btn);
@@ -105,20 +123,20 @@
   &__title-col {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
+    gap: 12px;
     min-width: 0;
   }
 
   &__chev {
-    width: 28px;
-    height: 28px;
-    border-radius: 7px;
-    border: 1px solid var(--vq-line);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--vq-line-strong);
     background: var(--vq-paper-subtle);
     display: grid;
     place-items: center;
     flex: none;
-    color: var(--vq-muted);
+    color: var(--vq-accent);
     margin-top: 1px;
   }
 
@@ -136,8 +154,9 @@
     gap: 6px 8px;
 
     h2 {
-      font-size: 17px;
-      line-height: 1.3;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.28;
     }
   }
 
@@ -149,7 +168,7 @@
   &__stats {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
   }
 
   &__numbers {
@@ -161,6 +180,7 @@
 
   &__count {
     font-size: 13px;
+    font-weight: 500;
     color: var(--vq-muted);
     white-space: nowrap;
   }
@@ -179,19 +199,55 @@
 // Desktop Compact Skill Table
 .vq-skill-table-head {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1.35fr) 150px minmax(190px, 0.9fr);
+  grid-template-columns: 124px minmax(0, 1.35fr) 154px minmax(195px, 0.9fr);
   gap: 12px;
-  padding: 9px 18px;
+  padding: 10px 20px;
   background: var(--vq-paper-subtle);
   border-bottom: 1px solid var(--vq-line);
-  font: 600 11.5px/1.2 var(--font-mono);
+  font: 700 11.5px/1.2 var(--font-mono);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   color: var(--vq-muted);
 }
 
 .vq-skill-row-wrap {
+  --row-skill-color: var(--vq-accent);
   border-bottom: 1px solid var(--vq-line);
+
+  &[data-skill="vocab"] {
+    --row-skill-color: var(--vq-skill-vocab);
+  }
+
+  &[data-skill="reading"] {
+    --row-skill-color: var(--vq-skill-reading);
+  }
+
+  &[data-skill="listening"] {
+    --row-skill-color: var(--vq-skill-listening);
+  }
+
+  &[data-skill="writing"] {
+    --row-skill-color: var(--vq-skill-essay);
+  }
+
+  .vq-skill-row__toggle strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    &::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--row-skill-color);
+      flex: none;
+    }
+  }
+
+  .vq-skill-row__progress .vq-progress__fill {
+    background: var(--row-skill-color);
+  }
 
   &:last-child {
     border-bottom: 0;
@@ -206,22 +262,23 @@
 
 .vq-skill-row {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1.35fr) 150px minmax(190px, 0.9fr);
+  grid-template-columns: 124px minmax(0, 1.35fr) 154px minmax(195px, 0.9fr);
   align-items: center;
   gap: 10px 12px;
-  padding: 11px 18px;
+  padding: 12px 20px;
 
   &__toggle {
     appearance: none;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     min-height: 36px;
     padding: 0;
     border: 0;
     background: transparent;
     color: var(--vq-ink);
     font-size: 14.5px;
+    font-weight: 700;
     cursor: pointer;
     text-align: left;
 
@@ -239,7 +296,7 @@
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
     min-width: 0;
 
     &:hover .vq-skill-row__summary {
@@ -249,7 +306,7 @@
 
   &__summary {
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--vq-ink-soft);
   }
 
@@ -268,7 +325,7 @@
   &__pct {
     font: 700 13.5px/1 var(--font-mono);
     font-variant-numeric: tabular-nums;
-    min-width: 38px;
+    min-width: 40px;
     text-align: right;
     color: var(--vq-ink);
   }
@@ -287,7 +344,7 @@
   }
 
   &__drawer {
-    padding: 10px 18px 14px;
+    padding: 12px 20px 16px;
     background: var(--vq-paper-subtle);
     border-top: 1px solid var(--vq-line);
     animation: vq-view-in var(--t-view) forwards;
@@ -307,10 +364,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  padding: 10px 13px;
+  padding: 11px 14px;
   border-radius: var(--r-md);
   border: 1px solid var(--vq-line);
   background: var(--vq-paper);
+  box-shadow: var(--shadow-sm);
 
   &__info {
     display: flex;
@@ -324,7 +382,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 14px;
     color: var(--vq-ink);
 
@@ -364,10 +422,11 @@
 
 // Optional General Essays Section
 .vq-prog-general {
-  padding: 16px 18px;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--vq-line);
+  padding: 18px 20px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--vq-line-strong);
   background: var(--vq-paper);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -382,19 +441,25 @@
     h2 {
       margin-top: 2px;
       font-size: 18px;
+      font-weight: 800;
     }
   }
 }
 
-// Mobile Single-Column List (<= 760px): counts, %, progress bar & action buttons visible together cleanly
+// Mobile Single-Column List (<= 760px): counts, %, progress bar & action buttons visible cleanly together
 @media (max-width: 760px) {
   .vq-prog-overview {
-    padding: 14px;
+    padding: 16px;
+    border-radius: var(--r-lg);
+  }
+
+  .vq-unit-card {
+    border-radius: var(--r-lg);
   }
 
   .vq-unit-card__head {
     grid-template-columns: 1fr;
-    padding: 13px 14px;
+    padding: 14px 15px;
     gap: 10px;
   }
 
@@ -405,7 +470,7 @@
   .vq-skill-row {
     grid-template-columns: 1fr;
     gap: 8px;
-    padding: 13px 14px;
+    padding: 13px 15px;
 
     &__toggle {
       min-height: var(--tap-min);
@@ -443,5 +508,10 @@
         flex: 1 1 auto;
       }
     }
+  }
+
+  .vq-prog-general {
+    border-radius: var(--r-lg);
+    padding: 15px;
   }
 }

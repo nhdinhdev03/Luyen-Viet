@@ -1,4 +1,4 @@
-// Homepage (/): Modern Notebook Hero with 3D Stacked Study Cards & Feature Directory
+// Homepage (/): Creative Bento Studio + Interactive 3D Spatial Study Stack (uupm.cc inspired)
 
 .vq-home {
   display: flex;
@@ -13,28 +13,35 @@
   grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
   align-items: center;
   gap: clamp(28px, 4vw, 56px);
-  padding: clamp(28px, 6vh, 64px) 0 clamp(40px, 7vh, 72px);
+  padding: clamp(26px, 5.5vh, 62px) 0 clamp(40px, 6.5vh, 72px);
   border-bottom: 1px solid var(--vq-line);
 
   &__copy {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
-    max-width: 560px;
+    gap: 18px;
+    max-width: 576px;
   }
 
   &__title {
-    font-size: clamp(32px, 4.1vw, 50px);
-    line-height: 1.08;
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-size: clamp(34px, 4.3vw, 54px);
+    line-height: 1.06;
+    font-weight: 800;
+    letter-spacing: -0.035em;
     color: var(--vq-ink);
+  }
+
+  &__accent {
+    background: var(--vq-gradient-hero);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   &__lead {
     font-size: clamp(16px, 1.45vw, 18px);
-    line-height: 1.62;
+    line-height: 1.65;
     color: var(--vq-ink-soft);
     max-width: 50ch;
   }
@@ -43,28 +50,25 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 14px;
-    margin-top: 8px;
+    gap: 12px;
+    margin-top: 6px;
   }
 
   &__cta {
-    min-height: 48px;
-    padding: 0 22px;
+    min-height: 50px;
+    padding: 0 24px;
     font-size: 15px;
-    border-radius: var(--r-md);
+    border-radius: var(--r-pill);
   }
 
   &__explore {
-    min-height: 48px;
-    padding: 0 14px;
+    min-height: 50px;
+    padding: 0 20px;
     font-size: 15px;
-    color: var(--vq-accent);
-
-    &:hover {
-      color: var(--vq-accent-hover);
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
+    border-radius: var(--r-pill);
+    background: var(--vq-paper-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 
   &__visual {
@@ -75,37 +79,64 @@
   }
 }
 
+.vq-home-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--vq-line-strong);
+  background: var(--vq-paper-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font: 600 12px/1.2 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vq-accent);
+  box-shadow: var(--shadow-sm), var(--shadow-inset);
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f46e5, #f97316);
+    animation: vq-pulse-soft 2.6s ease-in-out infinite;
+    flex: none;
+  }
+}
+
 // =========================================================
-// Interactive CSS 3D Stacked Study Cards (max ±5deg pointer tilt)
+// Interactive CSS 3D Stacked Study Cards (max ±5deg tilt + dynamic glare)
 // =========================================================
 .vq-home-stage {
   --tilt-x: 0deg;
   --tilt-y: 0deg;
+  --glow-x: 50%;
+  --glow-y: 50%;
 
   position: relative;
   width: 100%;
-  max-width: 476px;
-  padding: 52px 26px;
-  perspective: 1100px;
+  max-width: 484px;
+  padding: 54px 26px;
+  perspective: 1150px;
   touch-action: pan-y;
 
-  // Soft ink-paper backdrop glow strictly behind the card stack
+  // Multi-tone luminous studio aura strictly behind the 3D card stack
   &::before {
     content: "";
     position: absolute;
-    inset: 14px 6px;
-    border-radius: 28px;
-    background: radial-gradient(
-      ellipse at 50% 50%,
-      rgb(20 83 60 / 0.08) 0%,
-      rgb(20 83 60 / 0.025) 56%,
-      transparent 78%
-    );
+    inset: 10px 4px;
+    border-radius: 36px;
+    background:
+      radial-gradient(circle at 26% 26%, rgb(79 70 229 / 0.22) 0%, transparent 56%),
+      radial-gradient(circle at 78% 76%, rgb(249 115 22 / 0.18) 0%, transparent 56%),
+      radial-gradient(circle at 68% 22%, rgb(13 148 136 / 0.15) 0%, transparent 52%);
+    filter: blur(18px);
     pointer-events: none;
   }
 
   &.is-tilting .vq-deck-3d {
-    transition: transform 95ms ease-out;
+    transition: transform 90ms ease-out;
   }
 }
 
@@ -114,69 +145,95 @@
   width: 100%;
   transform-style: preserve-3d;
   transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
 .vq-study-card {
-  border-radius: var(--r-lg);
-  border: 1px solid var(--vq-line);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--vq-line-strong);
   background: var(--vq-paper);
   backface-visibility: hidden;
 
-  // Front Card: Real Vocabulary Card (always upright, crisp & legible)
+  // Front Card: Real Vocabulary Card (upright, razor-sharp, interactive sheen)
   &--vocab {
     position: relative;
     z-index: 3;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     gap: 18px;
-    padding: 22px 24px 20px;
-    border-color: var(--vq-line-strong);
-    border-top: 3px solid var(--vq-accent);
+    padding: 24px 26px 22px;
+    border-color: rgb(79 70 229 / 0.28);
     box-shadow:
-      0 20px 44px -16px rgb(23 32 28 / 0.18),
-      0 4px 12px -2px rgb(23 32 28 / 0.07);
-    transform: translateZ(26px);
+      0 26px 56px -18px rgb(30 27 75 / 0.24),
+      0 6px 16px -4px rgb(30 27 75 / 0.10),
+      var(--shadow-inset);
+    transform: translateZ(28px);
+
+    // Crisp multi-hue top rim
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, #4f46e5 0%, #0d9488 52%, #f97316 100%);
+    }
   }
 
-  // Middle Card: Reading passage snippet peeking top-left
+  &__shine {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      260px circle at var(--glow-x) var(--glow-y),
+      rgb(99 102 241 / 0.12),
+      transparent 72%
+    );
+  }
+
+  // Middle Card: Reading passage snippet peeking top-left (Teal tinted)
   &--reading {
     position: absolute;
     z-index: 2;
-    top: -44px;
-    bottom: 44px;
+    top: -46px;
+    bottom: 46px;
     left: -18px;
     right: 18px;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    padding: 11px 16px;
-    background: var(--vq-paper-subtle);
-    border-color: var(--vq-line-strong);
-    box-shadow: 0 12px 26px -14px rgb(23 32 28 / 0.16);
-    transform: translateZ(-16px) rotateZ(-1.4deg);
+    padding: 12px 18px;
+    background: var(--vq-paper-glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-color: rgb(13 148 136 / 0.3);
+    box-shadow: 0 14px 32px -14px rgb(15 118 110 / 0.22);
+    transform: translateZ(-16px) rotateZ(-1.6deg);
   }
 
-  // Back Card: Essay typing preview peeking bottom-right
+  // Back Card: Essay typing preview peeking bottom-right (Rose tinted)
   &--essay {
     position: absolute;
     z-index: 1;
-    top: 44px;
-    bottom: -44px;
+    top: 46px;
+    bottom: -46px;
     left: 18px;
     right: -18px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 11px 16px;
-    background: var(--vq-paper);
-    border-color: var(--vq-line);
-    box-shadow: 0 14px 30px -16px rgb(23 32 28 / 0.14);
-    transform: translateZ(-36px) rotateZ(1.4deg);
+    padding: 12px 18px;
+    background: var(--vq-paper-glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-color: rgb(225 29 72 / 0.26);
+    box-shadow: 0 16px 36px -16px rgb(190 18 60 / 0.20);
+    transform: translateZ(-36px) rotateZ(1.6deg);
   }
 
   &__head {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -191,34 +248,36 @@
   }
 
   &__body {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
 
   &__term {
-    font: 700 clamp(24px, 2.5vw, 31px) / 1.15 var(--font-display);
-    letter-spacing: -0.025em;
+    font: 800 clamp(25px, 2.6vw, 32px) / 1.12 var(--font-display);
+    letter-spacing: -0.03em;
     color: var(--vq-ink);
   }
 
   &__meaning {
-    font: 600 clamp(17px, 1.6vw, 19px) / 1.35 var(--font-text);
+    font: 700 clamp(17px, 1.6vw, 19.5px) / 1.35 var(--font-text);
     color: var(--vq-accent);
   }
 
   &__foot {
+    position: relative;
     padding-top: 14px;
     border-top: 1px solid var(--vq-line);
   }
 
   &__example {
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.55;
     color: var(--vq-ink-soft);
 
     strong {
-      font-weight: 600;
+      font-weight: 700;
       color: var(--vq-ink);
     }
   }
@@ -233,26 +292,37 @@
 
   &__tag {
     flex: none;
-    font: 600 11px/1.2 var(--font-mono);
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    font: 700 10.5px/1.3 var(--font-mono);
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--vq-accent);
+
+    &--reading {
+      background: var(--vq-skill-reading-soft);
+      color: var(--vq-skill-reading);
+    }
+
+    &--essay {
+      background: var(--vq-skill-essay-soft);
+      color: var(--vq-skill-essay);
+    }
   }
 
   &__reading-snippet {
     font-size: 12.5px;
     line-height: 1.3;
-    color: var(--vq-muted);
+    color: var(--vq-ink-soft);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 
     mark {
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: var(--vq-accent-soft);
-      color: var(--vq-accent);
-      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--vq-skill-reading-soft);
+      color: var(--vq-skill-reading);
+      font-weight: 700;
     }
   }
 
@@ -279,26 +349,29 @@
     margin-inline: 1px;
     vertical-align: -2px;
     border-radius: 1px;
-    background: var(--vq-accent);
+    background: var(--vq-skill-essay);
   }
 }
 
 // =========================================================
-// Section 2: Features Directory ("Bạn muốn luyện gì hôm nay?")
+// Section 2: Creative 4-Color Bento Feature Directory
 // =========================================================
 .vq-home-features {
-  padding: clamp(36px, 5.5vh, 60px) 0 clamp(16px, 3vh, 28px);
-  scroll-margin-top: calc(var(--header-h) + 16px);
+  padding: clamp(38px, 6vh, 64px) 0 clamp(16px, 3vh, 28px);
+  scroll-margin-top: calc(var(--header-h) + 20px);
 
   &__head {
-    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 26px;
   }
 
   &__title {
-    font-size: clamp(24px, 2.7vw, 32px);
-    line-height: 1.2;
-    font-weight: 700;
-    letter-spacing: -0.025em;
+    font-size: clamp(26px, 3vw, 36px);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.03em;
     color: var(--vq-ink);
   }
 }
@@ -306,90 +379,164 @@
 .vq-home-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
 }
 
 .vq-feature-card {
+  --card-accent: var(--vq-accent);
+  --card-soft: var(--vq-accent-soft);
+
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 22px 24px;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--vq-line);
-  background: var(--vq-paper);
+  gap: 14px;
+  padding: 24px 26px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--vq-line-strong);
+  background: var(--vq-paper-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   text-decoration: none;
   color: inherit;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm), var(--shadow-inset);
   transition:
-    transform var(--t-btn),
+    transform var(--t-spring),
     border-color var(--t-btn),
     box-shadow var(--t-btn),
     background-color var(--t-btn);
 
+  &[data-skill="vocab"] {
+    --card-accent: var(--vq-skill-vocab);
+    --card-soft: var(--vq-skill-vocab-soft);
+  }
+
+  &[data-skill="reading"] {
+    --card-accent: var(--vq-skill-reading);
+    --card-soft: var(--vq-skill-reading-soft);
+  }
+
+  &[data-skill="listening"] {
+    --card-accent: var(--vq-skill-listening);
+    --card-soft: var(--vq-skill-listening-soft);
+  }
+
+  &[data-skill="essay"] {
+    --card-accent: var(--vq-skill-essay);
+    --card-soft: var(--vq-skill-essay-soft);
+  }
+
+  &__glow {
+    position: absolute;
+    top: -48px;
+    right: -48px;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--card-soft) 0%, transparent 72%);
+    opacity: 0.7;
+    pointer-events: none;
+    transition: transform var(--t-spring), opacity var(--t-btn);
+  }
+
   &:hover {
-    transform: translateY(-2px);
-    border-color: var(--vq-accent);
+    transform: translateY(-4px);
+    border-color: var(--card-accent);
+    background: var(--vq-paper);
     box-shadow: var(--shadow-md);
 
+    .vq-feature-card__glow {
+      transform: scale(1.25);
+      opacity: 1;
+    }
+
     .vq-feature-card__arrow {
-      transform: translateX(3px);
-      color: var(--vq-accent);
+      transform: translateX(4px);
+      background: var(--card-accent);
+      color: #ffffff;
+      border-color: transparent;
     }
 
     .vq-feature-card__icon {
-      background: var(--vq-accent);
-      color: var(--vq-accent-ink);
+      transform: scale(1.06) rotate(-3deg);
+      background: var(--card-accent);
+      color: #ffffff;
     }
   }
 
   &:active {
-    transform: translateY(0);
+    transform: translateY(-1px) scale(0.99);
   }
 
   &__top {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 4px;
   }
 
   &__icon {
-    width: 44px;
-    height: 44px;
-    border-radius: var(--r-md);
-    background: var(--vq-accent-soft);
-    color: var(--vq-accent);
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--card-soft);
+    color: var(--card-accent);
+    border: 1px solid rgb(15 23 42 / 0.06);
     display: grid;
     place-items: center;
-    transition: background-color var(--t-btn), color var(--t-btn);
+    transition: background-color var(--t-btn), color var(--t-btn), transform var(--t-spring);
   }
 
   &__arrow {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--vq-line);
+    background: var(--vq-paper);
     color: var(--vq-muted);
-    display: inline-flex;
-    align-items: center;
-    transition: transform var(--t-btn), color var(--t-btn);
+    display: grid;
+    place-items: center;
+    transition: transform var(--t-btn), color var(--t-btn), background-color var(--t-btn), border-color var(--t-btn);
+  }
+
+  &__body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 auto;
   }
 
   &__title {
-    font-size: 19px;
-    line-height: 1.25;
-    font-weight: 700;
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: 800;
     color: var(--vq-ink);
   }
 
   &__desc {
     font-size: 14.5px;
-    line-height: 1.55;
+    line-height: 1.6;
     color: var(--vq-ink-soft);
+  }
+
+  &__meta {
+    position: relative;
+    padding-top: 10px;
+    border-top: 1px solid var(--vq-line);
+  }
+
+  &__tag {
+    display: inline-flex;
+    align-items: center;
+    font: 600 12px/1.3 var(--font-mono);
+    color: var(--card-accent);
   }
 }
 
 .vq-home-progress-bar {
   margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid var(--vq-line);
   display: flex;
   justify-content: flex-start;
 }
@@ -397,80 +544,90 @@
 .vq-home-progress-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: var(--tap-min);
-  padding: 0 14px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--vq-line);
-  background: var(--vq-paper);
-  font: 600 14px/1.2 var(--font-text);
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 18px 6px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--vq-line-strong);
+  background: var(--vq-paper-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font: 600 14.5px/1.2 var(--font-text);
   color: var(--vq-ink);
   text-decoration: none;
-  transition: border-color var(--t-btn), color var(--t-btn), background-color var(--t-btn);
+  box-shadow: var(--shadow-sm), var(--shadow-inset);
+  transition: border-color var(--t-btn), color var(--t-btn), transform var(--t-btn), box-shadow var(--t-btn);
+
+  &__icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--vq-skill-progress-soft);
+    color: var(--vq-skill-progress);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
 
   &:hover {
-    border-color: var(--vq-accent);
-    color: var(--vq-accent);
-    background: var(--vq-accent-soft);
+    border-color: var(--vq-skill-progress);
+    color: var(--vq-skill-progress);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
   }
 }
 
 // =========================================================
-// Dark Mode Legibility Refinements
+// Dark Mode Glass & Specular Refinements
 // =========================================================
 html[data-theme="dark"] {
   .vq-home-stage::before {
-    background: radial-gradient(
-      ellipse at 50% 50%,
-      rgb(74 180 128 / 0.14) 0%,
-      rgb(74 180 128 / 0.04) 56%,
-      transparent 78%
-    );
+    background:
+      radial-gradient(circle at 24% 26%, rgb(99 102 241 / 0.34) 0%, transparent 56%),
+      radial-gradient(circle at 78% 76%, rgb(249 115 22 / 0.24) 0%, transparent 56%),
+      radial-gradient(circle at 68% 22%, rgb(20 184 166 / 0.20) 0%, transparent 52%);
   }
 
   .vq-study-card {
     &--vocab {
+      background: linear-gradient(160deg, #161f35 0%, #111726 100%);
+      border-color: rgb(129 140 248 / 0.34);
       box-shadow:
-        0 22px 48px -16px rgb(0 0 0 / 0.62),
-        0 4px 12px rgb(0 0 0 / 0.34);
+        0 28px 60px -16px rgb(0 0 0 / 0.72),
+        0 6px 18px rgb(0 0 0 / 0.42),
+        inset 0 1px 0 rgb(255 255 255 / 0.10);
     }
 
-    &--reading,
+    &--reading {
+      background: rgb(17 25 40 / 0.86);
+      border-color: rgb(45 212 191 / 0.32);
+    }
+
     &--essay {
-      box-shadow: 0 14px 32px -14px rgb(0 0 0 / 0.5);
+      background: rgb(17 23 38 / 0.86);
+      border-color: rgb(251 113 133 / 0.30);
     }
 
     &__meaning {
       color: var(--vq-focus);
     }
 
-    &__tag {
-      color: var(--vq-focus);
-    }
-
-    &__reading-snippet mark {
-      color: var(--vq-focus);
-    }
-  }
-
-  .vq-home-hero__explore {
-    color: var(--vq-focus);
-
-    &:hover {
-      color: var(--vq-ink);
+    &__shine {
+      background: radial-gradient(
+        260px circle at var(--glow-x) var(--glow-y),
+        rgb(165 180 252 / 0.16),
+        transparent 72%
+      );
     }
   }
 
   .vq-feature-card__icon {
-    color: var(--vq-focus);
+    border-color: rgb(255 255 255 / 0.08);
   }
 
-  .vq-feature-card:hover .vq-feature-card__icon {
-    color: var(--vq-accent-ink);
-  }
-
-  .vq-home-progress-link:hover {
-    color: var(--vq-focus);
+  .vq-feature-card:hover .vq-feature-card__icon,
+  .vq-feature-card:hover .vq-feature-card__arrow {
+    color: #080b14;
   }
 }
 
@@ -513,10 +670,10 @@ html[data-theme="dark"] {
   .vq-home-hero {
     grid-template-columns: 1fr;
     gap: 32px;
-    padding: 24px 0 42px;
+    padding: 20px 0 42px;
 
     &__copy {
-      max-width: 620px;
+      max-width: 640px;
     }
   }
 
@@ -529,10 +686,10 @@ html[data-theme="dark"] {
 @media (max-width: 640px) {
   .vq-home-hero {
     gap: 24px;
-    padding: 14px 0 34px;
+    padding: 12px 0 34px;
 
     &__title {
-      font-size: clamp(28px, 7.6vw, 34px);
+      font-size: clamp(29px, 8vw, 36px);
     }
 
     &__lead {
@@ -543,7 +700,7 @@ html[data-theme="dark"] {
       width: 100%;
       flex-direction: column;
       align-items: stretch;
-      gap: 8px;
+      gap: 9px;
     }
 
     &__cta,
@@ -553,31 +710,33 @@ html[data-theme="dark"] {
   }
 
   .vq-home-stage {
-    padding: 42px 12px;
+    padding: 44px 12px;
   }
 
   .vq-study-card {
+    border-radius: var(--r-lg);
+
     &--vocab {
-      padding: 16px 15px 15px;
+      padding: 18px 15px 16px;
       gap: 14px;
     }
 
     &--reading {
-      top: -35px;
-      bottom: 35px;
+      top: -36px;
+      bottom: 36px;
       left: -8px;
       right: 8px;
       padding: 9px 12px;
-      transform: translateZ(-14px) rotateZ(-1deg);
+      transform: translateZ(-14px) rotateZ(-1.1deg);
     }
 
     &--essay {
-      top: 36px;
-      bottom: -36px;
+      top: 38px;
+      bottom: -38px;
       left: 8px;
       right: -8px;
       padding: 9px 12px;
-      transform: translateZ(-30px) rotateZ(1deg);
+      transform: translateZ(-30px) rotateZ(1.1deg);
     }
 
     &__head {
@@ -586,7 +745,7 @@ html[data-theme="dark"] {
 
       .vq-badge {
         font-size: 11px;
-        padding: 2px 7px;
+        padding: 2px 8px;
       }
     }
 
@@ -610,25 +769,25 @@ html[data-theme="dark"] {
 
   .vq-home-features {
     padding: 28px 0 12px;
-    scroll-margin-top: 128px;
+    scroll-margin-top: 136px;
 
     &__head {
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
   }
 
   .vq-home-grid {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 13px;
   }
 
   .vq-feature-card {
-    padding: 18px;
+    padding: 18px 18px 16px;
+    border-radius: var(--r-lg);
   }
 
   .vq-home-progress-bar {
     margin-top: 16px;
-    padding-top: 14px;
   }
 
   .vq-home-progress-link {

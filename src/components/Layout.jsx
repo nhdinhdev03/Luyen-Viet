@@ -27,6 +27,18 @@ export function Layout() {
   const isListeningRoute = location.pathname.startsWith("/listening");
   const isProgressRoute = location.pathname.startsWith("/progress");
 
+  const activeSkill = isEssayRoute
+    ? "essay"
+    : isVocabRoute
+      ? "vocab"
+      : isReadingRoute
+        ? "reading"
+        : isListeningRoute
+          ? "listening"
+          : isProgressRoute
+            ? "progress"
+            : "home";
+
   // Persist last active top section and stop speech on route change
   useEffect(() => {
     stopSpeech();
@@ -46,7 +58,9 @@ export function Layout() {
   ]);
 
   return (
-    <div className="vq-app">
+    <div className="vq-app" data-route-skill={activeSkill}>
+      <div className="vq-aurora" aria-hidden="true" />
+
       <a className="skip-link" href="#main-content">
         Chuyển đến nội dung chính
       </a>
@@ -55,38 +69,52 @@ export function Layout() {
         <div className="vq-shell vq-header__inner">
           <Link className="vq-brand" to="/" aria-label="Trang chủ Vocaquill">
             <span className="vq-brand__mark" aria-hidden="true">
-              V
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                <path
+                  d="M3.8 4.2 10 16.2l6.2-12"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="10" cy="5.2" r="1.6" fill="currentColor" opacity="0.9" />
+              </svg>
             </span>
-            <span>Vocaquill</span>
+            <span className="vq-brand__text">Vocaquill</span>
           </Link>
 
           <nav className="vq-nav" aria-label="Các mục học chính">
             <NavLink
               to="/essay"
+              data-skill="essay"
               className={({ isActive }) => `vq-nav__link ${isActive ? "is-active" : ""}`}
             >
               Gõ essay
             </NavLink>
             <NavLink
               to="/vocab"
+              data-skill="vocab"
               className={`vq-nav__link ${isVocabRoute ? "is-active" : ""}`}
             >
               Bộ từ riêng
             </NavLink>
             <NavLink
               to="/reading"
+              data-skill="reading"
               className={`vq-nav__link ${isReadingRoute ? "is-active" : ""}`}
             >
               Đọc
             </NavLink>
             <NavLink
               to="/listening"
+              data-skill="listening"
               className={`vq-nav__link ${isListeningRoute ? "is-active" : ""}`}
             >
               Nghe
             </NavLink>
             <NavLink
               to="/progress"
+              data-skill="progress"
               className={`vq-nav__link ${isProgressRoute ? "is-active" : ""}`}
             >
               Tiến độ
@@ -96,7 +124,7 @@ export function Layout() {
           <div className="vq-header-actions">
             <button
               type="button"
-              className="vq-btn"
+              className="vq-btn vq-header-pill"
               aria-label="Cài đặt giọng đọc và tốc độ"
               aria-haspopup="dialog"
               aria-expanded={audioModalOpen}
@@ -108,7 +136,7 @@ export function Layout() {
 
             <button
               type="button"
-              className="vq-btn"
+              className="vq-btn vq-header-pill"
               aria-label="Đồng bộ và sao lưu dữ liệu"
               aria-haspopup="dialog"
               aria-expanded={syncModalOpen}
@@ -120,7 +148,7 @@ export function Layout() {
 
             <button
               type="button"
-              className="vq-btn vq-btn--icon"
+              className="vq-btn vq-btn--icon vq-theme-btn"
               aria-label={theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
               title={theme === "dark" ? "Chuyển nền sáng" : "Chuyển nền tối"}
               onClick={toggleTheme}
@@ -139,9 +167,12 @@ export function Layout() {
 
       <footer className="vq-footer">
         <div className="vq-shell vq-footer__inner">
-          <span>
-            <strong>Vocaquill</strong> — Sổ học luyện gõ essay, từ vựng, đọc &amp; nghe Summit 2 – ENT503.
-          </span>
+          <div className="vq-footer__brand">
+            <span className="vq-footer__dot" aria-hidden="true" />
+            <span>
+              <strong>Vocaquill</strong> — Studio học tiếng Anh Summit 2 – ENT503 theo 10 chủ đề.
+            </span>
+          </div>
           <div className="vq-footer__links">
             <a href="/privacy.html">Quyền riêng tư</a>
             <a href="/terms.html">Điều khoản</a>
