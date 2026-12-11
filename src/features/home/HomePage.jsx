@@ -362,7 +362,7 @@ export function HomePage() {
             <span className="vq-home-progress-link__icon" aria-hidden="true">
               <IconProgressPath size={18} />
             </span>
-            <span className="vq-home-progress-link__label">Xem tiến độ học tập</span>
+            <span>Xem tiến độ học tập</span>
             <IconArrowRight size={16} />
           </Link>
         </div>

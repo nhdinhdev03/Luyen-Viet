@@ -1350,6 +1350,41 @@ const server = http.createServer((req, res) => {
 });
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  server.on("error", (err) => {
+    if (err?.code === "EADDRINUSE") {
+      console.error(
+        `Cổng ${PORT} đang được sử dụng bởi tiến trình khác (có thể server Vocaquill đang chạy sẵn tại http://localhost:${PORT}).\n` +
+          `Hãy tắt tiến trình cũ hoặc chạy với cổng khác, ví dụ:\n` +
+          `  PowerShell: $env:PORT=4174; npm start\n` +
+          `  Bash/macOS: PORT=4174 npm start`
+      );
+      process.exit(1);
+    }
+    console.error(`Không thể khởi động server: ${err?.message || err}`);
+    process.exit(1);
+  });
+
+  let shuttingDown = false;
+  const closeServer = () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    for (const room of rooms.values()) {
+      for (const client of room.sseClients) {
+        try {
+          client.res.end();
+        } catch {
+          // ignore closed stream
+        }
+      }
+      room.sseClients.clear();
+    }
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 1500).unref();
+  };
+
+  process.on("SIGINT", closeServer);
+  process.on("SIGTERM", closeServer);
+
   server.listen(PORT, "0.0.0.0", () => {
     console.log(`Vocaquill server running at http://localhost:${PORT}`);
   });
