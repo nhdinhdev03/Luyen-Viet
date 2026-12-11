@@ -123,6 +123,50 @@ export function IconShuffle({ size = 17 }) {
   );
 }
 
+export function IconPlay({ size = 17 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M6 4.5 15.5 10 6 15.5v-11Z"
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function IconStop({ size = 17 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="5" y="5" width="10" height="10" rx="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function IconLock({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="4.5" y="9" width="11" height="7.5" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M7 9V6.8a3 3 0 1 1 6 0V9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function IconBook({ size = 17 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 5.2A1.7 1.7 0 0 1 5.2 3.5h4.3a2 2 0 0 1 2 2v11a1.5 1.5 0 0 0-1.5-1.5H5.2a1.7 1.7 0 0 1-1.7-1.7V5.2Zm13 0a1.7 1.7 0 0 0-1.7-1.7h-3.3v13a1.5 1.5 0 0 1 1.5-1.5h1.8a1.7 1.7 0 0 0 1.7-1.7V5.2Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function IconMode({ mode, size = 24 }) {
   switch (mode) {
     case "flashcards":

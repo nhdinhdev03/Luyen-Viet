@@ -23,13 +23,17 @@ export function Layout() {
   const isEssayRoute = location.pathname.startsWith("/essay");
   const isVocabRoute =
     location.pathname.startsWith("/vocab") || location.pathname.startsWith("/room");
+  const isReadingRoute = location.pathname.startsWith("/reading");
+  const isListeningRoute = location.pathname.startsWith("/listening");
 
   // Persist last active top section and stop speech on route change
   useEffect(() => {
     stopSpeech();
     if (isEssayRoute) writeRaw(STORAGE_KEYS.STUDIO_TAB, "essay");
     else if (isVocabRoute) writeRaw(STORAGE_KEYS.STUDIO_TAB, "vocab");
-  }, [location.pathname, isEssayRoute, isVocabRoute, stopSpeech]);
+    else if (isReadingRoute) writeRaw(STORAGE_KEYS.STUDIO_TAB, "reading");
+    else if (isListeningRoute) writeRaw(STORAGE_KEYS.STUDIO_TAB, "listening");
+  }, [location.pathname, isEssayRoute, isVocabRoute, isReadingRoute, isListeningRoute, stopSpeech]);
 
   return (
     <div className="vq-app">
@@ -46,7 +50,7 @@ export function Layout() {
             <span>Vocaquill</span>
           </Link>
 
-          <nav className="vq-nav" aria-label="Hai mục chính">
+          <nav className="vq-nav" aria-label="Các mục học chính">
             <NavLink
               to="/essay"
               className={({ isActive }) => `vq-nav__link ${isActive ? "is-active" : ""}`}
@@ -58,6 +62,18 @@ export function Layout() {
               className={`vq-nav__link ${isVocabRoute ? "is-active" : ""}`}
             >
               Bộ từ riêng
+            </NavLink>
+            <NavLink
+              to="/reading"
+              className={`vq-nav__link ${isReadingRoute ? "is-active" : ""}`}
+            >
+              Đọc
+            </NavLink>
+            <NavLink
+              to="/listening"
+              className={`vq-nav__link ${isListeningRoute ? "is-active" : ""}`}
+            >
+              Nghe
             </NavLink>
           </nav>
 
@@ -108,7 +124,7 @@ export function Layout() {
       <footer className="vq-footer">
         <div className="vq-shell vq-footer__inner">
           <span>
-            <strong>Vocaquill</strong> — Sổ học luyện gõ essay &amp; từ vựng Summit 2 – ENT503.
+            <strong>Vocaquill</strong> — Sổ học luyện gõ essay, từ vựng, đọc &amp; nghe Summit 2 – ENT503.
           </span>
           <div className="vq-footer__links">
             <a href="/privacy.html">Quyền riêng tư</a>

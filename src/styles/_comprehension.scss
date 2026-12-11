@@ -1,0 +1,730 @@
+// Reading (/reading) & Listening (/listening) Workspaces — Modern Study Notebook aesthetic
+
+.vq-comp-shell {
+  width: min(1080px, 100%);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vq-comp-header {
+  padding: 18px 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  &__title {
+    margin-top: 4px;
+    font-size: clamp(20px, 2.8vw, 26px);
+    line-height: 1.25;
+  }
+
+  &__sub {
+    margin-top: 3px;
+    font-size: 14px;
+    color: var(--vq-muted);
+  }
+
+  &__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+.vq-comp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--vq-line);
+
+  &__unit {
+    flex: 1 1 280px;
+    max-width: 420px;
+  }
+}
+
+.vq-comp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vq-comp-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--vq-line-strong);
+  background: var(--vq-paper);
+  color: var(--vq-ink-soft);
+  font: 600 13px/1 var(--font-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--t-btn), border-color var(--t-btn), color var(--t-btn);
+
+  &:hover {
+    border-color: var(--vq-accent);
+    color: var(--vq-ink);
+  }
+
+  &.is-done {
+    background: var(--vq-accent-soft);
+    border-color: rgb(20 83 60 / 0.35);
+    color: var(--vq-accent);
+  }
+
+  &.is-perfect {
+    background: var(--vq-ok-soft);
+    border-color: rgb(19 108 67 / 0.4);
+    color: var(--vq-ok);
+  }
+
+  &.is-active {
+    background: var(--vq-accent);
+    border-color: var(--vq-accent);
+    color: var(--vq-accent-ink);
+  }
+}
+
+// Reading Split Layout
+.vq-comp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.vq-comp-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vq-comp-question-title {
+  font-size: 18px;
+  line-height: 1.38;
+}
+
+.vq-comp-hint {
+  font-size: 14px;
+  color: var(--vq-muted);
+  line-height: 1.5;
+}
+
+.vq-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+// Passage Paper Card
+.vq-passage-card {
+  padding: 20px 22px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--vq-line);
+  }
+
+  &__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--vq-muted);
+    flex: 1 1 220px;
+
+    svg {
+      flex: none;
+    }
+  }
+}
+
+.vq-passage-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vq-sentence-block {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1.5px solid transparent;
+  background: var(--vq-paper-subtle);
+  cursor: pointer;
+  transition: background-color var(--t-btn), border-color var(--t-btn);
+
+  &:hover {
+    border-color: var(--vq-line-strong);
+  }
+
+  &.is-speaking {
+    border-color: var(--vq-secondary);
+    background: var(--vq-secondary-soft);
+  }
+
+  &.is-evidence-picked {
+    border-color: var(--vq-accent);
+    background: var(--vq-accent-soft);
+  }
+
+  &.is-evidence-ok {
+    border-color: var(--vq-ok);
+    background: var(--vq-ok-soft);
+  }
+
+  &.is-evidence-wrong {
+    border-color: var(--vq-err);
+    background: var(--vq-err-soft);
+  }
+}
+
+.vq-sentence-num {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  border-radius: 7px;
+  border: 1px solid var(--vq-line-strong);
+  background: var(--vq-paper);
+  color: var(--vq-muted);
+  font: 700 12px/1 var(--font-mono);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+
+  .is-evidence-picked & {
+    background: var(--vq-accent);
+    border-color: var(--vq-accent);
+    color: var(--vq-accent-ink);
+  }
+
+  .is-evidence-ok & {
+    background: var(--vq-ok);
+    border-color: var(--vq-ok);
+    color: #fff;
+  }
+
+  .is-evidence-wrong & {
+    background: var(--vq-err);
+    border-color: var(--vq-err);
+    color: #fff;
+  }
+}
+
+.vq-sentence-text {
+  font-size: 16.5px;
+  line-height: 1.72;
+  color: var(--vq-ink);
+}
+
+// Inline Difficult Phrase Button inside Reading Passage
+.vq-phrase-mark {
+  appearance: none;
+  display: inline;
+  padding: 1px 4px;
+  margin: 0 1px;
+  border: 0;
+  border-bottom: 2px dotted var(--vq-accent);
+  border-radius: 4px;
+  background: var(--vq-accent-soft);
+  color: var(--vq-accent);
+  font: 600 inherit var(--font-text);
+  cursor: pointer;
+  transition: background-color var(--t-btn), color var(--t-btn);
+
+  &:hover,
+  &.is-active {
+    background: var(--vq-accent);
+    color: var(--vq-accent-ink);
+    border-bottom-color: transparent;
+  }
+}
+
+.vq-phrase-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--vq-line);
+
+  &__label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--vq-muted);
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+.vq-phrase-chip {
+  appearance: none;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--vq-line-strong);
+  background: var(--vq-paper);
+  color: var(--vq-ink-soft);
+  font: 500 13px/1 var(--font-text);
+  cursor: pointer;
+  transition: background-color var(--t-btn), border-color var(--t-btn), color var(--t-btn);
+
+  &:hover {
+    border-color: var(--vq-accent);
+    color: var(--vq-accent);
+  }
+
+  &.is-active {
+    background: var(--vq-accent);
+    border-color: var(--vq-accent);
+    color: var(--vq-accent-ink);
+  }
+}
+
+// Contextual Phrase Definition Card
+.vq-context-note {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--vq-accent);
+  background: var(--vq-accent-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: vq-view-in var(--t-view) forwards;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__term-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    strong {
+      font: 700 17px/1.2 var(--font-display);
+      color: var(--vq-ink);
+    }
+  }
+
+  &__meaning {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--vq-accent);
+  }
+
+  &__detail {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--vq-ink-soft);
+  }
+}
+
+.vq-evidence-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .vq-btn--primary:disabled,
+  .vq-btn--danger:disabled {
+    opacity: 1;
+  }
+}
+
+.vq-evidence-preview {
+  padding: 11px 13px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper-subtle);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--vq-ink-soft);
+}
+
+.vq-translation-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--vq-line);
+
+  &__text {
+    padding: 13px 15px;
+    border-radius: var(--r-md);
+    background: var(--vq-note-bg);
+    color: var(--vq-note-ink);
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+}
+
+.vq-comp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--vq-line);
+}
+
+// Listening 3-Step Stepper
+.vq-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+
+  &__step {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--tap-min);
+    padding: 8px 12px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--vq-line);
+    background: var(--vq-paper);
+    color: var(--vq-muted);
+    font: 600 13.5px/1.2 var(--font-text);
+    cursor: pointer;
+    transition: border-color var(--t-btn), background-color var(--t-btn), color var(--t-btn);
+
+    &:disabled,
+    &.is-locked {
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    &.is-done {
+      border-color: rgb(20 83 60 / 0.35);
+      background: var(--vq-accent-soft);
+      color: var(--vq-accent);
+      opacity: 1;
+    }
+
+    &.is-current {
+      border-color: var(--vq-accent);
+      background: var(--vq-accent);
+      color: var(--vq-accent-ink);
+      opacity: 1;
+    }
+  }
+
+  &__num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    display: grid;
+    place-items: center;
+    font: 700 12px/1 var(--font-mono);
+    flex: none;
+  }
+}
+
+// Listening Audio Player Deck
+.vq-audio-deck {
+  padding: 16px 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  &__context {
+    font-size: 14.5px;
+    color: var(--vq-ink-soft);
+  }
+
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  &__count {
+    font-size: 13px;
+    color: var(--vq-muted);
+    margin-left: auto;
+  }
+}
+
+.vq-rate-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+// Step 2 Sentence Cloze Fill-in-the-blank
+.vq-cloze-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vq-cloze-item {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__hint {
+    font-size: 13px;
+    color: var(--vq-muted);
+  }
+}
+
+.vq-cloze-mask {
+  font-size: 13.5px;
+  color: var(--vq-warn);
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  background: var(--vq-warn-soft);
+
+  code {
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+}
+
+.vq-cloze-sentence {
+  font-size: 16px;
+  line-height: 2.1;
+  color: var(--vq-ink);
+}
+
+.vq-cloze-input {
+  display: inline-block;
+  width: min(230px, 100%);
+  min-height: 38px;
+  margin: 0 5px;
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--vq-accent);
+  background: var(--vq-paper);
+  color: var(--vq-ink);
+  font: 600 15px/1.3 var(--font-text);
+  vertical-align: baseline;
+
+  &:focus {
+    outline: none;
+    box-shadow: var(--vq-focus-ring);
+  }
+}
+
+// Step 3 Unlocked Transcript Card
+.vq-transcript-card {
+  padding: 20px 22px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-top: 0;
+    border-bottom: 1px solid var(--vq-line);
+  }
+}
+
+.vq-transcript-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vq-transcript-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--vq-line);
+  background: var(--vq-paper-subtle);
+  transition: border-color var(--t-btn), background-color var(--t-btn);
+
+  &.is-speaking {
+    border-color: var(--vq-accent);
+    background: var(--vq-accent-soft);
+  }
+
+  &__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__en {
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--vq-ink);
+  }
+
+  &__vi {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--vq-muted);
+  }
+}
+
+.vq-diff-ok {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--vq-ok-soft);
+  color: var(--vq-ok);
+  font-weight: 700;
+}
+
+.vq-diff-wrong {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--vq-err-soft);
+  color: var(--vq-err);
+  text-decoration: line-through;
+}
+
+// Responsive Breakpoints (Tablet & Mobile)
+@media (max-width: 920px) {
+  .vq-comp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .vq-comp-header,
+  .vq-passage-card,
+  .vq-audio-deck,
+  .vq-transcript-card {
+    padding: 14px;
+  }
+
+  .vq-comp-pill,
+  .vq-phrase-chip {
+    min-height: var(--tap-min);
+    padding: 0 12px;
+  }
+
+  .vq-sentence-block {
+    grid-template-columns: 28px minmax(0, 1fr);
+    padding: 9px 10px;
+  }
+
+  .vq-sentence-text {
+    font-size: 15.5px;
+  }
+
+  .vq-stepper {
+    grid-template-columns: 1fr;
+    gap: 6px;
+
+    &__step {
+      justify-content: flex-start;
+    }
+  }
+
+  .vq-audio-deck__count {
+    margin-left: 0;
+  }
+
+  .vq-cloze-input {
+    min-height: var(--tap-min);
+    width: 100%;
+    margin: 6px 0;
+  }
+
+  .vq-comp-actions {
+    justify-content: stretch;
+
+    .vq-btn {
+      flex: 1 1 auto;
+    }
+  }
+}

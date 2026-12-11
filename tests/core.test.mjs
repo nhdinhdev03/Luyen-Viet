@@ -41,6 +41,16 @@ import {
   applySyncPayload,
 } from "../src/lib/backup.js";
 import { STORAGE_KEYS, normalizeVocabProgress } from "../src/lib/storage.js";
+import { READING_PASSAGES } from "../src/data/reading-ent503.js";
+import { LISTENING_EXERCISES } from "../src/data/listening-ent503.js";
+import {
+  segmentSentenceWithPhrases,
+  gradeReadingExercise,
+  splitLineByBlank,
+  buildBlankHintMask,
+  gradeListeningExercise,
+  getUnitCompletionStats,
+} from "../src/lib/comprehension-engine.js";
 import { isValidFrontendRoute } from "../server.mjs";
 
 function createMemoryStorage(initial = {}) {
@@ -316,9 +326,74 @@ describe("Server frontend route fallback whitelist", () => {
     assert.equal(isValidFrontendRoute("/vocab/vdeck-123/study/learn"), true);
     assert.equal(isValidFrontendRoute("/vocab/builtin-summit-2-ent503/room/live/482915"), true);
     assert.equal(isValidFrontendRoute("/room/join"), true);
+    assert.equal(isValidFrontendRoute("/reading"), true);
+    assert.equal(isValidFrontendRoute("/reading/u03/u03-r2"), true);
+    assert.equal(isValidFrontendRoute("/listening"), true);
+    assert.equal(isValidFrontendRoute("/listening/u09/u09-l5"), true);
 
     assert.equal(isValidFrontendRoute("/nonexistent"), false);
+    assert.equal(isValidFrontendRoute("/reading/invalid-unit"), false);
     assert.equal(isValidFrontendRoute("/vocab/d1/study/unknownmode"), false);
     assert.equal(isValidFrontendRoute("/assets/missing.js"), false);
+  });
+});
+
+describe("Reading & Listening datasets and comprehension engine", () => {
+  it("provides 5-10 Reading and 5-10 Listening exercises for every Summit 2 Unit", () => {
+    for (const unit of ENT503_UNITS) {
+      const r = READING_PASSAGES.filter((p) => p.unitId === unit.id);
+      const l = LISTENING_EXERCISES.filter((ex) => ex.unitId === unit.id);
+      assert.ok(r.length >= 5 && r.length <= 10, `Reading count for ${unit.id} should be 5-10`);
+      assert.ok(l.length >= 5 && l.length <= 10, `Listening count for ${unit.id} should be 5-10`);
+    }
+  });
+
+  it("segments Reading difficult phrases cleanly and grades main idea + evidence", () => {
+    const p = READING_PASSAGES[0];
+    const segs = segmentSentenceWithPhrases(p.sentences[0], p.phrases);
+    assert.ok(segs.some((s) => s.type === "phrase" && s.phraseObj.phrase === "job application"));
+
+    const perfect = gradeReadingExercise(p, {
+      mainIdeaIndex: p.mainIdea.correctIndex,
+      evidenceIndex: p.evidenceSentenceIndex,
+    });
+    assert.equal(perfect.allCorrect, true);
+    assert.equal(perfect.score, 2);
+
+    const partial = gradeReadingExercise(p, {
+      mainIdeaIndex: p.mainIdea.correctIndex,
+      evidenceIndex: (p.evidenceSentenceIndex + 1) % p.sentences.length,
+    });
+    assert.equal(partial.allCorrect, false);
+    assert.equal(partial.score, 1);
+  });
+
+  it("splits Listening blanks, masks letter hints, and grades cloze + main idea", () => {
+    const ex = LISTENING_EXERCISES[0];
+    const firstBlankIdx = ex.lines.findIndex((ln) => ln.blank);
+    assert.ok(firstBlankIdx >= 0);
+
+    const split = splitLineByBlank(ex.lines[firstBlankIdx].text, ex.lines[firstBlankIdx].blank.answer);
+    assert.ok(split && split.target.toLowerCase() === ex.lines[firstBlankIdx].blank.answer.toLowerCase());
+    assert.equal(buildBlankHintMask("job application"), "j__ a__________");
+
+    const answers = {};
+    ex.lines.forEach((ln, idx) => {
+      if (ln.blank) answers[idx] = `  ${ln.blank.answer.toUpperCase()}  `;
+    });
+    const graded = gradeListeningExercise(ex, {
+      mainIdeaIndex: ex.mainIdea.correctIndex,
+      blankAnswers: answers,
+    });
+    assert.equal(graded.allCorrect, true);
+    assert.equal(graded.scorePct, 100);
+
+    const stats = getUnitCompletionStats(
+      LISTENING_EXERCISES,
+      { [ex.id]: { completed: true, allCorrect: true } },
+      ex.unitId
+    );
+    assert.equal(stats.completedCount, 1);
+    assert.equal(stats.total, 6);
   });
 });

@@ -1,0 +1,548 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { ENT503_UNITS } from "../../data/summit-ent503.js";
+import { READING_PASSAGES, getReadingByUnit } from "../../data/reading-ent503.js";
+import {
+  getUnitCompletionStats,
+  gradeReadingExercise,
+  segmentSentenceWithPhrases,
+} from "../../lib/comprehension-engine.js";
+import {
+  STORAGE_KEYS,
+  loadComprehensionProgress,
+  saveComprehensionProgress,
+} from "../../lib/storage.js";
+import { useAudio } from "../../context/AudioContext.jsx";
+import { IconBook, IconCheck, IconCross, IconSpeaker, IconStop } from "../../components/Icons.jsx";
+
+export default function ReadingPage() {
+  const { unitId: paramUnitId, exerciseId: paramExerciseId } = useParams();
+  const navigate = useNavigate();
+  const { speakText, speakSequence, sequenceState, stopSpeech } = useAudio();
+
+  const [progress, setProgress] = useState(() =>
+    loadComprehensionProgress(STORAGE_KEYS.READING_PROGRESS)
+  );
+
+  // Resolve current unit and exercise cleanly from URL or defaults
+  const activeUnit = useMemo(() => {
+    const found = ENT503_UNITS.find((u) => u.id === paramUnitId);
+    return found || ENT503_UNITS[0];
+  }, [paramUnitId]);
+
+  const unitPassages = useMemo(() => getReadingByUnit(activeUnit.id), [activeUnit.id]);
+
+  const activeExercise = useMemo(() => {
+    if (paramExerciseId) {
+      const exact = unitPassages.find((p) => p.id === paramExerciseId);
+      if (exact) return exact;
+    }
+    return unitPassages[0] || READING_PASSAGES[0];
+  }, [unitPassages, paramExerciseId]);
+
+  const activeIndexInUnit = useMemo(
+    () => Math.max(0, unitPassages.findIndex((p) => p.id === activeExercise?.id)),
+    [unitPassages, activeExercise]
+  );
+
+  // Per-exercise interactive state
+  const [selectedMainIdea, setSelectedMainIdea] = useState(null);
+  const [selectedEvidence, setSelectedEvidence] = useState(null);
+  const [result, setResult] = useState(null);
+  const [activePhrase, setActivePhrase] = useState(null);
+  const [showTranslation, setShowTranslation] = useState(false);
+
+  // Reset exercise state when switching passages
+  useEffect(() => {
+    stopSpeech();
+    setSelectedMainIdea(null);
+    setSelectedEvidence(null);
+    setResult(null);
+    setActivePhrase(null);
+    setShowTranslation(false);
+  }, [activeExercise?.id, stopSpeech]);
+
+  const unitStats = useMemo(
+    () => getUnitCompletionStats(READING_PASSAGES, progress, activeUnit.id),
+    [progress, activeUnit.id]
+  );
+  const overallStats = useMemo(
+    () => getUnitCompletionStats(READING_PASSAGES, progress, "ALL"),
+    [progress]
+  );
+
+  const segmentedSentences = useMemo(() => {
+    if (!activeExercise) return [];
+    return activeExercise.sentences.map((s) =>
+      segmentSentenceWithPhrases(s, activeExercise.phrases)
+    );
+  }, [activeExercise]);
+
+  const goToExercise = useCallback(
+    (unitId, exerciseId) => {
+      navigate(`/reading/${encodeURIComponent(unitId)}/${encodeURIComponent(exerciseId)}`);
+    },
+    [navigate]
+  );
+
+  const handleUnitChange = (nextUnitId) => {
+    const list = getReadingByUnit(nextUnitId);
+    if (list.length) {
+      goToExercise(nextUnitId, list[0].id);
+    }
+  };
+
+  const handleCheck = useCallback(() => {
+    if (!activeExercise || selectedMainIdea === null || selectedEvidence === null) return;
+    const graded = gradeReadingExercise(activeExercise, {
+      mainIdeaIndex: selectedMainIdea,
+      evidenceIndex: selectedEvidence,
+    });
+    setResult(graded);
+    setProgress((prev) => {
+      const prevRec = prev[activeExercise.id];
+      const next = {
+        ...prev,
+        [activeExercise.id]: {
+          completed: true,
+          allCorrect: Boolean(prevRec?.allCorrect || graded.allCorrect),
+          lastScore: graded.score,
+          updatedAt: Date.now(),
+        },
+      };
+      saveComprehensionProgress(STORAGE_KEYS.READING_PROGRESS, next);
+      return next;
+    });
+  }, [activeExercise, selectedMainIdea, selectedEvidence]);
+
+  const handleReset = () => {
+    setSelectedMainIdea(null);
+    setSelectedEvidence(null);
+    setResult(null);
+    setShowTranslation(false);
+  };
+
+  const handleNextExercise = () => {
+    if (activeIndexInUnit < unitPassages.length - 1) {
+      goToExercise(activeUnit.id, unitPassages[activeIndexInUnit + 1].id);
+      return;
+    }
+    // Move to first passage of next Unit if at end of current Unit
+    const curUnitIdx = ENT503_UNITS.findIndex((u) => u.id === activeUnit.id);
+    const nextUnit = ENT503_UNITS[(curUnitIdx + 1) % ENT503_UNITS.length];
+    const nextList = getReadingByUnit(nextUnit.id);
+    if (nextList.length) goToExercise(nextUnit.id, nextList[0].id);
+  };
+
+  // Keyboard shortcuts 1-4 for main idea when not submitted
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (!result && ["1", "2", "3", "4"].includes(e.key)) {
+        const optionIdx = Number(e.key) - 1;
+        if (activeExercise?.mainIdea?.options?.[optionIdx]) {
+          e.preventDefault();
+          setSelectedMainIdea(optionIdx);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [result, activeExercise]);
+
+  if (!activeExercise) return null;
+
+  const isPlayingPassage = sequenceState.playing;
+  const canCheck = selectedMainIdea !== null && selectedEvidence !== null;
+
+  return (
+    <div className="vq-comp-shell vq-view-enter">
+      {/* Unit Selector & Progress Bar */}
+      <section className="vq-comp-header" aria-label="Chọn Unit và bài đọc">
+        <div className="vq-comp-header__top">
+          <div>
+            <span className="vq-kicker">Đọc hiểu Summit 2 – ENT503</span>
+            <h1 className="vq-comp-header__title">{activeExercise.title}</h1>
+            <p className="vq-comp-header__sub">{activeExercise.lessonTag}</p>
+          </div>
+          <div className="vq-comp-header__stats">
+            <span className="vq-badge vq-badge--accent">
+              Unit này: {unitStats.completedCount}/{unitStats.total} bài
+            </span>
+            <span className="vq-badge">
+              Tổng: {overallStats.completedCount}/{overallStats.total}
+            </span>
+          </div>
+        </div>
+
+        <div className="vq-comp-controls">
+          <div className="vq-comp-controls__unit">
+            <label htmlFor="reading-unit-select" className="sr-only">
+              Chọn Unit giáo trình
+            </label>
+            <select
+              id="reading-unit-select"
+              className="vq-select"
+              value={activeUnit.id}
+              onChange={(e) => handleUnitChange(e.target.value)}
+            >
+              {ENT503_UNITS.map((u) => {
+                const st = getUnitCompletionStats(READING_PASSAGES, progress, u.id);
+                return (
+                  <option key={u.id} value={u.id}>
+                    {u.displayTitle} ({st.completedCount}/{st.total} bài)
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+
+          <div className="vq-comp-pills" role="tablist" aria-label="Danh sách bài đọc trong Unit">
+            {unitPassages.map((p, i) => {
+              const rec = progress[p.id];
+              const isCurrent = p.id === activeExercise.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  className={`vq-comp-pill ${isCurrent ? "is-active" : ""} ${
+                    rec?.allCorrect ? "is-perfect" : rec?.completed ? "is-done" : ""
+                  }`}
+                  onClick={() => goToExercise(activeUnit.id, p.id)}
+                >
+                  <span>Bài {i + 1}</span>
+                  {rec?.completed ? <IconCheck size={14} /> : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Main Split Grid: Passage Paper + Interactive Questions */}
+      <div className="vq-comp-grid">
+        {/* Left/Top Column: Reading Passage + Interactive Contextual Phrases */}
+        <article className="vq-passage-card">
+          <div className="vq-passage-card__head">
+            <div className="vq-passage-card__meta">
+              <IconBook size={17} />
+              <span>
+                Đoạn đọc ({activeExercise.sentences.length} câu) · Bấm cụm gạch chấm để xem nghĩa,
+                bấm vào câu để chọn bằng chứng
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className={`vq-btn vq-btn--sm ${isPlayingPassage ? "is-active" : ""}`}
+              onClick={() => {
+                if (isPlayingPassage) {
+                  stopSpeech();
+                } else {
+                  speakSequence(activeExercise.sentences);
+                }
+              }}
+            >
+              {isPlayingPassage ? <IconStop size={15} /> : <IconSpeaker size={16} />}
+              <span>{isPlayingPassage ? "Dừng đọc" : "Nghe đoạn"}</span>
+            </button>
+          </div>
+
+          {/* Numbered Sentences with Clickable Difficult Phrases */}
+          <div className="vq-passage-body" lang="en">
+            {activeExercise.sentences.map((sentence, sIdx) => {
+              const isSelectedEvidence = selectedEvidence === sIdx;
+              const isTrueEvidence = result && sIdx === activeExercise.evidenceSentenceIndex;
+              const isWrongEvidence =
+                result && isSelectedEvidence && sIdx !== activeExercise.evidenceSentenceIndex;
+              const isSpeakingNow = isPlayingPassage && sequenceState.index === sIdx;
+
+              let rowCls = "vq-sentence-block";
+              if (isTrueEvidence) rowCls += " is-evidence-ok";
+              else if (isWrongEvidence) rowCls += " is-evidence-wrong";
+              else if (isSelectedEvidence) rowCls += " is-evidence-picked";
+              if (isSpeakingNow) rowCls += " is-speaking";
+
+              return (
+                <div
+                  key={sIdx}
+                  className={rowCls}
+                  onClick={() => {
+                    if (!result) setSelectedEvidence(sIdx);
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="vq-sentence-num"
+                    aria-label={`Chọn câu ${sIdx + 1} làm bằng chứng`}
+                    aria-pressed={isSelectedEvidence}
+                    disabled={Boolean(result)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!result) setSelectedEvidence(sIdx);
+                    }}
+                  >
+                    {sIdx + 1}
+                  </button>
+
+                  <p className="vq-sentence-text">
+                    {segmentedSentences[sIdx].map((seg, segIdx) => {
+                      if (seg.type === "phrase") {
+                        const isPickedPhrase =
+                          activePhrase?.phrase?.toLowerCase() ===
+                          seg.phraseObj.phrase.toLowerCase();
+                        return (
+                          <button
+                            key={segIdx}
+                            type="button"
+                            className={`vq-phrase-mark ${isPickedPhrase ? "is-active" : ""}`}
+                            aria-expanded={isPickedPhrase}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActivePhrase((cur) =>
+                                cur?.phrase === seg.phraseObj.phrase ? null : seg.phraseObj
+                              );
+                            }}
+                          >
+                            {seg.text}
+                          </button>
+                        );
+                      }
+                      return <React.Fragment key={segIdx}>{seg.text}</React.Fragment>;
+                    })}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Quick Phrase Explorer Strip */}
+          <div className="vq-phrase-strip">
+            <span className="vq-phrase-strip__label">Cụm từ cần chú ý:</span>
+            <div className="vq-phrase-strip__chips">
+              {activeExercise.phrases.map((ph) => {
+                const isOpen = activePhrase?.phrase === ph.phrase;
+                return (
+                  <button
+                    key={ph.phrase}
+                    type="button"
+                    className={`vq-phrase-chip ${isOpen ? "is-active" : ""}`}
+                    aria-pressed={isOpen}
+                    onClick={() => setActivePhrase((cur) => (cur?.phrase === ph.phrase ? null : ph))}
+                  >
+                    {ph.phrase}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Contextual Phrase Definition Note Card */}
+          {activePhrase ? (
+            <div className="vq-context-note" role="region" aria-label="Nghĩa cụm từ trong ngữ cảnh">
+              <div className="vq-context-note__head">
+                <div className="vq-context-note__term-row">
+                  <strong lang="en">{activePhrase.phrase}</strong>
+                  {activePhrase.pos ? (
+                    <span className="vq-term-row__pos">{activePhrase.pos}</span>
+                  ) : null}
+                </div>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <button
+                    type="button"
+                    className="vq-btn vq-btn--sm"
+                    aria-label={`Nghe phát âm ${activePhrase.phrase}`}
+                    onClick={() => speakText(activePhrase.phrase)}
+                  >
+                    <IconSpeaker size={15} />
+                    <span>Nghe</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="vq-btn vq-btn--sm vq-btn--ghost"
+                    onClick={() => setActivePhrase(null)}
+                  >
+                    Đóng
+                  </button>
+                </div>
+              </div>
+              <div className="vq-context-note__meaning">{activePhrase.meaning}</div>
+              <p className="vq-context-note__detail">
+                <strong>Trong ngữ cảnh:</strong> {activePhrase.contextNote}
+              </p>
+            </div>
+          ) : null}
+
+          {/* Post-check Translation Toggle */}
+          {result ? (
+            <div className="vq-translation-box">
+              <button
+                type="button"
+                className="vq-btn vq-btn--sm"
+                aria-expanded={showTranslation}
+                onClick={() => setShowTranslation((v) => !v)}
+              >
+                {showTranslation ? "Ẩn bản dịch tiếng Việt" : "Xem bản dịch tiếng Việt đối chiếu"}
+              </button>
+              {showTranslation ? (
+                <p className="vq-translation-box__text">{activeExercise.translationVi}</p>
+              ) : null}
+            </div>
+          ) : null}
+        </article>
+
+        {/* Right/Bottom Column: Main Idea + Evidence Sentence Selection */}
+        <section className="vq-comp-tasks" aria-label="Câu hỏi đọc hiểu">
+          {/* Task 1: Main Idea */}
+          <div className="vq-question-card">
+            <div className="vq-question-card__head">
+              <span className="vq-kicker">Bước 1 · Ý chính của đoạn văn</span>
+              {result ? (
+                <span className={`vq-badge ${result.mainIdeaCorrect ? "vq-badge--ok" : "vq-badge--err"}`}>
+                  {result.mainIdeaCorrect ? "Đúng" : "Chưa đúng"}
+                </span>
+              ) : null}
+            </div>
+            <h2 className="vq-comp-question-title">{activeExercise.mainIdea.question}</h2>
+
+            <div className="vq-options-list">
+              {activeExercise.mainIdea.options.map((opt, idx) => {
+                let cls = "vq-option-btn";
+                if (result) {
+                  if (idx === activeExercise.mainIdea.correctIndex) cls += " is-correct";
+                  else if (selectedMainIdea === idx) cls += " is-wrong";
+                } else if (selectedMainIdea === idx) {
+                  cls += " is-selected";
+                }
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={cls}
+                    disabled={Boolean(result)}
+                    aria-pressed={selectedMainIdea === idx}
+                    onClick={() => setSelectedMainIdea(idx)}
+                  >
+                    <span className="vq-option-btn__num">{idx + 1}</span>
+                    <span>{opt}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Task 2: Evidence Sentence */}
+          <div className="vq-question-card">
+            <div className="vq-question-card__head">
+              <span className="vq-kicker">Bước 2 · Chọn câu làm bằng chứng</span>
+              {result ? (
+                <span className={`vq-badge ${result.evidenceCorrect ? "vq-badge--ok" : "vq-badge--err"}`}>
+                  {result.evidenceCorrect
+                    ? `Đúng (Câu ${activeExercise.evidenceSentenceIndex + 1})`
+                    : `Đáp án: Câu ${activeExercise.evidenceSentenceIndex + 1}`}
+                </span>
+              ) : null}
+            </div>
+            <p className="vq-comp-hint">
+              Câu nào trong đoạn văn chứng minh trực tiếp cho ý chính bạn vừa chọn? Bấm chọn bên dưới
+              hoặc chạm trực tiếp vào câu trong đoạn đọc.
+            </p>
+
+            <div className="vq-evidence-picker" role="group" aria-label="Chọn số thứ tự câu bằng chứng">
+              {activeExercise.sentences.map((_, sIdx) => {
+                let cls = "vq-btn";
+                if (result) {
+                  if (sIdx === activeExercise.evidenceSentenceIndex) cls += " vq-btn--primary";
+                  else if (selectedEvidence === sIdx) cls += " vq-btn--danger";
+                } else if (selectedEvidence === sIdx) {
+                  cls += " is-active";
+                }
+                return (
+                  <button
+                    key={sIdx}
+                    type="button"
+                    className={cls}
+                    disabled={Boolean(result)}
+                    aria-pressed={selectedEvidence === sIdx}
+                    onClick={() => setSelectedEvidence(sIdx)}
+                  >
+                    Câu {sIdx + 1}
+                  </button>
+                );
+              })}
+            </div>
+
+            {selectedEvidence !== null ? (
+              <div className="vq-evidence-preview" lang="en">
+                <strong>Câu {selectedEvidence + 1}:</strong>{" "}
+                “{activeExercise.sentences[selectedEvidence]}”
+              </div>
+            ) : null}
+
+            {/* Feedback & Explanation */}
+            {result ? (
+              <div
+                className={`vq-feedback-box ${result.allCorrect ? "is-ok" : "is-err"}`}
+                role="status"
+                aria-live="polite"
+              >
+                <div>
+                  <div
+                    className="vq-feedback-box__title"
+                    style={{ color: result.allCorrect ? "var(--vq-ok)" : "var(--vq-err)" }}
+                  >
+                    {result.allCorrect ? <IconCheck /> : <IconCross />}
+                    <span>
+                      {result.allCorrect
+                        ? "Xuất sắc! Bạn đã chọn đúng cả ý chính và câu bằng chứng (2/2)."
+                        : `Đạt ${result.score}/2 điểm — đối chiếu giải thích và câu bằng chứng tô xanh.`}
+                    </span>
+                  </div>
+                  <p style={{ marginTop: 6, fontSize: 14.5, lineHeight: 1.5 }}>
+                    {activeExercise.mainIdea.explanation}
+                  </p>
+                </div>
+              </div>
+            ) : null}
+
+            {/* Primary Action Footer */}
+            <div className="vq-comp-actions">
+              {!result ? (
+                <button
+                  type="button"
+                  className="vq-btn vq-btn--primary"
+                  disabled={!canCheck}
+                  onClick={handleCheck}
+                >
+                  {canCheck
+                    ? "Kiểm tra đáp án"
+                    : selectedMainIdea === null
+                      ? "Chọn ý chính và câu bằng chứng"
+                      : "Chọn thêm câu làm bằng chứng"}
+                </button>
+              ) : (
+                <>
+                  <button type="button" className="vq-btn" onClick={handleReset}>
+                    Làm lại bài này
+                  </button>
+                  <button
+                    type="button"
+                    className="vq-btn vq-btn--primary"
+                    onClick={handleNextExercise}
+                  >
+                    {activeIndexInUnit < unitPassages.length - 1
+                      ? "Bài đọc tiếp theo →"
+                      : "Sang Unit tiếp theo →"}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

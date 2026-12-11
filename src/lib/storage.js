@@ -22,6 +22,8 @@ export const STORAGE_KEYS = {
   ENT503_SCOPE: "vocaquill_ent503_scope",
   ENT503_CUSTOM_UNITS: "vocaquill_ent503_custom_units",
   VOCAB_PROGRESS_LEGACY_BACKUP: "vocaquill_vocab_progress_v1_backup",
+  READING_PROGRESS: "vocaquill_reading_progress",
+  LISTENING_PROGRESS: "vocaquill_listening_progress",
 };
 
 export const LEGACY_SAMPLE_ESSAY_IDS = new Set(["default-1", "default-2"]);
@@ -182,4 +184,13 @@ export function loadEnt503Scope(units, storage) {
     unitId: validUnit.id,
     sectionId: validSec ? raw.sectionId : "ALL",
   };
+}
+
+export function loadComprehensionProgress(storageKey, storage) {
+  const parsed = readJson(storageKey, {}, storage);
+  return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+}
+
+export function saveComprehensionProgress(storageKey, progressMap, storage) {
+  return writeJson(storageKey, progressMap || {}, storage);
 }

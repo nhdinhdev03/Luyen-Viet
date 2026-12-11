@@ -1248,6 +1248,8 @@ const VALID_SPA_ROUTE_PATTERNS = [
   /^\/vocab\/[^/]+\/study\/(?:flashcards|learn|test)\/?$/,
   /^\/vocab\/[^/]+\/room\/(?:live|blast|match)(?:\/[A-Za-z0-9_-]+)?\/?$/,
   /^\/room\/join\/?$/,
+  /^\/reading(?:\/u\d{2}(?:\/[A-Za-z0-9_-]+)?)?\/?$/,
+  /^\/listening(?:\/u\d{2}(?:\/[A-Za-z0-9_-]+)?)?\/?$/,
 ];
 
 export function isValidFrontendRoute(pathname) {

@@ -31,6 +31,7 @@ export function AudioProvider({ onToast, children }) {
   const [accentFilter, setAccentFilter] = useState("ALL");
   const [voices, setVoices] = useState([]);
   const [isSpeakingSentence, setIsSpeakingSentence] = useState(false);
+  const [sequenceState, setSequenceState] = useState({ playing: false, index: -1 });
 
   const tokenRef = useRef(0);
   const timerRef = useRef(null);
@@ -85,6 +86,7 @@ export function AudioProvider({ onToast, children }) {
     tokenRef.current++;
     clearTimeout(timerRef.current);
     setIsSpeakingSentence(false);
+    setSequenceState({ playing: false, index: -1 });
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -156,6 +158,93 @@ export function AudioProvider({ onToast, children }) {
     [onToast]
   );
 
+  /**
+   * Speak an array of listening lines sequentially with natural inter-sentence pauses
+   * and subtle speaker differentiation for dialogues.
+   */
+  const speakSequence = useCallback(
+    (lines, { rateOverride = null, pauseMs = 340, onLineStart = null, onDone = null } = {}) => {
+      if (!Array.isArray(lines) || !lines.length) return;
+      if (
+        typeof window === "undefined" ||
+        !("speechSynthesis" in window) ||
+        !("SpeechSynthesisUtterance" in window)
+      ) {
+        onToast?.("Trình duyệt này chưa hỗ trợ đọc giọng nói.");
+        return;
+      }
+
+      const cur = prefsRef.current;
+      const synth = window.speechSynthesis;
+      const myToken = ++tokenRef.current;
+      clearTimeout(timerRef.current);
+      if (synth.speaking || synth.pending) synth.cancel();
+
+      const available = voicesRef.current.length ? voicesRef.current : synth.getVoices();
+      const primaryVoice = resolveBestVoice(available, cur.locale, cur.voiceURI);
+
+      // Map distinct speakers to subtle pitch offsets / secondary English voice when available
+      const speakers = [];
+      lines.forEach((ln) => {
+        const sp = String(ln?.speaker || "Narrator").trim();
+        if (!speakers.includes(sp)) speakers.push(sp);
+      });
+      const sameLocaleVoices = available
+        .filter((v) => /^en([-_]|$)/i.test(String(v.lang || "")))
+        .sort((a, b) => scoreVoiceQuality(b, cur.locale) - scoreVoiceQuality(a, cur.locale));
+      const secondaryVoice =
+        sameLocaleVoices.find((v) => primaryVoice && v.voiceURI !== primaryVoice.voiceURI) ||
+        primaryVoice;
+
+      const baseRate = Number.isFinite(rateOverride) ? rateOverride : cur.rate;
+      const rate = Math.min(2, Math.max(0.5, baseRate));
+
+      const playAt = (i) => {
+        if (myToken !== tokenRef.current) return;
+        if (i >= lines.length) {
+          setSequenceState({ playing: false, index: -1 });
+          onDone?.();
+          return;
+        }
+        const entry = lines[i];
+        const text = String(typeof entry === "string" ? entry : entry?.text || "")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (!text) {
+          playAt(i + 1);
+          return;
+        }
+
+        const sp = String(entry?.speaker || "Narrator").trim();
+        const spIdx = Math.max(0, speakers.indexOf(sp));
+        const chosenVoice = spIdx % 2 === 1 ? secondaryVoice : primaryVoice;
+        const pitchOffset = speakers.length > 1 ? (spIdx % 2 === 1 ? 0.06 : -0.04) : 0;
+
+        setSequenceState({ playing: true, index: i });
+        onLineStart?.(i);
+
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = chosenVoice ? normalizeLangTag(chosenVoice.lang) : cur.locale;
+        utt.rate = rate;
+        utt.pitch = Math.min(1.3, Math.max(0.75, cur.pitch + pitchOffset));
+        if (chosenVoice) utt.voice = chosenVoice;
+
+        let advanced = false;
+        const nextStep = () => {
+          if (advanced || myToken !== tokenRef.current) return;
+          advanced = true;
+          timerRef.current = setTimeout(() => playAt(i + 1), pauseMs);
+        };
+        utt.onend = nextStep;
+        utt.onerror = nextStep;
+        synth.speak(utt);
+      };
+
+      timerRef.current = setTimeout(() => playAt(0), 30);
+    },
+    [onToast]
+  );
+
   const englishVoices = useMemo(() => {
     return voices
       .filter((v) => /^en([-_]|$)/i.test(String(v.lang || "")))
@@ -188,9 +277,11 @@ export function AudioProvider({ onToast, children }) {
       englishVoices,
       badgeLabel,
       isSpeakingSentence,
+      sequenceState,
       updatePrefs,
       reloadPrefsFromStorage,
       speakText,
+      speakSequence,
       stopSpeech,
     }),
     [
@@ -200,9 +291,11 @@ export function AudioProvider({ onToast, children }) {
       englishVoices,
       badgeLabel,
       isSpeakingSentence,
+      sequenceState,
       updatePrefs,
       reloadPrefsFromStorage,
       speakText,
+      speakSequence,
       stopSpeech,
     ]
   );

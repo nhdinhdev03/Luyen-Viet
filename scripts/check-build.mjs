@@ -6,6 +6,20 @@ import {
   ENT503_UNITS,
   ENT503_EXPECTED_TOTAL,
 } from "../src/data/summit-ent503.js";
+import {
+  READING_PASSAGES,
+  READING_MIN_PER_UNIT,
+  READING_MAX_PER_UNIT,
+} from "../src/data/reading-ent503.js";
+import {
+  LISTENING_EXERCISES,
+  LISTENING_MIN_PER_UNIT,
+  LISTENING_MAX_PER_UNIT,
+} from "../src/data/listening-ent503.js";
+import {
+  segmentSentenceWithPhrases,
+  splitLineByBlank,
+} from "../src/lib/comprehension-engine.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -15,11 +29,18 @@ const jsFiles = [
   "vite.config.js",
   "src/data/summit-ent503.js",
   "src/data/core-dictionary.js",
+  "src/data/reading/u01-u05.js",
+  "src/data/reading/u06-u10.js",
+  "src/data/reading-ent503.js",
+  "src/data/listening/u01-u05.js",
+  "src/data/listening/u06-u10.js",
+  "src/data/listening-ent503.js",
   "src/lib/modes.js",
   "src/lib/storage.js",
   "src/lib/search.js",
   "src/lib/import-parser.js",
   "src/lib/study-engine.js",
+  "src/lib/comprehension-engine.js",
   "src/lib/essay-engine.js",
   "src/lib/backup.js",
   "src/lib/speech.js",
@@ -85,6 +106,50 @@ if (grandTotal !== ENT503_EXPECTED_TOTAL) {
 }
 console.log(`   [OK] Total ENT503 items: ${grandTotal}/${ENT503_EXPECTED_TOTAL} (0 missing, 0 duplicates)`);
 
+console.log("\n2b. Auditing Reading & Listening datasets across all 10 Units...");
+const readingIds = new Set();
+const listeningIds = new Set();
+for (const u of ENT503_UNITS) {
+  const rList = READING_PASSAGES.filter((p) => p.unitId === u.id);
+  const lList = LISTENING_EXERCISES.filter((ex) => ex.unitId === u.id);
+  if (rList.length < READING_MIN_PER_UNIT || rList.length > READING_MAX_PER_UNIT) {
+    throw new Error(`Unit ${u.id} reading count ${rList.length} outside ${READING_MIN_PER_UNIT}-${READING_MAX_PER_UNIT}`);
+  }
+  if (lList.length < LISTENING_MIN_PER_UNIT || lList.length > LISTENING_MAX_PER_UNIT) {
+    throw new Error(`Unit ${u.id} listening count ${lList.length} outside ${LISTENING_MIN_PER_UNIT}-${LISTENING_MAX_PER_UNIT}`);
+  }
+  for (const p of rList) {
+    if (readingIds.has(p.id)) throw new Error(`Duplicate reading ID: ${p.id}`);
+    readingIds.add(p.id);
+    if (p.evidenceSentenceIndex < 0 || p.evidenceSentenceIndex >= p.sentences.length) {
+      throw new Error(`Invalid evidence index in reading ${p.id}`);
+    }
+    for (const ph of p.phrases) {
+      const ok = p.sentences.some((s) =>
+        segmentSentenceWithPhrases(s, [ph]).some((seg) => seg.type === "phrase")
+      );
+      if (!ok) throw new Error(`Phrase "${ph.phrase}" not found in reading ${p.id}`);
+    }
+  }
+  for (const ex of lList) {
+    if (listeningIds.has(ex.id)) throw new Error(`Duplicate listening ID: ${ex.id}`);
+    listeningIds.add(ex.id);
+    let blanks = 0;
+    for (const ln of ex.lines) {
+      if (ln.blank) {
+        blanks++;
+        if (!splitLineByBlank(ln.text, ln.blank.answer)) {
+          throw new Error(`Blank "${ln.blank.answer}" not found in listening ${ex.id}`);
+        }
+      }
+    }
+    if (blanks < 2) throw new Error(`Too few blanks in listening ${ex.id}`);
+  }
+}
+console.log(
+  `   [OK] Reading: ${READING_PASSAGES.length} passages (${READING_PASSAGES.length / 10}/Unit) | Listening: ${LISTENING_EXERCISES.length} tracks (${LISTENING_EXERCISES.length / 10}/Unit)`
+);
+
 console.log("\n3. Checking Vite entry, legal pages, and production build output...");
 for (const rel of ["index.html", "public/privacy.html", "public/terms.html", "public/favicon.svg"]) {
   if (!fs.existsSync(path.join(ROOT, rel))) {
@@ -96,9 +161,14 @@ const distIndex = path.join(ROOT, "dist", "index.html");
 if (fs.existsSync(distIndex)) {
   const distAssets = fs.readdirSync(path.join(ROOT, "dist", "assets"));
   const hasMultiplayerChunk = distAssets.some((f) => /MultiplayerPage.*\.js$/i.test(f));
+  const hasReadingChunk = distAssets.some((f) => /ReadingPage.*\.js$/i.test(f));
+  const hasListeningChunk = distAssets.some((f) => /ListeningPage.*\.js$/i.test(f));
   console.log(`   [OK] dist/index.html present (${distAssets.length} built assets)`);
   if (hasMultiplayerChunk) {
     console.log("   [OK] Multiplayer route is code-split into its own lazy chunk");
+  }
+  if (hasReadingChunk && hasListeningChunk) {
+    console.log("   [OK] Reading and Listening routes are code-split into lazy chunks");
   }
 } else {
   console.log("   [INFO] dist/ not built yet — run `npm run build` before production start");

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { IconSpeaker } from "../../components/Icons.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
 
@@ -13,6 +13,8 @@ export function TestView({
 }) {
   const { speakText } = useAudio();
   const [countInput, setCountInput] = useState(String(session.questionCount));
+  const advanceTimerRef = useRef(null);
+  const writtenInputRef = useRef(null);
 
   const qs = session.questions || [];
   const idx = Math.min(Math.max(0, session.currentIndex || 0), Math.max(0, qs.length - 1));
@@ -20,6 +22,78 @@ export function TestView({
   const item = q ? itemMap.get(q.itemId) : null;
   const answeredCount = qs.filter((x) => x.answered).length;
   const pct = qs.length ? Math.round((answeredCount / qs.length) * 100) : 0;
+
+  const clearPendingAdvance = useCallback(() => {
+    if (advanceTimerRef.current) {
+      clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    setCountInput(String(session.questionCount));
+  }, [session.questionCount]);
+
+  useEffect(() => {
+    return () => clearPendingAdvance();
+  }, [clearPendingAdvance]);
+
+  useEffect(() => {
+    if (q?.qType === "written") {
+      requestAnimationFrame(() => writtenInputRef.current?.focus({ preventScroll: true }));
+    }
+  }, [idx, q?.qType]);
+
+  const handleSelectMcq = useCallback(
+    (optionId) => {
+      if (!q) return;
+      clearPendingAdvance();
+      onUpdateAnswer(idx, optionId);
+      if (idx < qs.length - 1) {
+        const reduced =
+          typeof window !== "undefined" &&
+          window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        advanceTimerRef.current = setTimeout(() => {
+          advanceTimerRef.current = null;
+          onSelectIndex(idx + 1);
+        }, reduced ? 60 : 220);
+      }
+    },
+    [q, idx, qs.length, clearPendingAdvance, onUpdateAnswer, onSelectIndex]
+  );
+
+  // Keyboard shortcuts 1-4 for MCQ options (auto-advances to next question)
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = document.activeElement?.tagName;
+      const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if (inInput || !q || q.qType !== "mcq") return;
+      if (["1", "2", "3", "4"].includes(e.key)) {
+        const opt = q.options?.[Number(e.key) - 1];
+        if (opt) {
+          e.preventDefault();
+          handleSelectMcq(opt.id);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [q, handleSelectMcq]);
+
+  const handleManualSelectIndex = (targetIdx) => {
+    clearPendingAdvance();
+    onSelectIndex(targetIdx);
+  };
+
+  const handleManualReconfigure = (opts) => {
+    clearPendingAdvance();
+    onReconfigure(opts);
+  };
+
+  const handleManualSubmit = () => {
+    clearPendingAdvance();
+    onSubmitTest();
+  };
 
   const presetCounts = Array.from(
     new Set([5, 10, 20, maxCount].filter((n) => n >= 1 && n <= maxCount))
@@ -47,7 +121,7 @@ export function TestView({
             onBlur={() => {
               const n = Math.max(1, Math.min(maxCount, Number(countInput) || 1));
               setCountInput(String(n));
-              if (n !== session.questionCount) onReconfigure({ questionCount: n });
+              if (n !== session.questionCount) handleManualReconfigure({ questionCount: n });
             }}
           />
           {presetCounts.map((n) => (
@@ -57,7 +131,7 @@ export function TestView({
               className={`vq-btn vq-btn--sm ${session.questionCount === n ? "is-active" : ""}`}
               onClick={() => {
                 setCountInput(String(n));
-                onReconfigure({ questionCount: n });
+                handleManualReconfigure({ questionCount: n });
               }}
             >
               {n === maxCount ? `Tất cả (${n})` : `${n} câu`}
@@ -72,7 +146,7 @@ export function TestView({
               style={{ width: "auto" }}
               aria-label="Dạng câu hỏi kiểm tra"
               value={session.format}
-              onChange={(e) => onReconfigure({ format: e.target.value })}
+              onChange={(e) => handleManualReconfigure({ format: e.target.value })}
             >
               <option value="auto">Kết hợp (Trắc nghiệm + Gõ từ)</option>
               <option value="mcq">Trắc nghiệm 4 lựa chọn</option>
@@ -82,7 +156,7 @@ export function TestView({
           <button
             type="button"
             className="vq-btn vq-btn--sm"
-            onClick={() => onReconfigure({ regen: true })}
+            onClick={() => handleManualReconfigure({ regen: true })}
           >
             Tạo đề mới
           </button>
@@ -116,7 +190,7 @@ export function TestView({
             type="button"
             className={`vq-q-pill ${i === idx ? "is-current" : ""} ${qq.answered ? "is-answered" : ""}`}
             aria-current={i === idx ? "step" : undefined}
-            onClick={() => onSelectIndex(i)}
+            onClick={() => handleManualSelectIndex(i)}
           >
             {i + 1}
           </button>
@@ -159,7 +233,7 @@ export function TestView({
                 type="button"
                 className={`vq-option-btn ${q.userAnswer === opt.id ? "is-selected" : ""}`}
                 aria-pressed={q.userAnswer === opt.id}
-                onClick={() => onUpdateAnswer(idx, opt.id)}
+                onClick={() => handleSelectMcq(opt.id)}
               >
                 <span className="vq-option-btn__num">{oIdx + 1}</span>
                 <span>{opt.label}</span>
@@ -168,6 +242,7 @@ export function TestView({
           </div>
         ) : (
           <input
+            ref={writtenInputRef}
             type="text"
             className="vq-input"
             lang="en"
@@ -180,10 +255,10 @@ export function TestView({
             onKeyDown={(e) => {
               if (e.key === "Enter" && idx < qs.length - 1) {
                 e.preventDefault();
-                onSelectIndex(idx + 1);
+                handleManualSelectIndex(idx + 1);
               }
             }}
-            placeholder="Gõ từ hoặc cụm tiếng Anh tương ứng…"
+            placeholder="Gõ từ hoặc cụm tiếng Anh rồi nhấn Enter để sang câu sau…"
           />
         )}
 
@@ -203,7 +278,7 @@ export function TestView({
               type="button"
               className="vq-btn"
               disabled={idx <= 0}
-              onClick={() => onSelectIndex(idx - 1)}
+              onClick={() => handleManualSelectIndex(idx - 1)}
             >
               ← Câu trước
             </button>
@@ -211,7 +286,7 @@ export function TestView({
               <button
                 type="button"
                 className="vq-btn vq-btn--soft"
-                onClick={() => onSelectIndex(idx + 1)}
+                onClick={() => handleManualSelectIndex(idx + 1)}
               >
                 Câu sau →
               </button>
@@ -221,7 +296,7 @@ export function TestView({
           <button
             type="button"
             className="vq-btn vq-btn--primary"
-            onClick={onSubmitTest}
+            onClick={handleManualSubmit}
           >
             Nộp bài ({answeredCount}/{qs.length} câu)
           </button>

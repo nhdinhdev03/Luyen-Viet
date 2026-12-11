@@ -26,7 +26,7 @@ export function LearnView({
   const mastered = session.masteredIds.length;
   const pct = total ? Math.min(100, Math.round((mastered / total) * 100)) : 0;
 
-  // Reset local input when moving to next step
+  // Reset local input when moving to next step, and auto-advance smoothly on correct answers
   useEffect(() => {
     if (!pendingFeedback) {
       setTypedValue("");
@@ -34,10 +34,21 @@ export function LearnView({
       if (activeStep?.task === "type") {
         requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
       }
-    } else {
-      requestAnimationFrame(() => nextBtnRef.current?.focus({ preventScroll: true }));
+      return undefined;
     }
-  }, [activeStep?.stepId, pendingFeedback]);
+
+    requestAnimationFrame(() => nextBtnRef.current?.focus({ preventScroll: true }));
+    if (pendingFeedback.isCorrect) {
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      const timer = setTimeout(() => {
+        onContinueAfterFeedback();
+      }, reduced ? 280 : 680);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [activeStep?.stepId, pendingFeedback, onContinueAfterFeedback]);
 
   // Keyboard shortcuts: 1-4 for MCQ, Enter/Space for Continue
   useEffect(() => {

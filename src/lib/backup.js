@@ -66,6 +66,8 @@ export function collectSyncPayload(storage) {
   const ent503Scope = readJson(STORAGE_KEYS.ENT503_SCOPE, null, storage);
   const ent503CustomUnits = readJson(STORAGE_KEYS.ENT503_CUSTOM_UNITS, null, storage);
   const wordDictCache = readJson(STORAGE_KEYS.WORD_DICT_CACHE, {}, storage);
+  const readingProgress = readJson(STORAGE_KEYS.READING_PROGRESS, {}, storage);
+  const listeningProgress = readJson(STORAGE_KEYS.LISTENING_PROGRESS, {}, storage);
 
   const theme = readRaw(STORAGE_KEYS.THEME, storage) === "dark" ? "dark" : "light";
   const speechLocale = readRaw(STORAGE_KEYS.SPEECH_LOCALE, storage) || "en-US";
@@ -84,6 +86,9 @@ export function collectSyncPayload(storage) {
     ent503Scope,
     ent503CustomUnits: Array.isArray(ent503CustomUnits) ? ent503CustomUnits : null,
     wordDictCache: wordDictCache && typeof wordDictCache === "object" ? wordDictCache : {},
+    readingProgress: readingProgress && typeof readingProgress === "object" ? readingProgress : {},
+    listeningProgress:
+      listeningProgress && typeof listeningProgress === "object" ? listeningProgress : {},
     prefs: {
       theme,
       speechLocale,
@@ -197,6 +202,24 @@ export function applySyncPayload(payload, replaceMode = false, storage) {
   }
   if (Array.isArray(payload.ent503CustomUnits) && payload.ent503CustomUnits.length) {
     writeJson(STORAGE_KEYS.ENT503_CUSTOM_UNITS, payload.ent503CustomUnits, storage);
+  }
+
+  // 6b. Reading & Listening progress (optional, backward-compatible with older VQ1 backups)
+  if (payload.readingProgress && typeof payload.readingProgress === "object") {
+    const existingRead = replaceMode ? {} : readJson(STORAGE_KEYS.READING_PROGRESS, {}, storage);
+    writeJson(
+      STORAGE_KEYS.READING_PROGRESS,
+      { ...(existingRead || {}), ...payload.readingProgress },
+      storage
+    );
+  }
+  if (payload.listeningProgress && typeof payload.listeningProgress === "object") {
+    const existingListen = replaceMode ? {} : readJson(STORAGE_KEYS.LISTENING_PROGRESS, {}, storage);
+    writeJson(
+      STORAGE_KEYS.LISTENING_PROGRESS,
+      { ...(existingListen || {}), ...payload.listeningProgress },
+      storage
+    );
   }
 
   // 7. Preferences

@@ -305,14 +305,19 @@
   animation: vq-view-in var(--t-view) both;
 }
 
-// Tablet (641px–900px): keep sleek single-row header with tighter spacing
-@media (max-width: 900px) {
+// Tablet (641px–960px): keep sleek single-row header with tighter spacing for 4 tabs
+@media (max-width: 960px) {
   .vq-shell {
     width: calc(100% - 28px);
   }
 
   .vq-header__inner {
     gap: 10px;
+  }
+
+  .vq-nav__link {
+    padding: 0 11px;
+    font-size: 13.5px;
   }
 
   .vq-header-actions {
@@ -329,7 +334,7 @@
   }
 }
 
-// Mobile phones (<= 640px): compact 2-row header with full-width 44px tab bar
+// Mobile phones (<= 640px): compact 2-row header with full-width 44px 4-tab bar
 @media (max-width: 640px) {
   .vq-shell {
     width: calc(100% - 24px);
@@ -347,13 +352,16 @@
     grid-column: 1 / -1;
     grid-row: 2;
     justify-self: stretch;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    align-items: center;
+    gap: 3px;
     padding: 3px;
 
     &__link {
+      flex: 1 1 auto;
       min-height: var(--tap-min);
-      padding: 0 10px;
+      padding: 0 6px;
+      font-size: 13px;
     }
   }
 

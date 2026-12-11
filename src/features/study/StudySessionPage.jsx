@@ -292,9 +292,9 @@ export function StudySessionPage() {
     setLearnFeedback({ step, isCorrect, userAnswerId, userAnswerLabel });
   };
 
-  const handleLearnContinue = () => {
+  const handleLearnContinue = useCallback(() => {
     setLearnFeedback(null);
-  };
+  }, []);
 
   // Test callbacks
   const handleTestSubmit = () => {
