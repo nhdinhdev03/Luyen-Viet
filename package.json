@@ -1,0 +1,11 @@
+{
+  "name": "vocaquill-summit2-ent503",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vocaquill — Gõ essay & Bộ từ riêng (Summit 2 ENT503 · 6 chế độ Quizlet & phòng chơi nhiều người)",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node scripts/check-build.mjs"
+  }
+}

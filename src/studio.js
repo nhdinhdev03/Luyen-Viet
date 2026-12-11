@@ -8,18 +8,6 @@
  */
 
 import { initVocabStudio } from "./vocab.js";
-import {
-  initSummitStore,
-  reloadSummitStore,
-  exportSummitSyncBundle,
-  importSummitSyncBundle,
-  getAllUnits,
-  SUMMIT_KEYS,
-} from "./summit-store.js";
-import { initSummitHub } from "./summit-hub.js";
-import { initSummitVocab } from "./summit-vocab.js";
-import { initSummitWriting } from "./summit-writing.js";
-import { initSummitExam } from "./summit-exam.js";
 
 const STORAGE_ESSAYS_KEY = "essay_practice_list";
 const STORAGE_STUDIO_TAB_KEY = "vocaquill_studio_tab";
@@ -537,12 +525,9 @@ let activeUtterance = null;
 let activeSpeakTimer = null;
 let speechToken = 0;
 let isSpeakingSentence = false;
-let activeStudioTab = "summit";
+let activeStudioTab = "essay";
 let vocabController = null;
-let summitHubController = null;
-let summitVocabController = null;
-let summitWritingController = null;
-let summitExamController = null;
+let studioTabs = new Map();
 const audioSettingsListeners = new Set();
 
 const lastCaretStyle = { transform: "", height: "", opacity: "" };
@@ -552,18 +537,8 @@ const el = {};
 function cacheElements() {
   const ids = {
     studioApp: "studio-app",
-    tabStudioSummit: "tab-studio-summit",
-    tabStudioVmaster: "tab-studio-vmaster",
-    tabStudioWriting: "tab-studio-writing",
-    tabStudioExam: "tab-studio-exam",
-    tabStudioEssay: "tab-studio-essay",
-    tabStudioVocab: "tab-studio-vocab",
-    panelSummitHub: "panel-summit-hub",
-    panelSummitVocab: "panel-summit-vocab",
-    panelSummitWriting: "panel-summit-writing",
-    panelSummitExam: "panel-summit-exam",
-    panelEssay: "panel-essay",
-    panelVocab: "panel-vocab",
+    btnGlobalAudio: "btn-global-audio",
+    globalAudioLabel: "global-audio-label",
     display: "essay-display",
     arena: "typing-wrapper",
     mobileInput: "mobile-typing-input",
@@ -651,6 +626,10 @@ function cacheElements() {
     btnCloseCompletion: "btn-close-completion",
   };
 
+  studioTabs = new Map(Array.from(document.querySelectorAll("[data-study-tab]"), (button) => [
+    button.dataset.studyTab,
+    { button, panel: document.getElementById(button.getAttribute("aria-controls")) },
+  ]));
   for (const [k, id] of Object.entries(ids)) {
     el[k] = document.getElementById(id);
   }
@@ -685,51 +664,24 @@ function initStudio() {
     el.drawerLibrary.hidden = false;
   }
 
-  // Initialize Summit 2 Self-Study Suite (Unit Hub, Vocabulary Master, Writing Studio, Exam Engine)
-  initSummitStore();
-  const summitBridge = {
-    speakText,
-    stopSpeech,
-    showToast,
-    toggleAudioPopover: (triggerBtn) => {
-      if (el.voiceAudioPopover && !el.voiceAudioPopover.hidden) {
-        closeAudioPopover(false);
-        if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "false");
-      } else {
-        openAudioPopover();
-        if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "true");
-      }
-    },
-    openUnitHub: (unitId) => {
-      setStudioTab("summit");
-      summitHubController?.focusUnit(unitId);
-    },
-    openVocabMaster: (opts) => {
-      setStudioTab("vmaster");
-      summitVocabController?.openWithOptions(opts);
-    },
-    openWritingStudio: (promptId) => {
-      setStudioTab("writing");
-      summitWritingController?.openPrompt(promptId);
-    },
-    openExamCenter: (opts) => {
-      setStudioTab("exam");
-      summitExamController?.openWithOptions(opts);
-    },
+  const toggleSharedAudioPopover = (triggerBtn) => {
+    if (el.voiceAudioPopover && !el.voiceAudioPopover.hidden) {
+      closeAudioPopover(false);
+      if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "false");
+    } else {
+      openAudioPopover();
+      if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "true");
+    }
   };
-  summitHubController = initSummitHub(summitBridge);
-  summitVocabController = initSummitVocab(summitBridge);
-  summitWritingController = initSummitWriting(summitBridge);
-  summitExamController = initSummitExam(summitBridge);
 
-  // Initialize Quick Vocabulary Learn & Bulk Import Studio with shared audio engine
+  // Initialize Personal Decks + Summit 2 ENT503 Vocabulary Studio (6 Quizlet Modes)
   vocabController = initVocabStudio({
     speakText,
     stopSpeech,
     showToast,
     getSpeechRate: () => state.speechRate,
     setSpeechRate: (r) => setSpeechRate(r, false),
-    toggleAudioPopover: summitBridge.toggleAudioPopover,
+    toggleAudioPopover: toggleSharedAudioPopover,
     isAudioPopoverOpen: () => Boolean(el.voiceAudioPopover && !el.voiceAudioPopover.hidden),
     onAudioSettingsChange: (cb) => {
       audioSettingsListeners.add(cb);
@@ -739,19 +691,40 @@ function initStudio() {
     switchTab: setStudioTab,
   });
 
-  // Restore last active studio tab (defaults to Summit 2 Unit Hub)
-  let initialTab = "summit";
-  try {
-    const savedTab = localStorage.getItem(STORAGE_STUDIO_TAB_KEY);
-    if (["summit", "vmaster", "writing", "exam", "essay", "vocab"].includes(savedTab)) {
-      initialTab = savedTab;
-    }
-  } catch {}
-  setStudioTab(initialTab, false);
+  // Resolve initial tab strictly among the two retained tabs: "essay" and "vocab"
+  const resolveTabFromHashOrStorage = () => {
+    const hash = String(window.location.hash || "").replace(/^#/, "").toLowerCase();
+    if (hash === "vocab" || hash.startsWith("vocab")) return "vocab";
+    if (hash === "essay" || hash.startsWith("essay")) return "essay";
+    try {
+      const savedTab = localStorage.getItem(STORAGE_STUDIO_TAB_KEY);
+      if (savedTab === "vocab" || savedTab === "essay") return savedTab;
+    } catch {}
+    return "essay";
+  };
+  setStudioTab(resolveTabFromHashOrStorage(), false);
 
-  window.addEventListener("resize", scheduleCaretUpdate, { passive: true });
+  window.addEventListener("hashchange", () => {
+    const hash = String(window.location.hash || "").replace(/^#/, "").toLowerCase();
+    if (hash === "vocab") setStudioTab("vocab", true);
+    else if (hash === "essay") setStudioTab("essay", true);
+  });
+
+  const syncMobileKeyboardViewport = () => {
+    const vv = window.visualViewport;
+    if (vv) {
+      const kbOpen = vv.height < window.innerHeight * 0.82 && window.innerWidth <= 900;
+      document.documentElement.style.setProperty("--vvh", `${Math.round(vv.height)}px`);
+      document.documentElement.dataset.kbOpen = kbOpen ? "true" : "false";
+    }
+    scheduleCaretUpdate();
+  };
+
+  window.addEventListener("resize", syncMobileKeyboardViewport, { passive: true });
   if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", scheduleCaretUpdate, { passive: true });
+    window.visualViewport.addEventListener("resize", syncMobileKeyboardViewport, { passive: true });
+    window.visualViewport.addEventListener("scroll", scheduleCaretUpdate, { passive: true });
+    syncMobileKeyboardViewport();
   }
   el.arena.addEventListener("scroll", scheduleCaretUpdate, { passive: true });
 
@@ -770,21 +743,26 @@ function collectSyncPayload() {
   let vocabDecks = [];
   let vocabProgress = {};
   let vocabAutoRead = "1";
+  let ent503Scope = null;
+  let ent503CustomUnits = null;
   try {
     vocabDecks = JSON.parse(localStorage.getItem("vocaquill_vocab_decks") || "[]");
     vocabProgress = JSON.parse(localStorage.getItem("vocaquill_vocab_progress") || "{}");
     vocabAutoRead = localStorage.getItem("vocaquill_vocab_auto_read") ?? "1";
+    ent503Scope = JSON.parse(localStorage.getItem("vocaquill_ent503_scope") || "null");
+    ent503CustomUnits = JSON.parse(localStorage.getItem("vocaquill_ent503_custom_units") || "null");
   } catch {}
 
   return {
     app: "vocaquill",
-    v: 2,
+    v: 3,
     exportedAt: new Date().toISOString(),
     essays: state.savedEssays,
     essayProgress: loadAllEssayProgress(),
     vocabDecks: Array.isArray(vocabDecks) ? vocabDecks : [],
     vocabProgress: vocabProgress && typeof vocabProgress === "object" ? vocabProgress : {},
-    summit: exportSummitSyncBundle(),
+    ent503Scope,
+    ent503CustomUnits: Array.isArray(ent503CustomUnits) ? ent503CustomUnits : null,
     wordDictCache,
     prefs: {
       theme: el.studioApp?.dataset.studioTheme === "dark" ? "dark" : "light",
@@ -883,10 +861,15 @@ function applySyncPayload(payload, replaceMode = false) {
     saveWordDictCache();
   }
 
-  // 4b. Summit 2 Units, Exams, SRS, Writing Drafts & Exam History
-  if (payload.summit && typeof payload.summit === "object") {
-    importSummitSyncBundle(payload.summit, replaceMode);
-  }
+  // 4b. ENT503 scope & custom re-imported units (if present)
+  try {
+    if (payload.ent503Scope && typeof payload.ent503Scope === "object") {
+      localStorage.setItem("vocaquill_ent503_scope", JSON.stringify(payload.ent503Scope));
+    }
+    if (Array.isArray(payload.ent503CustomUnits) && payload.ent503CustomUnits.length) {
+      localStorage.setItem("vocaquill_ent503_custom_units", JSON.stringify(payload.ent503CustomUnits));
+    }
+  } catch {}
 
   // 5. Preferences
   if (payload.prefs && typeof payload.prefs === "object") {
@@ -934,10 +917,9 @@ function applySyncPayload(payload, replaceMode = false) {
 
 function updateSyncSummary() {
   if (!el.syncDataSummary) return;
-  const vStats = vocabController?.getStats() || { deckCount: 0, totalWords: 0 };
-  const unitCount = getAllUnits().length;
+  const vStats = vocabController?.getStats() || { deckCount: 0, totalWords: 0, ent503Words: 952 };
   el.syncDataSummary.textContent =
-    `Hiện có: ${unitCount} Unit học · ${state.savedEssays.length} bài essay · ${vStats.deckCount} bộ từ nhanh (${vStats.totalWords} từ) · Tiến độ SRS, bài viết & giọng đọc`;
+    `Hiện có: ${state.savedEssays.length} bài essay · Bộ từ Summit 2 – ENT503 (${vStats.ent503Words || 952} mục) · ${vStats.deckCount} bộ từ cá nhân (${vStats.totalWords} từ)`;
 }
 
 function openSyncDrawer() {
@@ -986,49 +968,49 @@ function handleCrossTabStorageSync(e) {
   if (
     e.key === "vocaquill_vocab_decks" ||
     e.key === "vocaquill_vocab_progress" ||
-    e.key === "vocaquill_vocab_auto_read"
+    e.key === "vocaquill_vocab_auto_read" ||
+    e.key === "vocaquill_ent503_scope" ||
+    e.key === "vocaquill_ent503_custom_units"
   ) {
     vocabController?.reloadFromStorage();
     return;
   }
-  if (Object.values(SUMMIT_KEYS).includes(e.key)) {
-    reloadSummitStore(true);
-  }
 }
 
 function setStudioTab(tab, persist = true) {
-  const validTabs = ["summit", "vmaster", "writing", "exam", "essay", "vocab"];
-  const nextTab = validTabs.includes(tab) ? tab : "summit";
-  activeStudioTab = nextTab;
-  stopSpeech();
-  closeAudioPopover(false);
-  hideSelectionToolbar();
-
-  const tabMap = [
-    ["summit", el.tabStudioSummit, el.panelSummitHub],
-    ["vmaster", el.tabStudioVmaster, el.panelSummitVocab],
-    ["writing", el.tabStudioWriting, el.panelSummitWriting],
-    ["exam", el.tabStudioExam, el.panelSummitExam],
-    ["essay", el.tabStudioEssay, el.panelEssay],
-    ["vocab", el.tabStudioVocab, el.panelVocab],
-  ];
-
-  tabMap.forEach(([key, btn, panel]) => {
-    const isOn = key === nextTab;
-    if (panel) panel.hidden = !isOn;
-    if (btn) {
-      btn.classList.toggle("is-active", isOn);
-      btn.setAttribute("aria-selected", String(isOn));
-      btn.tabIndex = isOn ? 0 : -1;
-      if (isOn && persist && typeof btn.scrollIntoView === "function") {
-        btn.scrollIntoView({ block: "nearest", inline: "nearest" });
-      }
+  const nextTab = studioTabs.has(tab) ? tab : "essay";
+  if (nextTab !== activeStudioTab) {
+    stopSpeech();
+    closeAudioPopover(false);
+    hideSelectionToolbar();
+    if (activeStudioTab === "vocab") {
+      vocabController?.onTabDeactivated?.();
     }
-  });
-
+  }
+  activeStudioTab = nextTab;
+  for (const [key, { button, panel }] of studioTabs) {
+    const selected = key === nextTab;
+    panel.hidden = !selected;
+    button.setAttribute("aria-selected", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+  }
+  const { button, panel } = studioTabs.get(nextTab);
+  panel.dispatchEvent(new Event("study-activate"));
+  const tabBar = button.parentElement;
+  if (tabBar) {
+    const offset = button.getBoundingClientRect().left - tabBar.getBoundingClientRect().left;
+    if (offset < 0) tabBar.scrollLeft += offset;
+    else if (offset + button.offsetWidth > tabBar.clientWidth) {
+      tabBar.scrollLeft += offset + button.offsetWidth - tabBar.clientWidth;
+    }
+  }
   if (persist) {
+    window.scrollTo({ top: 0, behavior: "instant" });
     try {
       localStorage.setItem(STORAGE_STUDIO_TAB_KEY, nextTab);
+      if (window.location.hash !== `#${nextTab}`) {
+        history.replaceState(null, "", `#${nextTab}`);
+      }
     } catch {}
   }
 
@@ -1062,6 +1044,7 @@ function initStudioTheme() {
     const saved = localStorage.getItem("vocaquill_studio_theme");
     if (saved === "dark") {
       el.studioApp.dataset.studioTheme = "dark";
+      document.documentElement.dataset.studyTheme = "dark";
     }
   } catch {}
 }
@@ -1070,8 +1053,10 @@ function toggleStudioTheme() {
   const isDark = el.studioApp.dataset.studioTheme === "dark";
   if (isDark) {
     delete el.studioApp.dataset.studioTheme;
+    delete document.documentElement.dataset.studyTheme;
   } else {
     el.studioApp.dataset.studioTheme = "dark";
+    document.documentElement.dataset.studyTheme = "dark";
   }
   try {
     localStorage.setItem("vocaquill_studio_theme", isDark ? "light" : "dark");
@@ -1946,12 +1931,17 @@ function updateCaretAndPillPosition() {
     prevActiveWordWrapper = activeWordWrapper;
   }
 
-  if (state.view === "full" && arenaViewH > 80) {
-    if (relBottom > arenaViewH - 28) {
-      el.arena.scrollTop += relBottom - arenaViewH + 44;
-    } else if (relTop < 32 && scrollTop > 0) {
-      el.arena.scrollTop = Math.max(0, scrollTop + relTop - 40);
+  if (arenaViewH > 60) {
+    if (relBottom > arenaViewH - 24) {
+      el.arena.scrollTop += relBottom - arenaViewH + 40;
+    } else if (relTop < 24 && scrollTop > 0) {
+      el.arena.scrollTop = Math.max(0, scrollTop + relTop - 32);
     }
+  }
+  if (el.mobileInput) {
+    const vvH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const clampedTop = Math.max(48, Math.min(vvH - 36, Math.round(spanRect.top)));
+    el.mobileInput.style.top = `${clampedTop}px`;
   }
 }
 
@@ -2860,6 +2850,10 @@ function syncAudioControlsUI() {
     }
   }
 
+  if (el.globalAudioLabel) {
+    el.globalAudioLabel.textContent = `${accentShort} · ${formatRateLabel(state.speechRate)}`;
+  }
+
   if (el.selectSpeakRate) {
     const valStr = String(state.speechRate);
     if (el.selectSpeakRate.value !== valStr) {
@@ -3104,6 +3098,7 @@ function closeAudioPopover(refocusArena = false) {
   if (!el.voiceAudioPopover || el.voiceAudioPopover.hidden) return;
   el.voiceAudioPopover.hidden = true;
   if (el.readerAccent) el.readerAccent.setAttribute("aria-expanded", "false");
+  if (el.btnGlobalAudio) el.btnGlobalAudio.setAttribute("aria-expanded", "false");
   const vcVoiceBtn = document.getElementById("vc-btn-voice");
   if (vcVoiceBtn) vcVoiceBtn.setAttribute("aria-expanded", "false");
   if (refocusArena && activeStudioTab === "essay") focusTypingArena();
@@ -3174,7 +3169,9 @@ function focusTypingArena() {
   if (el.drawerSync && !el.drawerSync.hidden) return;
   if (el.voiceAudioPopover && !el.voiceAudioPopover.hidden) return;
   if (!state.sentences.length) return;
-  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const coarse =
+    window.matchMedia("(pointer: coarse)").matches ||
+    (navigator.maxTouchPoints > 0 && window.innerWidth <= 900);
   if (coarse && el.mobileInput) {
     el.mobileInput.focus({ preventScroll: true });
   } else {
@@ -3222,59 +3219,31 @@ function closeLibraryDrawer() {
 }
 
 function setupEventListeners() {
-  // Studio Mode Tabs (Summit 2 Suite + Essay Typing + Quick Vocab)
-  // Capture-phase delegation on .st-seg--mode prevents system.js generic tablist listener from desyncing .is-active
-  const modeTabs = [
-    ["summit", el.tabStudioSummit],
-    ["vmaster", el.tabStudioVmaster],
-    ["writing", el.tabStudioWriting],
-    ["exam", el.tabStudioExam],
-    ["essay", el.tabStudioEssay],
-    ["vocab", el.tabStudioVocab],
-  ];
-  const modeTabList = el.tabStudioSummit?.closest(".st-seg--mode");
-  if (modeTabList) {
-    modeTabList.addEventListener(
-      "click",
-      (e) => {
-        const btn = e.target.closest?.('[role="tab"]');
-        const found = modeTabs.find(([, b]) => b === btn);
-        if (!found) return;
-        e.stopPropagation();
-        setStudioTab(found[0]);
-      },
-      true
-    );
-    modeTabList.addEventListener(
-      "keydown",
-      (e) => {
-        const btn = e.target.closest?.('[role="tab"]');
-        const idx = modeTabs.findIndex(([, b]) => b === btn);
-        if (idx < 0) return;
-        let nextIdx = -1;
-        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-          nextIdx = (idx + 1) % modeTabs.length;
-        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-          nextIdx = (idx - 1 + modeTabs.length) % modeTabs.length;
-        } else if (e.key === "Home") {
-          nextIdx = 0;
-        } else if (e.key === "End") {
-          nextIdx = modeTabs.length - 1;
-        }
-        if (nextIdx >= 0) {
-          e.preventDefault();
-          e.stopPropagation();
-          const [nextKey, nextBtn] = modeTabs[nextIdx];
-          setStudioTab(nextKey);
-          nextBtn?.focus();
-        }
-      },
-      true
-    );
-  }
-  document.querySelectorAll("[data-open-vocab]").forEach((link) => {
-    link.addEventListener("click", () => {
-      setStudioTab("vmaster");
+  const tabBar = document.getElementById("study-tabs");
+  tabBar.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-study-tab]");
+    if (button) setStudioTab(button.dataset.studyTab);
+  });
+  tabBar.addEventListener("keydown", (e) => {
+    const keys = Array.from(studioTabs.keys());
+    const index = keys.indexOf(e.target.dataset.studyTab);
+    if (index < 0) return;
+    let next;
+    switch (e.key) {
+      case "ArrowRight": next = (index + 1) % keys.length; break;
+      case "ArrowLeft": next = (index + keys.length - 1) % keys.length; break;
+      case "Home": next = 0; break;
+      case "End": next = keys.length - 1; break;
+      default: return;
+    }
+    e.preventDefault();
+    setStudioTab(keys[next]);
+    studioTabs.get(keys[next]).button.focus({ preventScroll: true });
+  });
+  document.querySelectorAll("[data-nav-brand]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      setStudioTab("essay");
     });
   });
 
@@ -3394,6 +3363,13 @@ function setupEventListeners() {
     }
   });
 
+  el.arena.addEventListener("click", (e) => {
+    if (e.target.closest("button")) return;
+    if (!window.getSelection()?.toString().trim()) {
+      focusTypingArena();
+    }
+  });
+
   el.display.addEventListener("pointerup", () => {
     queueSelectionSync();
     if (!window.getSelection()?.toString().trim()) {
@@ -3430,7 +3406,7 @@ function setupEventListeners() {
     if (
       el.voiceAudioPopover &&
       !el.voiceAudioPopover.hidden &&
-      !e.target.closest('#voice-audio-popover, #reader-accent, #vc-btn-voice, [data-vm-action="open-audio"]')
+      !e.target.closest('#voice-audio-popover, #reader-accent, #btn-global-audio, [data-open-audio-pop]')
     ) {
       closeAudioPopover(false);
     }
@@ -3454,6 +3430,17 @@ function setupEventListeners() {
       openAudioPopover();
     }
   });
+
+  if (el.btnGlobalAudio) {
+    el.btnGlobalAudio.addEventListener("click", () => {
+      if (el.voiceAudioPopover && !el.voiceAudioPopover.hidden) {
+        closeAudioPopover(false);
+      } else {
+        openAudioPopover();
+        el.btnGlobalAudio.setAttribute("aria-expanded", "true");
+      }
+    });
+  }
 
   if (el.btnCloseAudioPop) {
     el.btnCloseAudioPop.addEventListener("click", () => closeAudioPopover(true));
