@@ -1287,6 +1287,7 @@ function clearActiveEssay() {
   el.targetWordEn.textContent = "—";
   el.targetWordVn.textContent = "Chưa có bài viết";
   el.wordLengthBadge.textContent = "0 ký tự";
+  el.caret.hidden = true;
   el.caret.style.opacity = "0";
   lastCaretStyle.opacity = "0";
   el.wordsBreakdownContainer.replaceChildren();
@@ -1864,9 +1865,12 @@ function updateCharSpansVisuals() {
 }
 
 function setCaretAndPillHidden() {
-  if (el.caret && lastCaretStyle.opacity !== "0") {
-    el.caret.style.opacity = "0";
-    lastCaretStyle.opacity = "0";
+  if (el.caret) {
+    el.caret.hidden = true;
+    if (lastCaretStyle.opacity !== "0") {
+      el.caret.style.opacity = "0";
+      lastCaretStyle.opacity = "0";
+    }
   }
   if (prevActiveWordWrapper) {
     prevActiveWordWrapper.classList.remove("active-word");
@@ -1911,6 +1915,7 @@ function updateCaretAndPillPosition() {
   const nextCaretTransform = `translate3d(${caretX.toFixed(1)}px, ${caretY.toFixed(1)}px, 0)`;
   const nextCaretHeight = `${caretH.toFixed(1)}px`;
 
+  el.caret.hidden = false;
   if (lastCaretStyle.opacity !== "1") {
     el.caret.style.opacity = "1";
     lastCaretStyle.opacity = "1";

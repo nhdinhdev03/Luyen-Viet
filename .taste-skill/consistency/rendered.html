@@ -30,9 +30,9 @@
 
 <header class="st-app-header">
   <div class="st-app-shell st-app-header__inner">
-    <a class="skip-link" href="#studio-app">Chuyển đến không gian học</a>
+    <a class="skip-link" href="#top">Chuyển đến nội dung chính</a>
     <div class="st-brand-wrap">
-      <a class="nav__logo st-brand-logo" href="#essay" data-nav-brand="">
+      <a class="nav__logo st-brand-logo" href="#studio" data-nav-brand="">
         <span class="mark" data-mark="arc" aria-hidden="true"></span>
         <span>Vocaquill</span>
       </a>
@@ -66,19 +66,23 @@
 <main id="top" class="st-app-main">
   <section id="studio" class="st-study-section hero is-still is-entered" data-enter="" aria-labelledby="hero-h">
     <div class="st-app-shell">
-      <div class="ui ui-studio fill st-app-frame" id="studio-app" tabindex="-1" role="region" aria-label="Không gian học tập Vocaquill">
-        <div class="st-frame-intro">
-          <div class="st-frame-intro__copy">
-            <p class="st-frame-kicker">Không gian học tập · Vocaquill</p>
-            <h1 id="hero-h">Luyện viết tiếng Anh theo từng câu</h1>
-            <p class="st-frame-lead">Gõ essay, nghe phát âm và ôn từ vựng. Summit 2 – ENT503 có 952 mục từ trong 10 Unit.</p>
-          </div>
+      <div class="st-frame-intro">
+        <div class="st-frame-intro__copy">
+          <p class="st-frame-kicker">Không gian học tập · Vocaquill</p>
+          <h1 id="hero-h">Luyện viết essay tiếng Anh cho người học</h1>
+          <p class="st-frame-lead">Gõ essay, nghe phát âm và ôn từ vựng. Summit 2 – ENT503 có 952 mục từ trong 10 Unit.</p>
+          <button type="button" id="btn-open-essay-modal" class="st-ctrl st-ctrl--accent" title="Quản lý bài đã lưu hoặc nhập bài essay mới">
+            <span id="current-essay-label">Nhập bài essay</span>
+          </button>
+        </div>
+        <div class="st-frame-intro__aside">
           <div class="st-frame-fact" aria-label="952 mục từ trong 10 Unit">
             <strong>952</strong>
             <span>mục từ · 10 Unit</span>
           </div>
         </div>
-
+      </div>
+      <div class="ui ui-studio fill st-app-frame" id="studio-app" tabindex="-1" role="region" aria-label="Không gian học tập Vocaquill">
         <!-- TAB PANEL 1: GÕ ESSAY (120FPS TYPING STUDIO) -->
         <div id="panel-essay" class="st-tab-panel" role="tabpanel" aria-labelledby="tab-studio-essay">
           <!-- GPU scaleX Progress Hairline -->
@@ -112,10 +116,6 @@
                 <div class="st-stat"><span>Đúng</span><strong id="stat-accuracy">100%</strong></div>
                 <div class="st-stat"><span>Gợi ý</span><strong id="stat-hints">0</strong></div>
               </div>
-
-              <button type="button" id="btn-open-essay-modal" class="st-ctrl st-ctrl--accent" title="Quản lý bài đã lưu hoặc nhập bài essay mới">
-                <span id="current-essay-label">Nhập bài essay</span>
-              </button>
             </div>
           </div>
 
@@ -163,7 +163,7 @@
               <div id="typing-wrapper" class="st-arena" tabindex="0" aria-label="Vùng gõ văn bản tiếng Anh. Nhấp để gõ hoặc quét chọn chữ để nghe phát âm.">
                 <input id="mobile-typing-input" class="st-mobile-input" type="text" inputmode="text" enterkeyhint="next" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" tabindex="-1" aria-label="Nhập ký tự luyện gõ trên điện thoại">
                 <div id="smooth-caret" class="caret-blinking" aria-hidden="true" style="opacity: 0;"></div>
-                <div id="essay-display" lang="en"><div class="st-empty"><h3 class="st-empty__title">Chưa có bài essay nào</h3><p class="st-empty__desc">Bài mẫu mặc định đã được xóa. Hãy dán bài essay tiếng Anh của bạn để tách câu, dịch nghĩa và luyện gõ từng ký tự.</p><button type="button" class="st-ctrl st-ctrl--accent">Nhập bài essay của bạn</button></div></div>
+                <div id="essay-display" lang="en"><div class="st-empty"><h3 class="st-empty__title">Chưa có bài essay nào</h3><p class="st-empty__desc">Dán bài essay tiếng Anh của bạn để tách câu, dịch nghĩa và luyện gõ từng ký tự.</p><button type="button" class="st-ctrl st-ctrl--accent">Nhập bài essay của bạn</button></div></div>
               </div>
 
               <!-- Word-by-Word Breakdown Bar -->
@@ -216,7 +216,7 @@
           </div>
 
           <!-- In-Studio Drawer 1: Custom Essay Manager -->
-          <div id="modal-custom" class="st-drawer" role="dialog" aria-labelledby="lib-drawer-title">
+          <div id="modal-custom" class="st-drawer" role="dialog" aria-labelledby="lib-drawer-title" hidden="">
             <div class="st-drawer__head">
               <div>
                 <h3 id="lib-drawer-title" class="st-drawer__title">Bài essay của bạn</h3>

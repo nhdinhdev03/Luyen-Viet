@@ -5,8 +5,8 @@
    "width": 1440,
    "height": 900,
    "navH": 73,
-   "scrollHeight": 952,
-   "screens": 1.06,
+   "scrollHeight": 1020,
+   "screens": 1.13,
    "sections": [
     {
      "n": 1,
@@ -14,15 +14,13 @@
      "id": "studio",
      "cls": "st-study-section hero is-still is-entered",
      "top": 97,
-     "h": 760,
-     "hScreens": 0.84,
-     "offGrid": 760,
+     "h": 822,
+     "hScreens": 0.91,
+     "offGrid": 822,
      "tiles": [
       {
        "file": "desktop-sec-01-a.jpg",
-       "scrollY": 52,
-       "cutTop": 45,
-       "height": 760
+       "scrollY": 97
       }
      ]
     },
@@ -31,16 +29,16 @@
      "tag": "footer",
      "id": "",
      "cls": "st-app-footer",
-     "top": 893,
-     "h": 59,
-     "hScreens": 0.07,
-     "offGrid": 59,
+     "top": 951,
+     "h": 69,
+     "hScreens": 0.08,
+     "offGrid": 69,
      "tiles": [
       {
        "file": "desktop-sec-02-a.jpg",
-       "scrollY": 52,
-       "cutTop": 841,
-       "height": 59
+       "scrollY": 120,
+       "cutTop": 831,
+       "height": 69
       }
      ]
     }
@@ -50,25 +48,27 @@
   "mobile": {
    "width": 390,
    "height": 844,
-   "navH": 119,
-   "scrollHeight": 905,
-   "screens": 1.07,
+   "navH": 123,
+   "scrollHeight": 1499,
+   "screens": 1.78,
    "sections": [
     {
      "n": 1,
      "tag": "section",
      "id": "studio",
      "cls": "st-study-section hero is-still is-entered",
-     "top": 135,
-     "h": 640,
-     "hScreens": 0.76,
-     "offGrid": 640,
+     "top": 139,
+     "h": 1229,
+     "hScreens": 1.46,
+     "offGrid": 385,
      "tiles": [
       {
        "file": "mobile-sec-01-a.jpg",
-       "scrollY": 61,
-       "cutTop": 74,
-       "height": 640
+       "scrollY": 139
+      },
+      {
+       "file": "mobile-sec-01-b.jpg",
+       "scrollY": 524
       }
      ]
     },
@@ -77,15 +77,15 @@
      "tag": "footer",
      "id": "",
      "cls": "st-app-footer",
-     "top": 803,
+     "top": 1396,
      "h": 102,
      "hScreens": 0.12,
      "offGrid": 102,
      "tiles": [
       {
        "file": "mobile-sec-02-a.jpg",
-       "scrollY": 61,
-       "cutTop": 742,
+       "scrollY": 655,
+       "cutTop": 741,
        "height": 102
       }
      ]
@@ -94,5 +94,5 @@
    "consoleErrors": []
   }
  },
- "at": "2026-12-11T07:16:28.782Z"
+ "at": "2026-12-11T07:25:35.293Z"
 }

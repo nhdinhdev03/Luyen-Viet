@@ -31,7 +31,7 @@ body.st-study-body {
 }
 
 .st-app-shell {
-  width: min(1360px, calc(100% - 64px));
+  width: min(1280px, calc(100% - 64px));
 }
 
 .st-app-header {
@@ -77,7 +77,7 @@ body.st-study-body {
 }
 
 #study-tabs [role="tab"] {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 16px;
   border-radius: 7px;
   color: #515c52;
@@ -105,7 +105,7 @@ body.st-study-body {
 }
 
 .st-header-actions .st-ctrl {
-  min-height: 40px;
+  min-height: 44px;
   padding-inline: 12px;
 }
 
@@ -116,15 +116,21 @@ body.st-study-body {
 }
 
 .st-app-main {
-  padding: 24px 0 36px;
+  padding: 24px 0 19px;
 }
 
 main.st-app-main > section#studio.st-study-section {
-  padding: 0 0 24px !important;
+  padding: 0 0 13px !important;
+}
+
+main.st-app-main > section#studio > .st-app-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .st-app-frame.ui-studio {
-  min-height: min(820px, calc(100svh - 164px));
+  min-height: min(820px, calc(100svh - 284px));
   height: auto;
   border: 1px solid #dfe3da;
   border-radius: 18px;
@@ -133,20 +139,46 @@ main.st-app-main > section#studio.st-study-section {
   color: var(--st-ink);
 }
 
+#studio-app:has(> #panel-vocab:not([hidden])) {
+  flex: none;
+  min-height: 0;
+}
+
+#studio-app:has(> #panel-vocab:not([hidden])) > #panel-vocab,
+#panel-vocab:not([hidden]) > #qz-vocab-root {
+  flex: none;
+  min-height: 0;
+}
+
 .st-frame-intro {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 32px;
-  padding: 22px 28px 20px;
-  border-bottom: 1px solid #e6e8e1;
-  background: var(--st-bg);
+  padding: 0;
+  background: transparent;
 }
 
 .st-frame-intro__copy {
   min-width: 0;
   display: grid;
   gap: 5px;
+}
+
+.st-frame-intro__copy .st-ctrl {
+  justify-self: start;
+  margin-top: 6px;
+}
+
+.st-frame-intro__aside {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+}
+
+.st-frame-intro__aside .st-ctrl {
+  min-height: 44px;
 }
 
 .st-frame-kicker {
@@ -164,7 +196,7 @@ main.st-app-main > section#studio.st-study-section {
 
 .st-frame-lead {
   max-width: 68ch;
-  color: #536056;
+  color: #3d4a3f;
   font-size: 15px;
   line-height: 1.5;
 }
@@ -180,7 +212,7 @@ main.st-app-main > section#studio.st-study-section {
 
 .st-frame-fact strong {
   color: #1f6b3a;
-  font: 500 34px/1 var(--font-display);
+  font: 500 30px/1 var(--font-display);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
 }
@@ -235,11 +267,6 @@ main.st-app-main > section#studio.st-study-section {
   color: var(--st-ink);
 }
 
-.ui-studio[data-studio-theme="dark"] .st-frame-intro {
-  background: #171d19;
-  border-color: var(--st-line);
-}
-
 .ui-studio[data-studio-theme="dark"] .st-app-frame {
   background: var(--st-bg);
 }
@@ -266,16 +293,20 @@ main.st-app-main > section#studio.st-study-section {
   color: var(--st-ink);
 }
 
-.ui-studio[data-studio-theme="dark"] .st-frame-intro h1 {
+html[data-study-theme="dark"] .st-frame-intro h1 {
   color: #f1f3ed;
 }
 
-.ui-studio[data-studio-theme="dark"] :is(.st-frame-kicker, .st-frame-lead, .st-frame-fact span) {
+html[data-study-theme="dark"] :is(.st-frame-kicker, .st-frame-lead, .st-frame-fact span) {
   color: #b3bdb3;
 }
 
-.ui-studio[data-studio-theme="dark"] .st-frame-fact {
+html[data-study-theme="dark"] .st-frame-fact {
   border-color: var(--st-line-strong);
+}
+
+html[data-study-theme="dark"] .st-frame-fact strong {
+  color: #a1cda8;
 }
 
 .st-ribbon {
@@ -335,7 +366,7 @@ main.st-app-main > section#studio.st-study-section {
 
 .st-ctrl--accent,
 .st-ctrl--accent:hover:not(:disabled) {
-  border-color: #1f6b3a;
+  border-color: transparent;
   background: #1f6b3a;
   color: #fff;
 }
@@ -345,9 +376,9 @@ main.st-app-main > section#studio.st-study-section {
 }
 
 .st-ctrl--hint {
-  border-color: #d8c99e;
-  background: #f5efdf;
-  color: #674915;
+  border-color: #d9dfd6;
+  background: #fff;
+  color: var(--st-ink);
 }
 
 .st-stats {
@@ -447,7 +478,7 @@ main.st-app-main > section#studio.st-study-section {
 }
 
 .st-app-footer__inner {
-  min-height: 58px;
+  min-height: 72px;
   padding: 12px 0;
 }
 
@@ -462,6 +493,9 @@ main.st-app-main > section#studio.st-study-section {
 }
 
 .st-app-footer__links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   text-decoration: none;
   text-underline-offset: 4px;
   transition: color 150ms ease, text-decoration-color 150ms ease;
@@ -763,7 +797,7 @@ html[data-study-theme="dark"] .st-app-footer__inner strong {
   color: #f1f3ed;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .st-app-header__inner {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px 16px;
@@ -773,7 +807,7 @@ html[data-study-theme="dark"] .st-app-footer__inner strong {
   .st-primary-nav {
     grid-column: 1 / -1;
     grid-row: 2;
-    justify-self: start;
+    justify-self: center;
   }
 
   .st-header-actions {
@@ -784,11 +818,11 @@ html[data-study-theme="dark"] .st-app-footer__inner strong {
 
 @media (max-width: 900px) {
   .st-app-frame.ui-studio {
-    min-height: 640px;
+    min-height: max(640px, calc(100svh - 200px));
   }
 
   .st-frame-intro {
-    padding-inline: 22px;
+    gap: 20px;
   }
 
   .st-workspace {
@@ -817,6 +851,41 @@ html[data-study-theme="dark"] .st-app-footer__inner strong {
 }
 
 @media (max-width: 639px) {
+  main.st-app-main > section#studio > .st-app-shell {
+    gap: 40px;
+  }
+
+  .st-frame-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0;
+  }
+
+  .st-frame-intro__aside {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .st-app-frame.ui-studio {
+    flex: none;
+  }
+
+  .st-tab-panel {
+    flex: none;
+    min-height: auto;
+  }
+
+  .st-workspace {
+    flex: none;
+    min-height: auto;
+    grid-template-rows: auto;
+  }
+
+  .st-arena {
+    flex: none;
+  }
+
   .st-app-shell {
     width: calc(100% - 32px);
   }
@@ -856,7 +925,7 @@ html[data-study-theme="dark"] .st-app-footer__inner strong {
   }
 
   .st-app-main {
-    padding: 16px 0 28px;
+    padding: 16px 0 19px;
   }
 
   .st-app-frame.ui-studio {
@@ -867,7 +936,7 @@ html[data-study-theme="dark"] .st-app-footer__inner strong {
   .st-frame-intro {
     align-items: flex-start;
     gap: 12px;
-    padding: 18px 16px;
+    padding: 0;
   }
 
   .st-frame-intro h1 {
@@ -934,7 +1003,7 @@ html[data-study-theme="dark"] .st-app-footer__inner strong {
     align-items: flex-start;
     flex-direction: column;
     gap: 10px;
-    padding-block: 16px;
+    padding: 30px 0 16px;
   }
 
   .st-app-footer__links {
