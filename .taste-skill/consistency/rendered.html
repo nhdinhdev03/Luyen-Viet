@@ -1,593 +1,1760 @@
 <!doctype html>
-<html lang="vi" data-type="software" data-radius="soft" data-ground="sand" data-buttons="arrow" data-motion="" class="m-enter mo-js m-enter-done mo-safe" data-mode="light" style="--g-kl: 1.000; --g-k: 1.000; --g-kp: 0.080; --g-kd: 1.000;" data-tone="light" data-moments-ready="1" data-ready="1"><head>
+<html lang="vi" data-type="software" data-radius="soft" data-buttons="solid" data-motion="" class="m-enter m-enter-done" data-kb-open="false" style="--vvh: 900px;"><head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Vocaquill: ứng dụng luyện viết essay tiếng Anh cho người tự học</title>
-  <meta name="description" content="Vocaquill tách bài essay tiếng Anh thành từng câu, ẩn chữ theo 3 mức độ để bạn tự gõ lại, nghe phát âm chuẩn và nhớ từ vựng trên trình duyệt.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Vocaquill: ứng dụng luyện viết essay tiếng Anh cho người tự học">
-  <meta property="og:description" content="Tách bài essay tiếng Anh thành từng câu, ẩn chữ theo 3 mức độ để gõ thuộc từ vựng và cấu trúc câu.">
-  <meta property="og:image" content="share.jpg">
-  <meta name="twitter:card" content="summary_large_image">
+  <title>Vocaquill — Luyện viết và ôn từ vựng tiếng Anh</title>
+  <meta name="description" content="Luyện gõ essay theo từng câu, nghe phát âm và học từ vựng với 952 mục trong 10 Unit Summit 2 – ENT503.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#f7f7f5">
-  <!-- <link rel="canonical" href="https://vocaquill.example/"> -->
+  <meta name="theme-color" content="#f8f8f8">
   <meta name="site-kind" content="software">
   <meta name="page-type" content="software">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vocaquill — Luyện viết và ôn từ vựng tiếng Anh">
+  <meta property="og:description" content="Gõ essay theo từng câu, nghe phát âm và học 952 mục từ trong 10 Unit Summit 2 – ENT503.">
+  <meta property="og:image" content="share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- The canonical URL will be added when Vocaquill has a public domain. -->
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@85..100,400..700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Funnel+Display:wght@400..700&amp;family=Funnel+Sans:wght@400..600&amp;display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="assets/system.css">
-  <link rel="stylesheet" href="assets/ui/cards.css">
   <link rel="stylesheet" href="assets/motion/motion.css">
-  <link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-  <link rel="stylesheet" href="assets/layout/layout.css">
-  <link rel="stylesheet" href="assets/icons/icon.css">
-  <style>
-    :root {
-      --p-bg: #f7f7f5; --p-surface: #ebebe8; --p-ink: #000000; --p-muted: #666662;
-      --p-accent: #d0106f; --p-accent-ink: #ffffff; --p-action: #d0106f; --p-action-ink: #ffffff;
-      --p-inv-bg: #000000; --p-inv-surface: #010101; --p-inv-ink: #f7f7f5; --p-inv-muted: #828280;
-      --p-inv-accent: #d0106f; --p-inv-accent-ink: #ffffff; --p-inv-action: #d0106f; --p-inv-action-ink: #ffffff;
-      --font-display: "IBM Plex Sans", system-ui, sans-serif;
-      --font-text: "IBM Plex Sans", system-ui, sans-serif;
-      --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-      --display-weight: 500;
-      --display-tracking: -0.025em;
-      --display-tracking-xl: -0.035em;
-      --ly-scale: 0.98;
-    }
-  </style>
-
-  <link rel="stylesheet" href="assets/ui/base.css">
-  <link rel="stylesheet" href="assets/ui/toggles/fragment.css">
-  <link rel="stylesheet" href="assets/ui/notify/fragment.css">
-  <link rel="stylesheet" href="assets/ui/chat/fragment.css">
-  <link rel="stylesheet" href="assets/diagrams/diagram.css">
   <link rel="stylesheet" href="src/studio.css">
-
+  <link rel="stylesheet" href="src/vocab-quizlet.css">
+  <link rel="stylesheet" href="src/design-system.css">
   <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-  <script src="assets/backgrounds/backgrounds.js"></script>
-  <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-  <link rel="modulepreload" href="assets/moments/moments.js">
-  <link rel="modulepreload" href="assets/moments/lib.js">
-  <link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
-<link rel="stylesheet" href="http://127.0.0.1:5200/assets/moments/liquid-type/moment.css"></head>
-<body>
-<!-- type: software · site-kind: software
-     deal: palette card-pastels (off-white #f7f7f5 paper ground and #d0106f marking-ink rose accent suited to an essay writing studio),
-           type plex (IBM Plex Sans + IBM Plex Mono), radius soft, hero collage, nav nav-centre, footer footer-dark,
-           close close-type, rhythm space, buttons arrow, mark arc, ground sand,
-           hero-effect silk-folds, card-ground fluted-glass, css-grounds features:bg-dusk faq:bg-dots,
-           moment liquid-type (#statement) -->
+</head>
+<body class="st-study-body">
 
-<header class="nav nav--centre" data-m-nav="1">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">Chuyển đến nội dung</a>
-    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Vocaquill</a>
-    <nav class="nav__links" aria-label="Điều hướng chính">
-      <div class="nav__item">
-        <a class="nav__link" href="#studio">Phòng gõ <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></a><button class="nav__expand" type="button" aria-label="Show Phòng gõ links" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
-        <div class="nav__menu">
-          <div class="wrap grid">
-            <div class="menu-col span-4">
-              <p class="t-label">Chế độ nhớ từ</p>
-              <a href="#studio">Ẩn chữ hoàn toàn<span>Tự nhớ lại chính tả từng từ</span></a>
-              <a href="#studio">Hiện chữ cái đầu<span>Gợi mở ký tự mở đầu mỗi từ</span></a>
-              <a href="#studio">Chữ mờ dẫn đường<span>Làm quen nhịp câu lần đầu</span></a>
-            </div>
-            <div class="menu-col span-4">
-              <p class="t-label">Nghe và dịch</p>
-              <a href="#features">Bôi đen nghe phát âm<span>Giọng Anh-Mỹ và Anh-Anh</span></a>
-              <a href="#studio" data-open-library="">Thêm bài essay mới<span>Tự động tách câu và dịch Việt</span></a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="nav__item"><a class="nav__link" href="#features">Tính năng</a></div>
-      <div class="nav__item"><a class="nav__link" href="#statement">Phương pháp</a></div>
-      <div class="nav__item"><a class="nav__link" href="#faq">Hỏi đáp</a></div>
-    </nav>
-    <div class="nav__actions">
-      <a class="nav__link" href="#studio" data-open-library="">Kho bài mẫu</a>
-      <a class="btn btn--primary" href="#studio">Bắt đầu luyện gõ<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></a>
+<header class="st-app-header">
+  <div class="st-app-shell st-app-header__inner">
+    <a class="skip-link" href="#studio-app">Chuyển đến không gian học</a>
+    <div class="st-brand-wrap">
+      <a class="nav__logo st-brand-logo" href="#essay" data-nav-brand="">
+        <span class="mark" data-mark="arc" aria-hidden="true"></span>
+        <span>Vocaquill</span>
+      </a>
     </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Mở menu">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
-    </button>
+
+    <nav class="st-primary-nav" aria-label="Điều hướng chính">
+      <div id="study-tabs" class="st-header-tabs" role="tablist" aria-label="Hai mục chính">
+        <button type="button" id="tab-studio-essay" data-study-tab="essay" role="tab" aria-selected="true" aria-controls="panel-essay" tabindex="0">Gõ essay</button>
+        <button type="button" id="tab-studio-vocab" data-study-tab="vocab" role="tab" aria-selected="false" aria-controls="panel-vocab" tabindex="-1">Bộ từ riêng</button>
+      </div>
+    </nav>
+
+    <div class="st-header-actions">
+      <button type="button" id="btn-global-audio" class="st-ctrl st-ctrl--voice" aria-label="Cài đặt giọng đọc" aria-haspopup="dialog" aria-expanded="false" aria-controls="voice-audio-popover" title="Chọn giọng đọc đa vùng (US, UK, AU) và tốc độ đọc">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M9 4.5 5.7 7H3.5v6h2.2L9 15.5v-11Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path><path d="M12 7.3a4 4 0 0 1 0 5.4M14.4 5a7.4 7.4 0 0 1 0 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+        <strong id="global-audio-label">US · 1.0x</strong>
+        <span class="st-ctrl__chev" aria-hidden="true">▾</span>
+      </button>
+      <button type="button" id="btn-open-sync" class="st-ctrl" aria-label="Sao lưu hoặc đồng bộ dữ liệu" title="Sao lưu hoặc đồng bộ bài viết và bộ từ vựng giữa các thiết bị">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.2 7.2A6.5 6.5 0 0 0 5.1 5.1L3.8 6.4M3.8 6.4V3.8m0 2.6h2.6M3.8 12.8a6.5 6.5 0 0 0 11.1 2.1l1.3-1.3m0 0v2.6m0-2.6h-2.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <span>Đồng bộ</span>
+      </button>
+      <button type="button" id="btn-theme-toggle" class="st-ctrl" aria-label="Đổi giao diện sáng hoặc tối" title="Đổi nền sáng/tối dịu mắt">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.2 12.1A6.8 6.8 0 0 1 7.9 3.8a6.9 6.9 0 1 0 8.3 8.3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+        <span>Giao diện</span>
+      </button>
+    </div>
   </div>
 </header>
 
-<main id="top">
-  <!-- SECTION 1: HERO (collage, 1 screen) -->
-  <section class="hero hero--collage is-still is-entered" data-enter="" aria-labelledby="hero-h">
-    <div class="wrap">
-      <div class="hero-text grid hero__grid">
-        <div class="hero__text span-5">
-          <h1 id="hero-h">Luyện viết essay tiếng Anh theo từng câu</h1>
-          <p class="hero__lead">Vocaquill tách bài mẫu thành từng câu, ẩn chữ theo 3 mức độ để bạn tự nhớ từ vựng và gõ lại trên trình duyệt Chrome. Miễn phí hoàn toàn, không cần tạo tài khoản.</p>
-          <div class="btn-row">
-            <a class="btn btn--primary" href="#studio">Bắt đầu luyện gõ<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></a>
-            <a class="btn btn--secondary" href="#features">Xem 4 tính năng</a>
+<main id="top" class="st-app-main">
+  <section id="studio" class="st-study-section hero is-still is-entered" data-enter="" aria-labelledby="hero-h">
+    <div class="st-app-shell">
+      <div class="ui ui-studio fill st-app-frame" id="studio-app" tabindex="-1" role="region" aria-label="Không gian học tập Vocaquill">
+        <div class="st-frame-intro">
+          <div class="st-frame-intro__copy">
+            <p class="st-frame-kicker">Không gian học tập · Vocaquill</p>
+            <h1 id="hero-h">Luyện viết tiếng Anh theo từng câu</h1>
+            <p class="st-frame-lead">Gõ essay, nghe phát âm và ôn từ vựng. Summit 2 – ENT503 có 952 mục từ trong 10 Unit.</p>
           </div>
-          <p class="hero__proof">Tích hợp phát âm Anh-Mỹ, Anh-Anh và lưu bài riêng ngay trên máy.</p>
+          <div class="st-frame-fact" aria-label="952 mục từ trong 10 Unit">
+            <strong>952</strong>
+            <span>mục từ · 10 Unit</span>
+          </div>
         </div>
 
-        <div class="hero__art frame span-6 start-7" data-fx="silk-folds" data-fx-seed="14" role="img" aria-label="Cửa sổ luyện gõ Vocaquill hiển thị câu tiếng Anh đang che chữ kèm bản dịch tiếng Việt và thống kê độ chính xác" data-fx-palette="{&quot;bg&quot;:&quot;#d9ccb7&quot;,&quot;surface&quot;:&quot;#e9e0d2&quot;,&quot;ink&quot;:&quot;#2a2622&quot;,&quot;muted&quot;:&quot;#5a534a&quot;,&quot;accent&quot;:&quot;#a8794a&quot;}" style="background-color: rgb(217, 204, 183);" data-fx-mounted="silk-folds"><canvas class="fx-canvas" aria-hidden="true" style="position: absolute; inset: 0px; width: 100%; height: 100%; display: block; z-index: -1; pointer-events: none; opacity: 1; transition: opacity 0.5s; border-radius: inherit; image-rendering: auto;" width="626" height="714"></canvas>
-          <div class="ly-piece ly-piece--main vq-win" aria-hidden="true">
-            <div class="vq-win__bar">
-              <span class="vq-win__dots"><i></i><i></i><i></i></span>
-              <span>Vocaquill · Spending Habits</span>
-              <span class="vq-win__pill">Câu 5 / 8</span>
+        <!-- TAB PANEL 1: GÕ ESSAY (120FPS TYPING STUDIO) -->
+        <div id="panel-essay" class="st-tab-panel" role="tabpanel" aria-labelledby="tab-studio-essay">
+          <!-- GPU scaleX Progress Hairline -->
+          <div class="st-progress-track" aria-hidden="true">
+            <div id="essay-progress-bar" class="st-progress-bar" style="transform: scaleX(0);"></div>
+          </div>
+
+          <!-- Top Control Ribbon -->
+          <div class="st-ribbon">
+            <div class="st-ribbon__group">
+              <div class="st-seg" role="group" aria-label="Chế độ hiển thị chữ">
+                <button type="button" id="mode-ghost" aria-pressed="false" title="Hiện chữ mờ dẫn đường">Chữ mờ</button>
+                <button type="button" id="mode-first" aria-pressed="false" title="Chỉ hiện ký tự đầu mỗi từ">Đầu từ</button>
+                <button type="button" id="mode-mask" class="is-active" aria-pressed="true" title="Ẩn toàn bộ ký tự">Ẩn hết</button>
+              </div>
+
+              <div class="st-seg" role="group" aria-label="Chế độ kiểm lỗi">
+                <button type="button" id="err-mode-stop" class="is-active" aria-pressed="true" title="Chặn gõ tiếp khi sai, sai 2 lần tự gợi ý 1 ký tự hiện tại">Khóa sai</button>
+                <button type="button" id="err-mode-free" aria-pressed="false" title="Cho phép gõ tự do và xóa bằng Backspace">Tự do</button>
+              </div>
+
+              <div class="st-seg" role="group" aria-label="Bố cục hiển thị bài">
+                <button type="button" id="view-sentence" class="is-active" aria-pressed="true">Từng câu</button>
+                <button type="button" id="view-full" aria-pressed="false">Cả bài</button>
+              </div>
             </div>
-            <div class="vq-win__body">
-              <div class="vq-win__modes">
-                <span>Chữ mờ</span>
-                <span>Đầu từ</span>
-                <span class="is-on">Ẩn hết</span>
-                <span>Giọng US · 0.9x</span>
+
+            <div class="st-ribbon__group">
+              <div class="st-stats" aria-label="Chỉ số luyện gõ">
+                <div class="st-stat"><span>WPM</span><strong id="stat-wpm">0</strong></div>
+                <div class="st-stat"><span>Đúng</span><strong id="stat-accuracy">100%</strong></div>
+                <div class="st-stat"><span>Gợi ý</span><strong id="stat-hints">0</strong></div>
               </div>
-              <div class="vq-win__typing">
-                <span class="ok">However, I am trying to change my</span>
-                <span class="cur">h_ _ _ _ _</span>
-                <span class="msk">_ _ _ &nbsp; l_ _ _ _ &nbsp; h_ _ &nbsp; t_ &nbsp; s_ _ _ &nbsp; m_ _ _ _ &nbsp; w_ _ _ _ _.</span>
+
+              <button type="button" id="btn-open-essay-modal" class="st-ctrl st-ctrl--accent" title="Quản lý bài đã lưu hoặc nhập bài essay mới">
+                <span id="current-essay-label">Nhập bài essay</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Split Workspace -->
+          <div class="st-workspace">
+            <!-- Left: Typing Pane -->
+            <div class="st-main">
+              <div class="st-subbar">
+                <div id="sentence-stepper" class="st-stepper">
+                  <button type="button" id="btn-prev-sent" aria-label="Câu trước" title="Câu trước (Mũi tên trái)" disabled="">‹</button>
+                  <span>Câu <strong id="current-sentence-num">0</strong>/<span id="total-sentences-num">0</span></span>
+                  <button type="button" id="btn-next-sent" aria-label="Câu tiếp theo" title="Câu tiếp theo (Mũi tên phải)" disabled="">›</button>
+                  <span id="sentence-progress-percent" class="st-stepper__pct">0%</span>
+                </div>
+
+                <div class="st-ribbon__group">
+                  <button type="button" id="reader-accent" class="st-ctrl st-ctrl--voice" aria-haspopup="dialog" aria-expanded="false" aria-controls="voice-audio-popover" title="Chọn giọng đọc đa dạng (US, UK, AU, tự nhiên) và chỉnh âm thanh">
+                    <span>Giọng</span>
+                    <strong id="reader-accent-label">US</strong>
+                    <span class="st-ctrl__chev" aria-hidden="true">▾</span>
+                  </button>
+                  <select id="select-speak-rate" class="st-select" aria-label="Tốc độ đọc tiếng Anh" title="Chọn tốc độ đọc (0.5x – 2.0x)">
+                    <option value="0.5">0.5x</option>
+                    <option value="0.75">0.75x</option>
+                    <option value="0.9">0.9x</option>
+                    <option value="1" selected="">1.0x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="1.75">1.75x</option>
+                    <option value="2">2.0x</option>
+                  </select>
+                  <button type="button" id="btn-speak-sentence" class="st-ctrl" title="Nghe hoặc dừng đọc cả câu tiếng Anh (Ctrl+S)">
+                    <span id="speak-sentence-label">Nghe câu</span><kbd>Ctrl+S</kbd>
+                  </button>
+                  <button type="button" id="btn-word-hint" class="st-ctrl st-ctrl--hint" title="Gợi ý đúng 1 ký tự đang gõ (Phím Tab)" disabled="">
+                    <span>Gợi ý 1 chữ</span><kbd>Tab</kbd>
+                  </button>
+                  <button type="button" id="btn-reset-sentence" class="st-ctrl" title="Làm lại câu hiện tại (Esc)">
+                    Làm lại
+                  </button>
+                </div>
               </div>
-              <div class="vq-win__vn">Tuy nhiên, tôi đang nỗ lực thay đổi thói quen của mình và học cách tiết kiệm tiền khôn ngoan.</div>
-              <div class="vq-win__chips">
-                <span class="done">✓ however</span>
-                <span class="done">✓ trying</span>
-                <span class="done">✓ change</span>
-                <span>habits · thói quen</span>
-                <span>wisely · khôn ngoan</span>
+
+              <!-- 120FPS Typing Arena -->
+              <div id="typing-wrapper" class="st-arena" tabindex="0" aria-label="Vùng gõ văn bản tiếng Anh. Nhấp để gõ hoặc quét chọn chữ để nghe phát âm.">
+                <input id="mobile-typing-input" class="st-mobile-input" type="text" inputmode="text" enterkeyhint="next" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" tabindex="-1" aria-label="Nhập ký tự luyện gõ trên điện thoại">
+                <div id="smooth-caret" class="caret-blinking" aria-hidden="true" style="opacity: 0;"></div>
+                <div id="essay-display" lang="en"><div class="st-empty"><h3 class="st-empty__title">Chưa có bài essay nào</h3><p class="st-empty__desc">Bài mẫu mặc định đã được xóa. Hãy dán bài essay tiếng Anh của bạn để tách câu, dịch nghĩa và luyện gõ từng ký tự.</p><button type="button" class="st-ctrl st-ctrl--accent">Nhập bài essay của bạn</button></div></div>
+              </div>
+
+              <!-- Word-by-Word Breakdown Bar -->
+              <div class="st-chips-bar">
+                <div class="st-chips-bar__head">
+                  <strong>Từ vựng trong câu</strong>
+                  <span>Nhấp vào thẻ từ bất kỳ để nghe phát âm</span>
+                </div>
+                <div id="words-breakdown-container" class="st-chips-list"></div>
+              </div>
+            </div>
+
+            <!-- Right: Vietnamese Translation & Active Word Inspector -->
+            <div class="st-side">
+              <div class="st-vn-box">
+                <div class="st-vn-box__head">
+                  <span>Bản dịch câu hiện tại</span>
+                  <button type="button" id="btn-speak-vn" class="st-vn-btn">Nghe TV</button>
+                </div>
+                <p id="current-sentence-vn">Chưa có bài viết nào. Dán đoạn tiếng Anh của bạn để tách câu và bắt đầu luyện gõ.</p>
+              </div>
+
+              <div class="st-inspector">
+                <div class="st-inspector__head">
+                  <span>Từ đang gõ</span>
+                  <span id="word-length-badge">0 ký tự</span>
+                </div>
+                <div class="st-inspector__word">
+                  <span id="target-word-en">—</span>
+                  <button type="button" id="btn-speak-word" class="st-ctrl" aria-label="Phát âm từ hiện tại">Nghe từ</button>
+                </div>
+                <div>
+                  <div class="st-inspector__head"><span>Nghĩa ngữ cảnh</span></div>
+                  <div id="target-word-vn">Chưa có bài viết</div>
+                </div>
+                <button type="button" id="btn-toggle-word-peek" class="st-ctrl" disabled="">Gợi ý 1 ký tự</button>
               </div>
             </div>
           </div>
 
-          <div class="ly-piece ly-piece--note vq-note" aria-hidden="true">
-            <div class="vq-note__head">
-              <span>Tiến độ câu 5</span>
-              <span class="vq-note__badge">98% đúng</span>
+          <!-- In-Studio Selection Audio Popover -->
+          <div id="selection-audio-toolbar" class="st-sel-bar" role="toolbar" aria-label="Nghe đoạn tiếng Anh đã chọn" hidden="">
+            <div id="selection-audio-preview" class="st-sel-bar__text"></div>
+            <div class="st-sel-bar__btns">
+              <button type="button" id="selection-play" class="st-ctrl st-ctrl--accent">Nghe đoạn chọn</button>
+              <button type="button" id="selection-play-slow" class="st-ctrl">Chậm 0.5x</button>
+              <button type="button" id="selection-stop" class="st-ctrl" aria-label="Dừng đọc">Dừng</button>
+              <button type="button" id="selection-close" class="st-ctrl" aria-label="Đóng thanh nghe">Đóng</button>
             </div>
-            <div class="vq-note__row"><span>Tốc độ phản xạ</span><b>64 WPM</b></div>
-            <div class="vq-note__row"><span>Từ đang mở gợi ý</span><b>habits</b></div>
-            <div class="vq-note__row"><span>Từ cần ôn cuối bài</span><b>2 từ</b></div>
           </div>
-        <button type="button" class="ui-pause loop-pause" aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"></rect><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"></rect></svg></button></div>
+
+          <!-- In-Studio Drawer 1: Custom Essay Manager -->
+          <div id="modal-custom" class="st-drawer" role="dialog" aria-labelledby="lib-drawer-title">
+            <div class="st-drawer__head">
+              <div>
+                <h3 id="lib-drawer-title" class="st-drawer__title">Bài essay của bạn</h3>
+              </div>
+              <button type="button" id="btn-close-modal" class="st-ctrl">Đóng</button>
+            </div>
+
+            <div class="st-field" id="saved-essays-section">
+              <label>
+                <span>Bài essay đã lưu trên trình duyệt</span>
+                <button type="button" id="btn-clear-all-essays" class="st-ctrl st-ctrl--danger" hidden="">Xóa tất cả</button>
+              </label>
+              <div id="essay-saved-list" class="st-saved-list"><div class="st-saved-empty">Chưa có bài viết nào được lưu. Dán đoạn văn tiếng Anh ở khung bên dưới để tạo bài đầu tiên.</div></div>
+            </div>
+
+            <div class="st-form-grid">
+              <div class="st-field st-field--full">
+                <label for="input-essay-title">Tiêu đề bài essay (không bắt buộc)</label>
+                <input id="input-essay-title" type="text" placeholder="Để trống sẽ tự lấy theo câu đầu tiên…">
+              </div>
+
+              <div class="st-field">
+                <label for="input-custom-en">Văn bản tiếng Anh</label>
+                <textarea id="input-custom-en" class="is-mono" rows="5" placeholder="Dán đoạn văn tiếng Anh bạn muốn luyện gõ vào đây…"></textarea>
+              </div>
+
+              <div class="st-field">
+                <label for="input-custom-vn">
+                  <span>Bản dịch tiếng Việt theo từng câu</span>
+                  <button type="button" id="btn-auto-translate" class="st-ctrl">Tự động tách câu và dịch</button>
+                </label>
+                <textarea id="input-custom-vn" rows="5" placeholder="Mỗi dòng ứng với bản dịch 1 câu (hoặc nhấn Tự động tách câu và dịch)…"></textarea>
+              </div>
+            </div>
+
+            <div class="st-ribbon__group">
+              <button type="button" id="btn-cancel-edit" class="st-ctrl" hidden="">Hủy sửa</button>
+              <button type="button" id="btn-clear-form" class="st-ctrl">Xóa ô nhập</button>
+              <button type="button" id="btn-save-custom" class="st-ctrl st-ctrl--accent">Lưu và luyện bài này</button>
+            </div>
+          </div>
+
+          <!-- In-Studio Drawer 2: Essay Completion & Weak Words Summary -->
+          <div id="modal-completion" class="st-drawer" role="dialog" aria-labelledby="done-drawer-title" hidden="">
+            <div class="st-drawer__head">
+              <h3 id="done-drawer-title" class="st-drawer__title">Đã hoàn thành toàn bộ bài essay</h3>
+              <button type="button" id="btn-close-completion" class="st-ctrl">Xem lại khung gõ</button>
+            </div>
+
+            <div class="st-summary-metrics">
+              <div class="st-metric-card"><span>Tốc độ gõ</span><strong id="final-wpm">0</strong></div>
+              <div class="st-metric-card"><span>Tỷ lệ chính xác</span><strong id="final-acc">100%</strong></div>
+              <div class="st-metric-card"><span>Số lần mở gợi ý</span><strong id="final-hints">0</strong></div>
+            </div>
+
+            <div class="st-field">
+              <label><span>Danh sách từ cần ôn lại</span><strong id="weak-words-count">0 từ</strong></label>
+              <div id="weak-words-list" class="st-chips-list"></div>
+            </div>
+
+            <div class="st-ribbon__group">
+              <button type="button" id="btn-restart-essay" class="st-ctrl st-ctrl--accent">Gõ lại bài essay này</button>
+            </div>
+          </div>
+        </div><!-- /#panel-essay -->
+
+        <!-- TAB PANEL 2: BỘ TỪ RIÊNG (PERSONAL DECKS + SUMMIT 2 ENT503 + 6 QUIZLET MODES) -->
+        <div id="panel-vocab" class="st-tab-panel" role="tabpanel" aria-labelledby="tab-studio-vocab" hidden="">
+          <div id="qz-vocab-root" class="qz-root">
+      <!-- Top Deck Switcher Bar -->
+      <div class="qz-topbar">
+        <div class="qz-deck-pills" role="group" aria-label="Chọn bộ từ vựng">
+          <button type="button" class="qz-deck-pill is-active" data-select-deck="builtin-summit-2-ent503">
+            <span>Summit 2 – ENT503</span>
+            <span class="qz-deck-pill__count">952</span>
+          </button>
+          
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <button type="button" class="qz-btn" id="qz-btn-audio-pop" data-open-audio-pop="">🔊 Giọng US · 1x</button>
+          <button type="button" class="qz-btn qz-btn--primary" id="qz-btn-manage-decks">
+            + Tạo / Quản lý bộ từ
+          </button>
+        </div>
+      </div>
+
+      <div class="qz-container">
+        <!-- Active Scope & ENT503 Unit / Section Picker -->
+        <div class="qz-scope-box">
+          <div class="qz-scope-head">
+            <div class="qz-scope-title-wrap">
+              <span class="qz-scope-kicker">Đang học theo giáo trình Summit 2 – ENT503</span>
+              <h2 class="qz-scope-current" id="qz-active-scope-heading">Unit 1 – Dreams and Goals · Ôn cả Unit</h2>
+            </div>
+            <span class="qz-scope-badge" id="qz-active-scope-count">106 mục từ</span>
+          </div>
+
+          
+            <div class="qz-unit-row">
+              <label class="qz-unit-label" for="qz-unit-select">Chọn Unit:</label>
+              <select id="qz-unit-select" class="qz-unit-select" aria-label="Chọn Unit Summit 2 ENT503">
+                
+                  <option value="u01" selected="">
+                    01. Dreams and Goals — Ước mơ và mục tiêu (106 mục)
+                  </option>
+                
+                  <option value="u02">
+                    02. Character and Responsibility — Tính cách và trách nhiệm (100 mục)
+                  </option>
+                
+                  <option value="u03">
+                    03. Fears, Hardships, and Heroism — Nỗi sợ, nghịch cảnh và lòng quả cảm (100 mục)
+                  </option>
+                
+                  <option value="u04">
+                    04. Getting Along with Others — Hòa hợp với người khác (90 mục)
+                  </option>
+                
+                  <option value="u05">
+                    05. Humor — Sự hài hước (74 mục)
+                  </option>
+                
+                  <option value="u06">
+                    06. Troubles While Traveling — Rắc rối khi đi du lịch (81 mục)
+                  </option>
+                
+                  <option value="u07">
+                    07. Mind Over Matter — Sức mạnh của tâm trí (109 mục)
+                  </option>
+                
+                  <option value="u08">
+                    08. Performing at Your Best — Phát huy hết khả năng (101 mục)
+                  </option>
+                
+                  <option value="u09">
+                    09. What Lies Ahead? — Điều gì đang chờ chúng ta? (94 mục)
+                  </option>
+                
+                  <option value="u10">
+                    10. An Interconnected World — Một thế giới kết nối (97 mục)
+                  </option>
+                
+              </select>
+            </div>
+
+            <div class="qz-section-chips" role="group" aria-label="Chọn phần học trong Unit">
+              <button type="button" class="qz-sec-chip is-active" data-select-sec="ALL">
+                <span>Ôn cả Unit</span>
+                <span class="qz-sec-chip__cnt">106</span>
+              </button>
+              
+                <button type="button" class="qz-sec-chip " data-select-sec="u01-preview">
+                  <span>Preview – Đơn xin việc và nguyện vọng</span>
+                  <span class="qz-sec-chip__cnt">26</span>
+                </button>
+              
+                <button type="button" class="qz-sec-chip " data-select-sec="u01-lesson-1">
+                  <span>Lesson 1 – Hỏi về quá trình học tập và làm việc</span>
+                  <span class="qz-sec-chip__cnt">11</span>
+                </button>
+              
+                <button type="button" class="qz-sec-chip " data-select-sec="u01-lesson-2">
+                  <span>Lesson 2 – Trao đổi kế hoạch học tập, nghề nghiệp</span>
+                  <span class="qz-sec-chip__cnt">21</span>
+                </button>
+              
+                <button type="button" class="qz-sec-chip " data-select-sec="u01-lesson-3">
+                  <span>Lesson 3 – So sánh ước mơ và mục tiêu</span>
+                  <span class="qz-sec-chip__cnt">19</span>
+                </button>
+              
+                <button type="button" class="qz-sec-chip " data-select-sec="u01-lesson-4">
+                  <span>Lesson 4 – Mô tả năng lực ứng tuyển</span>
+                  <span class="qz-sec-chip__cnt">26</span>
+                </button>
+              
+                <button type="button" class="qz-sec-chip " data-select-sec="u01-review">
+                  <span>Review – Ôn tập cuối Unit</span>
+                  <span class="qz-sec-chip__cnt">3</span>
+                </button>
+              
+            </div>
+          
+        </div>
+
+        <!-- Six Modes Grid (Modeled After Quizlet Reference Image) -->
+        <div class="qz-modes-wrap">
+          <!-- Group 1: Trò chơi nhiều người -->
+          <section class="qz-mode-group" aria-labelledby="qz-group-multi">
+            <div class="qz-mode-group__head">
+              <h3 id="qz-group-multi" class="qz-mode-group__title">Trò chơi nhiều người</h3>
+              <button type="button" class="qz-quick-join-btn" id="qz-btn-quick-join">
+                Tham gia phòng bằng mã →
+              </button>
+            </div>
+            <div class="qz-mode-grid">
+              <button type="button" class="qz-mode-card" data-open-mode="live">
+                <span class="qz-mode-card__icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <circle cx="9" cy="10" r="3.2" fill="currentColor"></circle>
+    <circle cx="23" cy="10" r="3.2" fill="currentColor"></circle>
+    <circle cx="16" cy="22" r="3.4" fill="currentColor"></circle>
+    <path d="M11.6 11.8L14.5 19M20.4 11.8L17.5 19M12.2 10H19.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+  </svg></span>
+                <span class="qz-mode-card__label">Quizlet Live</span>
+              </button>
+              <button type="button" class="qz-mode-card" data-open-mode="blast">
+                <span class="qz-mode-card__icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <path d="M19.5 5.5c4.2-.4 6.9.6 7 0 .6 3.5-.5 7.4-3.7 10.6l-4.2 4.2-5.1-5.1 4.2-4.2c.6-.6 1.2-1.1 1.8-1.5z" fill="currentColor" opacity="0.18"></path>
+    <path d="M25.8 6.2c-3.9-.4-7.9 1.1-10.7 3.9l-3.6 3.6-3.7.8 2.5 2.5-.9 3.6 3.6-.9 2.5 2.5.8-3.7 3.6-3.6c2.8-2.8 4.3-6.8 3.9-10.7z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path>
+    <circle cx="19.5" cy="12.5" r="1.8" fill="currentColor"></circle>
+    <path d="M6.2 25.8l3.5-3.5M5 21.5l2.2-.6M10.5 27l.6-2.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path>
+  </svg></span>
+                <span class="qz-mode-card__label">Blast</span>
+              </button>
+              <button type="button" class="qz-mode-card" data-open-mode="match">
+                <span class="qz-mode-card__icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <rect x="5" y="6" width="9.5" height="8.5" rx="2.2" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="2.1"></rect>
+    <rect x="17.5" y="6" width="9.5" height="8.5" rx="2.2" stroke="currentColor" stroke-width="2.1"></rect>
+    <rect x="5" y="17.5" width="9.5" height="8.5" rx="2.2" stroke="currentColor" stroke-width="2.1"></rect>
+    <rect x="17.5" y="17.5" width="9.5" height="8.5" rx="2.2" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="2.1"></rect>
+  </svg></span>
+                <span class="qz-mode-card__label">Chơi nhóm Ghép thẻ</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Group 2: Ôn tập trên lớp -->
+          <section class="qz-mode-group" aria-labelledby="qz-group-class">
+            <div class="qz-mode-group__head">
+              <h3 id="qz-group-class" class="qz-mode-group__title">Ôn tập trên lớp</h3>
+            </div>
+            <div class="qz-mode-grid">
+              <button type="button" class="qz-mode-card" data-open-mode="flashcards">
+                <span class="qz-mode-card__icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <rect x="8.5" y="5.5" width="17" height="19" rx="2.8" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="2"></rect>
+    <rect x="5.5" y="8.5" width="17" height="18.5" rx="2.8" fill="#ffffff" stroke="currentColor" stroke-width="2.2"></rect>
+    <path d="M9.5 15h9M9.5 19.5h6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path>
+  </svg></span>
+                <span class="qz-mode-card__label">Thẻ ghi nhớ</span>
+              </button>
+              <button type="button" class="qz-mode-card" data-open-mode="learn">
+                <span class="qz-mode-card__icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <path d="M16 5.5a10.5 10.5 0 1 1-8.8 4.8" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-dasharray="3.5 3.2"></path>
+    <path d="M16 5.5A10.5 10.5 0 0 1 26.5 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+    <path d="M12.2 16.3l2.6 2.6 5.4-5.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg></span>
+                <span class="qz-mode-card__label">Học</span>
+              </button>
+              <button type="button" class="qz-mode-card" data-open-mode="test">
+                <span class="qz-mode-card__icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <rect x="7" y="5" width="18" height="22" rx="3" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="2.2"></rect>
+    <path d="M11 11.5h10M11 16h10M11 20.5h6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path>
+    <circle cx="21.2" cy="20.5" r="1.6" fill="currentColor"></circle>
+  </svg></span>
+                <span class="qz-mode-card__label">Kiểm tra</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Active Scope Vocabulary Entries Table -->
+        <section class="qz-terms-section" aria-label="Danh sách mục từ trong phạm vi đang chọn">
+          <div class="qz-terms-head">
+            <h3 class="qz-terms-title">Thuật ngữ trong phạm vi này (106/106)</h3>
+            <input type="search" id="qz-term-search" class="qz-search-input" value="" placeholder="Tìm từ, từ loại hoặc nghĩa…">
+          </div>
+
+          <div class="qz-terms-list" id="qz-terms-list">
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">job application</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">đơn xin việc</div>
+                <div class="qz-term-row__ex">I filled out a job application at a local bank.</div>
+                <button type="button" class="qz-btn" data-speak-term="job application" title="Nghe phát âm job application">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">employment</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">việc làm</div>
+                <div class="qz-term-row__ex">She is looking for full-time employment.</div>
+                <button type="button" class="qz-btn" data-speak-term="employment" title="Nghe phát âm employment">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">position</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">vị trí công việc</div>
+                <div class="qz-term-row__ex">He applied for the position of sales assistant.</div>
+                <button type="button" class="qz-btn" data-speak-term="position" title="Nghe phát âm position">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">start date</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">ngày bắt đầu làm</div>
+                <div class="qz-term-row__ex">My start date is March 1.</div>
+                <button type="button" class="qz-btn" data-speak-term="start date" title="Nghe phát âm start date">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">training</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">đào tạo</div>
+                <div class="qz-term-row__ex">New staff receive two weeks of training.</div>
+                <button type="button" class="qz-btn" data-speak-term="training" title="Nghe phát âm training">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">employment history</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">quá trình làm việc</div>
+                <div class="qz-term-row__ex">List your employment history from newest to oldest.</div>
+                <button type="button" class="qz-btn" data-speak-term="employment history" title="Nghe phát âm employment history">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">contact information</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">thông tin liên lạc</div>
+                <div class="qz-term-row__ex">Please check that your contact information is correct.</div>
+                <button type="button" class="qz-btn" data-speak-term="contact information" title="Nghe phát âm contact information">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">wait and see</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">chờ xem chuyện gì sẽ xảy ra</div>
+                <div class="qz-term-row__ex">I've sent in my applications. Now I'll just have to wait and see.</div>
+                <button type="button" class="qz-btn" data-speak-term="wait and see" title="Nghe phát âm wait and see">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">overkill</div>
+                  <span class="qz-term-row__pos">danh từ · Có trong bài mẫu</span>
+                </div>
+                <div class="qz-term-row__vi">việc làm quá mức cần thiết</div>
+                <div class="qz-term-row__ex">Sending five reminders in one day would be overkill.</div>
+                <button type="button" class="qz-btn" data-speak-term="overkill" title="Nghe phát âm overkill">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">not take any chances</div>
+                  <span class="qz-term-row__pos">thành ngữ có động từ</span>
+                </div>
+                <div class="qz-term-row__vi">không mạo hiểm, không đánh liều</div>
+                <div class="qz-term-row__ex">I did not want to take any chances, so I saved two copies.</div>
+                <button type="button" class="qz-btn" data-speak-term="not take any chances" title="Nghe phát âm not take any chances">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">have one's heart set on something</div>
+                  <span class="qz-term-row__pos">thành ngữ có động từ</span>
+                </div>
+                <div class="qz-term-row__vi">rất mong muốn, quyết tâm có hoặc làm điều gì</div>
+                <div class="qz-term-row__ex">She's got her heart set on studying at the Culinary Center.</div>
+                <button type="button" class="qz-btn" data-speak-term="have one's heart set on something" title="Nghe phát âm have one's heart set on something">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">six of one, half a dozen of the other</div>
+                  <span class="qz-term-row__pos">thành ngữ</span>
+                </div>
+                <div class="qz-term-row__vi">như nhau cả thôi, chẳng khác gì nhau</div>
+                <div class="qz-term-row__ex">Both courses cost the same and cover the same topics. It's six of one, half a dozen of the other.</div>
+                <button type="button" class="qz-btn" data-speak-term="six of one, half a dozen of the other" title="Nghe phát âm six of one, half a dozen of the other">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">run-of-the-mill</div>
+                  <span class="qz-term-row__pos">tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">bình thường, không có gì nổi bật</div>
+                <div class="qz-term-row__ex">That college is pretty run-of-the-mill.</div>
+                <button type="button" class="qz-btn" data-speak-term="run-of-the-mill" title="Nghe phát âm run-of-the-mill">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">all in all</div>
+                  <span class="qz-term-row__pos">cụm trạng ngữ</span>
+                </div>
+                <div class="qz-term-row__vi">nhìn chung, xét về tổng thể</div>
+                <div class="qz-term-row__ex">All in all, the course was worth my time.</div>
+                <button type="button" class="qz-btn" data-speak-term="all in all" title="Nghe phát âm all in all">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">keep one's fingers crossed</div>
+                  <span class="qz-term-row__pos">thành ngữ có động từ</span>
+                </div>
+                <div class="qz-term-row__vi">cầu chúc may mắn</div>
+                <div class="qz-term-row__ex">I'll keep my fingers crossed for your interview.</div>
+                <button type="button" class="qz-btn" data-speak-term="keep one's fingers crossed" title="Nghe phát âm keep one's fingers crossed">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">prestige</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">uy tín, danh tiếng</div>
+                <div class="qz-term-row__ex">A degree from that institute has a lot of prestige.</div>
+                <button type="button" class="qz-btn" data-speak-term="prestige" title="Nghe phát âm prestige">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">demanding</div>
+                  <span class="qz-term-row__pos">tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">đòi hỏi cao, khắt khe</div>
+                <div class="qz-term-row__ex">The training program is very demanding.</div>
+                <button type="button" class="qz-btn" data-speak-term="demanding" title="Nghe phát âm demanding">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">fill out a form</div>
+                  <span class="qz-term-row__pos">cụm động từ (phrasal verb)</span>
+                </div>
+                <div class="qz-term-row__vi">điền vào biểu mẫu</div>
+                <div class="qz-term-row__ex">Please fill out this form before your interview.</div>
+                <button type="button" class="qz-btn" data-speak-term="fill out a form" title="Nghe phát âm fill out a form">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">applicant</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">người nộp đơn, ứng viên</div>
+                <div class="qz-term-row__ex">Each applicant has ten minutes to introduce themselves.</div>
+                <button type="button" class="qz-btn" data-speak-term="applicant" title="Nghe phát âm applicant">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">currently employed</div>
+                  <span class="qz-term-row__pos">cụm tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">hiện đang có việc làm</div>
+                <div class="qz-term-row__ex">I am currently employed at a bookstore.</div>
+                <button type="button" class="qz-btn" data-speak-term="currently employed" title="Nghe phát âm currently employed">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">field of study</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">ngành học</div>
+                <div class="qz-term-row__ex">My field of study is software engineering.</div>
+                <button type="button" class="qz-btn" data-speak-term="field of study" title="Nghe phát âm field of study">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">short-term goal</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">mục tiêu ngắn hạn</div>
+                <div class="qz-term-row__ex">My short-term goal is to pass my English test.</div>
+                <button type="button" class="qz-btn" data-speak-term="short-term goal" title="Nghe phát âm short-term goal">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">long-term goal</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">mục tiêu dài hạn</div>
+                <div class="qz-term-row__ex">Her long-term goal is to run a small hotel.</div>
+                <button type="button" class="qz-btn" data-speak-term="long-term goal" title="Nghe phát âm long-term goal">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">a better bet</div>
+                  <span class="qz-term-row__pos">thành ngữ có danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">lựa chọn có triển vọng hơn</div>
+                <div class="qz-term-row__ex">The morning class is a better bet because I work at night.</div>
+                <button type="button" class="qz-btn" data-speak-term="a better bet" title="Nghe phát âm a better bet">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">competitive</div>
+                  <span class="qz-term-row__pos">tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">có tính cạnh tranh</div>
+                <div class="qz-term-row__ex">Getting into this design school is competitive.</div>
+                <button type="button" class="qz-btn" data-speak-term="competitive" title="Nghe phát âm competitive">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">superior</div>
+                  <span class="qz-term-row__pos">tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">vượt trội, có chất lượng cao hơn</div>
+                <div class="qz-term-row__ex">She chose that school because it offers superior training.</div>
+                <button type="button" class="qz-btn" data-speak-term="superior" title="Nghe phát âm superior">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">background</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">lý lịch, nền tảng</div>
+                <div class="qz-term-row__ex">Tell me a little about your background.</div>
+                <button type="button" class="qz-btn" data-speak-term="background" title="Nghe phát âm background">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">formal training</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">đào tạo chính quy</div>
+                <div class="qz-term-row__ex">She performed with bands before she had any formal training.</div>
+                <button type="button" class="qz-btn" data-speak-term="formal training" title="Nghe phát âm formal training">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">world-class</div>
+                  <span class="qz-term-row__pos">tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">đẳng cấp thế giới</div>
+                <div class="qz-term-row__ex">He has competed in world-class events for years.</div>
+                <button type="button" class="qz-btn" data-speak-term="world-class" title="Nghe phát âm world-class">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">a close call</div>
+                  <span class="qz-term-row__pos">thành ngữ có danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">tình huống suýt gặp nguy hoặc suýt thất bại</div>
+                <div class="qz-term-row__ex">We had a close call in the final, but we won by one point.</div>
+                <button type="button" class="qz-btn" data-speak-term="a close call" title="Nghe phát âm a close call">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">be renowned for</div>
+                  <span class="qz-term-row__pos">cụm tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">nổi tiếng về điều gì</div>
+                <div class="qz-term-row__ex">Our music school is renowned for its choir.</div>
+                <button type="button" class="qz-btn" data-speak-term="be renowned for" title="Nghe phát âm be renowned for">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">cultural heritage</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">di sản văn hóa</div>
+                <div class="qz-term-row__ex">Music is part of my family's cultural heritage.</div>
+                <button type="button" class="qz-btn" data-speak-term="cultural heritage" title="Nghe phát âm cultural heritage">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">indigenous</div>
+                  <span class="qz-term-row__pos">tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">bản địa</div>
+                <div class="qz-term-row__ex">The singer writes songs in an indigenous language.</div>
+                <button type="button" class="qz-btn" data-speak-term="indigenous" title="Nghe phát âm indigenous">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">year after year</div>
+                  <span class="qz-term-row__pos">cụm trạng ngữ</span>
+                </div>
+                <div class="qz-term-row__vi">năm này qua năm khác</div>
+                <div class="qz-term-row__ex">She returned to the same stage year after year.</div>
+                <button type="button" class="qz-btn" data-speak-term="year after year" title="Nghe phát âm year after year">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">social justice</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">công bằng xã hội</div>
+                <div class="qz-term-row__ex">His songs tell stories about social justice.</div>
+                <button type="button" class="qz-btn" data-speak-term="social justice" title="Nghe phát âm social justice">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">concentration</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">sự tập trung</div>
+                <div class="qz-term-row__ex">Noise breaks my concentration when I study.</div>
+                <button type="button" class="qz-btn" data-speak-term="concentration" title="Nghe phát âm concentration">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">biography</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">tiểu sử</div>
+                <div class="qz-term-row__ex">We wrote a short biography of a classmate.</div>
+                <button type="button" class="qz-btn" data-speak-term="biography" title="Nghe phát âm biography">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">decide on</div>
+                  <span class="qz-term-row__pos">động từ + bổ ngữ · Có trong bài mẫu</span>
+                </div>
+                <div class="qz-term-row__vi">quyết định chọn</div>
+                <div class="qz-term-row__ex">Have you decided on a career yet?</div>
+                <button type="button" class="qz-btn" data-speak-term="decide on" title="Nghe phát âm decide on">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">take up</div>
+                  <span class="qz-term-row__pos">cụm động từ (phrasal verb) · Có trong bài mẫu</span>
+                </div>
+                <div class="qz-term-row__vi">bắt đầu theo học, theo đuổi</div>
+                <div class="qz-term-row__ex">I'm thinking of taking up photography.</div>
+                <button type="button" class="qz-btn" data-speak-term="take up" title="Nghe phát âm take up">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">apply to a school</div>
+                  <span class="qz-term-row__pos">động từ + bổ ngữ</span>
+                </div>
+                <div class="qz-term-row__vi">nộp đơn vào trường</div>
+                <div class="qz-term-row__ex">I applied to two universities in Cần Thơ.</div>
+                <button type="button" class="qz-btn" data-speak-term="apply to a school" title="Nghe phát âm apply to a school">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">apply for a job</div>
+                  <span class="qz-term-row__pos">động từ + bổ ngữ</span>
+                </div>
+                <div class="qz-term-row__vi">nộp đơn xin việc</div>
+                <div class="qz-term-row__ex">I applied for a summer job at a bookstore.</div>
+                <button type="button" class="qz-btn" data-speak-term="apply for a job" title="Nghe phát âm apply for a job">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">sign up for</div>
+                  <span class="qz-term-row__pos">cụm động từ (phrasal verb) · Có trong bài mẫu</span>
+                </div>
+                <div class="qz-term-row__vi">đăng ký tham gia khóa học hoặc hoạt động</div>
+                <div class="qz-term-row__ex">I signed up for a free English class.</div>
+                <button type="button" class="qz-btn" data-speak-term="sign up for" title="Nghe phát âm sign up for">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">switch to</div>
+                  <span class="qz-term-row__pos">động từ + bổ ngữ · Có trong bài mẫu</span>
+                </div>
+                <div class="qz-term-row__vi">chuyển sang</div>
+                <div class="qz-term-row__ex">He switched to computer science in his second year.</div>
+                <button type="button" class="qz-btn" data-speak-term="switch to" title="Nghe phát âm switch to">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">be accepted to a school</div>
+                  <span class="qz-term-row__pos">cụm động từ bị động</span>
+                </div>
+                <div class="qz-term-row__vi">được nhận vào một trường</div>
+                <div class="qz-term-row__ex">Nam was accepted to his first-choice college.</div>
+                <button type="button" class="qz-btn" data-speak-term="be accepted to a school" title="Nghe phát âm be accepted to a school">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">be accepted into a program</div>
+                  <span class="qz-term-row__pos">cụm động từ bị động</span>
+                </div>
+                <div class="qz-term-row__vi">được nhận vào một chương trình</div>
+                <div class="qz-term-row__ex">I was accepted into the summer program.</div>
+                <button type="button" class="qz-btn" data-speak-term="be accepted into a program" title="Nghe phát âm be accepted into a program">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">be accepted by a school</div>
+                  <span class="qz-term-row__pos">cụm động từ bị động</span>
+                </div>
+                <div class="qz-term-row__vi">được một trường chấp nhận</div>
+                <div class="qz-term-row__ex">Her application was accepted by both schools.</div>
+                <button type="button" class="qz-btn" data-speak-term="be accepted by a school" title="Nghe phát âm be accepted by a school">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">be rejected by</div>
+                  <span class="qz-term-row__pos">cụm động từ bị động</span>
+                </div>
+                <div class="qz-term-row__vi">bị từ chối</div>
+                <div class="qz-term-row__ex">He was rejected by his first-choice college.</div>
+                <button type="button" class="qz-btn" data-speak-term="be rejected by" title="Nghe phát âm be rejected by">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">enroll in</div>
+                  <span class="qz-term-row__pos">động từ + bổ ngữ</span>
+                </div>
+                <div class="qz-term-row__vi">ghi danh vào</div>
+                <div class="qz-term-row__ex">We enrolled in an online marketing course.</div>
+                <button type="button" class="qz-btn" data-speak-term="enroll in" title="Nghe phát âm enroll in">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">Thanks for asking.</div>
+                  <span class="qz-term-row__pos">mẫu câu giao tiếp</span>
+                </div>
+                <div class="qz-term-row__vi">Cảm ơn bạn đã hỏi thăm.</div>
+                <div class="qz-term-row__ex">My new job is going well. Thanks for asking.</div>
+                <button type="button" class="qz-btn" data-speak-term="Thanks for asking." title="Nghe phát âm Thanks for asking.">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">Correct me if I'm wrong, but…</div>
+                  <span class="qz-term-row__pos">mẫu câu giao tiếp</span>
+                </div>
+                <div class="qz-term-row__vi">Nếu tôi nhầm thì cứ sửa, nhưng…</div>
+                <div class="qz-term-row__ex">Correct me if I'm wrong, but didn't you study law?</div>
+                <button type="button" class="qz-btn" data-speak-term="Correct me if I'm wrong, but…" title="Nghe phát âm Correct me if I'm wrong, but…">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">as a matter of fact</div>
+                  <span class="qz-term-row__pos">cụm trạng ngữ</span>
+                </div>
+                <div class="qz-term-row__vi">thật ra, thực ra thì</div>
+                <div class="qz-term-row__ex">As a matter of fact, I applied for that job yesterday.</div>
+                <button type="button" class="qz-btn" data-speak-term="as a matter of fact" title="Nghe phát âm as a matter of fact">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">I've given it some thought and…</div>
+                  <span class="qz-term-row__pos">mẫu câu giao tiếp</span>
+                </div>
+                <div class="qz-term-row__vi">Tôi đã suy nghĩ và…</div>
+                <div class="qz-term-row__ex">I've given it some thought and I want to study design.</div>
+                <button type="button" class="qz-btn" data-speak-term="I've given it some thought and…" title="Nghe phát âm I've given it some thought and…">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">steer someone in the right direction</div>
+                  <span class="qz-term-row__pos">thành ngữ có động từ</span>
+                </div>
+                <div class="qz-term-row__vi">chỉ cho ai hướng đi đúng</div>
+                <div class="qz-term-row__ex">Could you steer me in the right direction?</div>
+                <button type="button" class="qz-btn" data-speak-term="steer someone in the right direction" title="Nghe phát âm steer someone in the right direction">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">I'd be more than happy to.</div>
+                  <span class="qz-term-row__pos">mẫu câu giao tiếp</span>
+                </div>
+                <div class="qz-term-row__vi">Tôi rất sẵn lòng.</div>
+                <div class="qz-term-row__ex">“Could you look at my résumé?” “I’d be more than happy to.”</div>
+                <button type="button" class="qz-btn" data-speak-term="I'd be more than happy to." title="Nghe phát âm I'd be more than happy to.">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">I really appreciate it.</div>
+                  <span class="qz-term-row__pos">mẫu câu giao tiếp</span>
+                </div>
+                <div class="qz-term-row__vi">Tôi thật sự cảm kích.</div>
+                <div class="qz-term-row__ex">Thanks for your advice. I really appreciate it.</div>
+                <button type="button" class="qz-btn" data-speak-term="I really appreciate it." title="Nghe phát âm I really appreciate it.">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">course of study</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">chương trình hoặc ngành học</div>
+                <div class="qz-term-row__ex">She chose a course of study in design.</div>
+                <button type="button" class="qz-btn" data-speak-term="course of study" title="Nghe phát âm course of study">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">refresher course</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">khóa ôn lại kiến thức</div>
+                <div class="qz-term-row__ex">I took a refresher course in math before university.</div>
+                <button type="button" class="qz-btn" data-speak-term="refresher course" title="Nghe phát âm refresher course">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">elective</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">môn tự chọn</div>
+                <div class="qz-term-row__ex">I chose photography as an elective this semester.</div>
+                <button type="button" class="qz-btn" data-speak-term="elective" title="Nghe phát âm elective">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">fulfill a dream</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">thực hiện ước mơ</div>
+                <div class="qz-term-row__ex">She fulfilled her dream of becoming a pilot.</div>
+                <button type="button" class="qz-btn" data-speak-term="fulfill a dream" title="Nghe phát âm fulfill a dream">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">set a goal</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">đặt mục tiêu</div>
+                <div class="qz-term-row__ex">I set a goal of reading two books a month.</div>
+                <button type="button" class="qz-btn" data-speak-term="set a goal" title="Nghe phát âm set a goal">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">work toward(s) a goal</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">nỗ lực để đạt một mục tiêu</div>
+                <div class="qz-term-row__ex">I work toward my goal by studying English every evening.</div>
+                <button type="button" class="qz-btn" data-speak-term="work toward(s) a goal" title="Nghe phát âm work toward(s) a goal">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">pursue a goal</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">theo đuổi mục tiêu</div>
+                <div class="qz-term-row__ex">Many young people move to the city to pursue their goals.</div>
+                <button type="button" class="qz-btn" data-speak-term="pursue a goal" title="Nghe phát âm pursue a goal">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">put off</div>
+                  <span class="qz-term-row__pos">cụm động từ (phrasal verb) · Có trong bài mẫu</span>
+                </div>
+                <div class="qz-term-row__vi">trì hoãn</div>
+                <div class="qz-term-row__ex">Don't put off your studies until next year.</div>
+                <button type="button" class="qz-btn" data-speak-term="put off" title="Nghe phát âm put off">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">share responsibilities</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">chia sẻ trách nhiệm</div>
+                <div class="qz-term-row__ex">My roommate and I share responsibilities at home.</div>
+                <button type="button" class="qz-btn" data-speak-term="share responsibilities" title="Nghe phát âm share responsibilities">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">ambitious</div>
+                  <span class="qz-term-row__pos">tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">đầy tham vọng, đòi hỏi nhiều nỗ lực</div>
+                <div class="qz-term-row__ex">Opening ten stores in a year is very ambitious.</div>
+                <button type="button" class="qz-btn" data-speak-term="ambitious" title="Nghe phát âm ambitious">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">modest</div>
+                  <span class="qz-term-row__pos">tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">khiêm tốn, vừa phải</div>
+                <div class="qz-term-row__ex">My goal is modest: I just want a stable job.</div>
+                <button type="button" class="qz-btn" data-speak-term="modest" title="Nghe phát âm modest">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">achievable</div>
+                  <span class="qz-term-row__pos">tính từ · Có trong bài mẫu</span>
+                </div>
+                <div class="qz-term-row__vi">có thể đạt được</div>
+                <div class="qz-term-row__ex">Learning five words a day is an achievable goal.</div>
+                <button type="button" class="qz-btn" data-speak-term="achievable" title="Nghe phát âm achievable">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">unachievable</div>
+                  <span class="qz-term-row__pos">tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">không thể đạt được</div>
+                <div class="qz-term-row__ex">With only one day left, the target seems unachievable.</div>
+                <button type="button" class="qz-btn" data-speak-term="unachievable" title="Nghe phát âm unachievable">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">realistic</div>
+                  <span class="qz-term-row__pos">tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">thực tế, hợp với khả năng</div>
+                <div class="qz-term-row__ex">Saving a little each week is a realistic plan.</div>
+                <button type="button" class="qz-btn" data-speak-term="realistic" title="Nghe phát âm realistic">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">unrealistic</div>
+                  <span class="qz-term-row__pos">tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">thiếu thực tế</div>
+                <div class="qz-term-row__ex">It is unrealistic to learn a language in a week.</div>
+                <button type="button" class="qz-btn" data-speak-term="unrealistic" title="Nghe phát âm unrealistic">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">breadwinner</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">trụ cột kinh tế trong gia đình</div>
+                <div class="qz-term-row__ex">Sarah is the primary breadwinner in her family.</div>
+                <button type="button" class="qz-btn" data-speak-term="breadwinner" title="Nghe phát âm breadwinner">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">caregiver</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">người chăm sóc trẻ em, người bệnh hoặc người cần giúp đỡ</div>
+                <div class="qz-term-row__ex">Dan is the main caregiver for his children.</div>
+                <button type="button" class="qz-btn" data-speak-term="caregiver" title="Nghe phát âm caregiver">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">have a double standard</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">có tiêu chuẩn kép (đối xử thiên vị)</div>
+                <div class="qz-term-row__ex">Society often has a double standard for men and women.</div>
+                <button type="button" class="qz-btn" data-speak-term="have a double standard" title="Nghe phát âm have a double standard">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">sexist</div>
+                  <span class="qz-term-row__pos">tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">phân biệt giới tính</div>
+                <div class="qz-term-row__ex">Comments judging stay-at-home dads can be sexist.</div>
+                <button type="button" class="qz-btn" data-speak-term="sexist" title="Nghe phát âm sexist">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">lifelong dream</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">ước mơ cả đời</div>
+                <div class="qz-term-row__ex">Designing a game is my lifelong dream.</div>
+                <button type="button" class="qz-btn" data-speak-term="lifelong dream" title="Nghe phát âm lifelong dream">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">stay-at-home dad</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">người cha ở nhà chăm con</div>
+                <div class="qz-term-row__ex">As a stay-at-home dad, Ben takes his children to school.</div>
+                <button type="button" class="qz-btn" data-speak-term="stay-at-home dad" title="Nghe phát âm stay-at-home dad">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">household chores</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">việc nhà</div>
+                <div class="qz-term-row__ex">We split the household chores on Sundays.</div>
+                <button type="button" class="qz-btn" data-speak-term="household chores" title="Nghe phát âm household chores">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">have experience in</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">có kinh nghiệm trong một lĩnh vực</div>
+                <div class="qz-term-row__ex">I have experience in web design.</div>
+                <button type="button" class="qz-btn" data-speak-term="have experience in" title="Nghe phát âm have experience in">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">have experience with</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">có kinh nghiệm làm việc với người, công cụ hoặc tình huống</div>
+                <div class="qz-term-row__ex">I have experience with young learners.</div>
+                <button type="button" class="qz-btn" data-speak-term="have experience with" title="Nghe phát âm have experience with">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">have training in</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">được đào tạo về</div>
+                <div class="qz-term-row__ex">She has training in first aid.</div>
+                <button type="button" class="qz-btn" data-speak-term="have training in" title="Nghe phát âm have training in">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">get experience in</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">tích lũy kinh nghiệm</div>
+                <div class="qz-term-row__ex">The internship helped me get experience in marketing.</div>
+                <button type="button" class="qz-btn" data-speak-term="get experience in" title="Nghe phát âm get experience in">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">get training in</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">được huấn luyện</div>
+                <div class="qz-term-row__ex">All guards get training in safety.</div>
+                <button type="button" class="qz-btn" data-speak-term="get training in" title="Nghe phát âm get training in">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">get a degree in</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">lấy bằng đại học hoặc sau đại học ngành nào</div>
+                <div class="qz-term-row__ex">My sister got a degree in engineering.</div>
+                <button type="button" class="qz-btn" data-speak-term="get a degree in" title="Nghe phát âm get a degree in">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">get a certificate in</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">lấy chứng chỉ về lĩnh vực nào</div>
+                <div class="qz-term-row__ex">I got a certificate in web design.</div>
+                <button type="button" class="qz-btn" data-speak-term="get a certificate in" title="Nghe phát âm get a certificate in">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">get certified in</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">được cấp chứng nhận</div>
+                <div class="qz-term-row__ex">I want to get certified in project management.</div>
+                <button type="button" class="qz-btn" data-speak-term="get certified in" title="Nghe phát âm get certified in">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">brag about yourself</div>
+                  <span class="qz-term-row__pos">động từ + bổ ngữ</span>
+                </div>
+                <div class="qz-term-row__vi">khoe khoang bản thân</div>
+                <div class="qz-term-row__ex">Don't brag about yourself in an interview.</div>
+                <button type="button" class="qz-btn" data-speak-term="brag about yourself" title="Nghe phát âm brag about yourself">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">criticize</div>
+                  <span class="qz-term-row__pos">động từ</span>
+                </div>
+                <div class="qz-term-row__vi">chỉ trích</div>
+                <div class="qz-term-row__ex">Never criticize your former boss.</div>
+                <button type="button" class="qz-btn" data-speak-term="criticize" title="Nghe phát âm criticize">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">handshake</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">cái bắt tay</div>
+                <div class="qz-term-row__ex">A firm handshake makes a good first impression.</div>
+                <button type="button" class="qz-btn" data-speak-term="handshake" title="Nghe phát âm handshake">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">reassure</div>
+                  <span class="qz-term-row__pos">động từ</span>
+                </div>
+                <div class="qz-term-row__vi">trấn an</div>
+                <div class="qz-term-row__ex">His calm answers reassured the interviewer.</div>
+                <button type="button" class="qz-btn" data-speak-term="reassure" title="Nghe phát âm reassure">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">relevant</div>
+                  <span class="qz-term-row__pos">tính từ</span>
+                </div>
+                <div class="qz-term-row__vi">liên quan</div>
+                <div class="qz-term-row__ex">Mention only relevant experience.</div>
+                <button type="button" class="qz-btn" data-speak-term="relevant" title="Nghe phát âm relevant">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">demonstrate</div>
+                  <span class="qz-term-row__pos">động từ</span>
+                </div>
+                <div class="qz-term-row__vi">chứng tỏ</div>
+                <div class="qz-term-row__ex">Use examples to demonstrate your skills.</div>
+                <button type="button" class="qz-btn" data-speak-term="demonstrate" title="Nghe phát âm demonstrate">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">qualification</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">năng lực, kinh nghiệm hoặc bằng cấp cần cho một công việc</div>
+                <div class="qz-term-row__ex">What qualifications does this job require?</div>
+                <button type="button" class="qz-btn" data-speak-term="qualification" title="Nghe phát âm qualification">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">land an interview</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">giành được buổi phỏng vấn</div>
+                <div class="qz-term-row__ex">A strong résumé helped her land an interview.</div>
+                <button type="button" class="qz-btn" data-speak-term="land an interview" title="Nghe phát âm land an interview">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">major red flag</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">dấu hiệu cảnh báo nghiêm trọng</div>
+                <div class="qz-term-row__ex">Arriving late to an interview is a major red flag.</div>
+                <button type="button" class="qz-btn" data-speak-term="major red flag" title="Nghe phát âm major red flag">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">punctuality</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">sự đúng giờ</div>
+                <div class="qz-term-row__ex">Punctuality is expected in every workplace.</div>
+                <button type="button" class="qz-btn" data-speak-term="punctuality" title="Nghe phát âm punctuality">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">get off on the wrong foot</div>
+                  <span class="qz-term-row__pos">thành ngữ có động từ</span>
+                </div>
+                <div class="qz-term-row__vi">khởi đầu không suôn sẻ, gây ấn tượng xấu</div>
+                <div class="qz-term-row__ex">Being too casual can get you off on the wrong foot.</div>
+                <button type="button" class="qz-btn" data-speak-term="get off on the wrong foot" title="Nghe phát âm get off on the wrong foot">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">airtight excuse</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">lý do biện minh khó bác bỏ</div>
+                <div class="qz-term-row__ex">If you are late, provide an airtight excuse.</div>
+                <button type="button" class="qz-btn" data-speak-term="airtight excuse" title="Nghe phát âm airtight excuse">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">stay on topic</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">bám sát chủ đề</div>
+                <div class="qz-term-row__ex">Stay on topic when answering interview questions.</div>
+                <button type="button" class="qz-btn" data-speak-term="stay on topic" title="Nghe phát âm stay on topic">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">people person</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">người hòa đồng, giỏi giao tiếp</div>
+                <div class="qz-term-row__ex">I'm a people person and enjoy working with clients.</div>
+                <button type="button" class="qz-btn" data-speak-term="people person" title="Nghe phát âm people person">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">résumé</div>
+                  <span class="qz-term-row__pos">danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">bản tóm tắt học vấn và kinh nghiệm để xin việc</div>
+                <div class="qz-term-row__ex">My résumé lists two summer jobs.</div>
+                <button type="button" class="qz-btn" data-speak-term="résumé" title="Nghe phát âm résumé">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">hiring manager</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">người phụ trách tuyển người cho vị trí đang trống</div>
+                <div class="qz-term-row__ex">The hiring manager asked about my last project.</div>
+                <button type="button" class="qz-btn" data-speak-term="hiring manager" title="Nghe phát âm hiring manager">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">people skills</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">kỹ năng giao tiếp và làm việc với người khác</div>
+                <div class="qz-term-row__ex">A receptionist needs good people skills.</div>
+                <button type="button" class="qz-btn" data-speak-term="people skills" title="Nghe phát âm people skills">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">former employer</div>
+                  <span class="qz-term-row__pos">cụm danh từ · Mở rộng</span>
+                </div>
+                <div class="qz-term-row__vi">nơi hoặc người từng thuê mình làm việc</div>
+                <div class="qz-term-row__ex">My former employer gave me a reference.</div>
+                <button type="button" class="qz-btn" data-speak-term="former employer" title="Nghe phát âm former employer">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">work toward a goal</div>
+                  <span class="qz-term-row__pos">cụm động từ</span>
+                </div>
+                <div class="qz-term-row__vi">nỗ lực để đạt mục tiêu</div>
+                <div class="qz-term-row__ex">I'm working toward my goal of speaking English at work.</div>
+                <button type="button" class="qz-btn" data-speak-term="work toward a goal" title="Nghe phát âm work toward a goal">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">summer internship</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">kỳ thực tập hè</div>
+                <div class="qz-term-row__ex">I applied for a summer internship at a software company.</div>
+                <button type="button" class="qz-btn" data-speak-term="summer internship" title="Nghe phát âm summer internship">🔊</button>
+              </div>
+            
+              <div class="qz-term-row">
+                <div>
+                  <div class="qz-term-row__en">candidate for a position</div>
+                  <span class="qz-term-row__pos">cụm danh từ</span>
+                </div>
+                <div class="qz-term-row__vi">ứng viên cho một vị trí</div>
+                <div class="qz-term-row__ex">Her project experience makes her a strong candidate for the position.</div>
+                <button type="button" class="qz-btn" data-speak-term="candidate for a position" title="Nghe phát âm candidate for a position">🔊</button>
+              </div>
+            
+          </div>
+        </section>
       </div>
     </div>
-  </section>
 
-  <!-- SECTION 2: LIVE INTERACTIVE STUDIO (app-frame live, 1 screen desktop, 2 screens phone/tablet) -->
-  <section class="section" id="studio" style="--h: 1; --hm: 2" aria-labelledby="studio-h">
-    <div class="wrap">
-      <div class="grid studio-head">
-        <h2 id="studio-h" class="span-5">Phòng luyện viết essay trực tiếp</h2>
-        <p class="span-6 start-7">Nhấp vào khung chữ bên dưới để gõ ngay, hoặc bôi đen bất kỳ cụm từ nào để nghe phát âm tiếng Anh gốc.</p>
-      </div>
-
-      <div class="ui ui-studio fill" data-visual="" id="studio-app" role="region" aria-label="Không gian luyện gõ essay tương tác">
-        <!-- GPU scaleX Progress Hairline -->
-        <div class="st-progress-track" aria-hidden="true">
-          <div id="essay-progress-bar" class="st-progress-bar" style="transform: scaleX(0);"></div>
-        </div>
-
-        <!-- Top Control Ribbon -->
-        <div class="st-ribbon">
-          <div class="st-ribbon__group">
-            <div class="st-seg" role="group" aria-label="Chế độ hiển thị chữ">
-              <button type="button" id="mode-ghost" aria-pressed="false" title="Hiện chữ mờ dẫn đường">Chữ mờ</button>
-              <button type="button" id="mode-first" aria-pressed="false" title="Chỉ hiện ký tự đầu mỗi từ">Đầu từ</button>
-              <button type="button" id="mode-mask" class="is-active" aria-pressed="true" title="Ẩn toàn bộ ký tự">Ẩn hết</button>
+          <!-- Personal Decks & .docx / Bulk Import Drawer -->
+          <div id="vc-import-drawer" class="st-drawer vc-import-drawer" role="dialog" aria-labelledby="vc-import-title" hidden="">
+            <div class="st-drawer__head">
+              <h3 id="vc-import-title" class="st-drawer__title">Quản lý bộ từ riêng &amp; nhập dữ liệu</h3>
+              <button type="button" id="vc-btn-close-import" class="st-ctrl">Đóng</button>
             </div>
 
-            <div class="st-seg" role="group" aria-label="Chế độ kiểm lỗi">
-              <button type="button" id="err-mode-stop" class="is-active" aria-pressed="true" title="Chặn gõ tiếp khi sai, sai 2 lần tự mở gợi ý">Khóa sai</button>
-              <button type="button" id="err-mode-free" aria-pressed="false" title="Cho phép gõ tự do và xóa bằng Backspace">Tự do</button>
-            </div>
-
-            <div class="st-seg" role="group" aria-label="Bố cục hiển thị bài">
-              <button type="button" id="view-sentence" class="is-active" aria-pressed="true">Từng câu</button>
-              <button type="button" id="view-full" aria-pressed="false">Cả bài</button>
-            </div>
-          </div>
-
-          <div class="st-ribbon__group">
-            <div class="st-stats" aria-label="Chỉ số luyện gõ">
-              <div class="st-stat"><span>WPM</span><strong id="stat-wpm">0</strong></div>
-              <div class="st-stat"><span>Đúng</span><strong id="stat-accuracy">100%</strong></div>
-              <div class="st-stat"><span>Gợi ý</span><strong id="stat-hints">0</strong></div>
-            </div>
-
-            <button type="button" id="btn-open-essay-modal" class="st-ctrl st-ctrl--accent" title="Đổi bài mẫu hoặc dán bài essay mới">
-              <span id="current-essay-label">Spending Habits (8 câu)</span>
-            </button>
-
-            <button type="button" id="btn-theme-toggle" class="st-ctrl" aria-label="Đổi nền sáng hoặc tối cho khung gõ" title="Đổi nền sáng/tối khung gõ">
-              Nền gõ
-            </button>
-          </div>
-        </div>
-
-        <!-- Main Split Workspace -->
-        <div class="st-workspace">
-          <!-- Left: Typing Pane -->
-          <div class="st-main">
-            <div class="st-subbar">
-              <div class="st-stepper">
-                <button type="button" id="btn-prev-sent" aria-label="Câu trước" title="Câu trước (Mũi tên trái)">‹</button>
-                <span>Câu <strong id="current-sentence-num">1</strong>/<span id="total-sentences-num">8</span></span>
-                <button type="button" id="btn-next-sent" aria-label="Câu tiếp theo" title="Câu tiếp theo (Mũi tên phải)">›</button>
-                <span id="sentence-progress-percent" class="st-stepper__pct">0%</span>
-              </div>
-
-              <div class="st-ribbon__group">
-                <button type="button" id="reader-accent" class="st-ctrl" title="Đổi giọng đọc Anh-Mỹ hoặc Anh-Anh">
-                  Giọng <strong id="reader-accent-label">US</strong>
-                </button>
-                <button type="button" id="btn-speak-rate" class="st-ctrl" title="Đổi tốc độ đọc">
-                  <span id="rate-label">0.9x</span>
-                </button>
-                <button type="button" id="btn-speak-sentence" class="st-ctrl" title="Nghe cả câu tiếng Anh (Ctrl+S)">
-                  <span>Nghe câu</span><kbd>Ctrl+S</kbd>
-                </button>
-                <button type="button" id="btn-word-hint" class="st-ctrl st-ctrl--hint" title="Hiện gợi ý từ đang gõ (Phím Tab)">
-                  <span>Gợi ý</span><kbd>Tab</kbd>
-                </button>
-                <button type="button" id="btn-fill-word" class="st-ctrl" title="Tự động điền từ đang gõ (Shift+Space)">
-                  <span>Điền từ</span><kbd>Shift+Space</kbd>
-                </button>
-                <button type="button" id="btn-reset-sentence" class="st-ctrl" title="Làm lại câu hiện tại (Esc)">
-                  Làm lại
-                </button>
-              </div>
-            </div>
-
-            <!-- 120FPS Typing Arena -->
-            <div id="typing-wrapper" class="st-arena" tabindex="0" aria-label="Vùng gõ văn bản tiếng Anh. Nhấp để gõ hoặc quét chọn chữ để nghe phát âm.">
-              <input id="mobile-typing-input" class="st-mobile-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" tabindex="-1" aria-label="Nhập ký tự luyện gõ trên điện thoại">
-
-              <div id="floating-word-pill" style="opacity: 1; transform: translate3d(10px, 6px, 0px);" aria-hidden="true">
-                <span id="pill-vn-text">của tôi</span>
-                <span id="pill-en-hint" hidden="">word</span>
-              </div>
-
-              <div id="smooth-caret" class="caret-blinking" aria-hidden="true" style="transform: translate3d(26px, 40px, 0px); height: 26.3px;"></div>
-
-              <div id="essay-display" lang="en"><span class="sentence-block"><span class="word-wrapper active-word" data-sent-idx="0" data-word-idx="0"><span data-speech-idx="0" class="char-span char-masked">_</span><span data-speech-idx="1" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="1"><span data-speech-idx="2" class="char-span char-masked">_</span><span data-speech-idx="3" class="char-span char-masked">_</span><span data-speech-idx="4" class="char-span char-masked">_</span><span data-speech-idx="5" class="char-span char-masked">_</span><span data-speech-idx="6" class="char-span char-masked">_</span><span data-speech-idx="7" class="char-span char-masked">_</span><span data-speech-idx="8" class="char-span char-masked">_</span><span data-speech-idx="9" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="2"><span data-speech-idx="10" class="char-span char-masked">_</span><span data-speech-idx="11" class="char-span char-masked">_</span><span data-speech-idx="12" class="char-span char-masked">_</span><span data-speech-idx="13" class="char-span char-masked">_</span><span data-speech-idx="14" class="char-span char-masked">_</span><span data-speech-idx="15" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="3"><span data-speech-idx="16" class="char-span char-masked">_</span><span data-speech-idx="17" class="char-span char-masked">_</span><span data-speech-idx="18" class="char-span char-masked">_</span><span data-speech-idx="19" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="4"><span data-speech-idx="20" class="char-span char-masked">_</span><span data-speech-idx="21" class="char-span char-masked">_</span><span data-speech-idx="22" class="char-span char-masked">_</span><span data-speech-idx="23" class="char-span char-masked">_</span><span data-speech-idx="24" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="5"><span data-speech-idx="25" class="char-span char-masked">_</span><span data-speech-idx="26" class="char-span char-masked">_</span><span data-speech-idx="27" class="char-span char-masked">_</span><span data-speech-idx="28" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="6"><span data-speech-idx="29" class="char-span char-masked">_</span><span data-speech-idx="30" class="char-span char-masked">_</span><span data-speech-idx="31" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="7"><span data-speech-idx="32" class="char-span char-masked">_</span><span data-speech-idx="33" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="8"><span data-speech-idx="34" class="char-span char-masked">_</span><span data-speech-idx="35" class="char-span char-masked">_</span><span data-speech-idx="36" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="9"><span data-speech-idx="37" class="char-span char-masked">_</span><span data-speech-idx="38" class="char-span char-masked">_</span><span data-speech-idx="39" class="char-span char-masked">_</span><span data-speech-idx="40" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="10"><span data-speech-idx="41" class="char-span char-masked">_</span><span data-speech-idx="42" class="char-span char-masked">_</span><span data-speech-idx="43" class="char-span char-masked">_</span><span data-speech-idx="44" class="char-span char-masked">_</span><span data-speech-idx="45" class="char-span char-masked">_</span><span data-speech-idx="46" class="char-span char-masked">_</span><span data-speech-idx="47" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="11"><span data-speech-idx="48" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="12"><span data-speech-idx="49" class="char-span char-masked">_</span><span data-speech-idx="50" class="char-span char-masked">_</span><span data-speech-idx="51" class="char-span char-masked">_</span><span data-speech-idx="52" class="char-span char-masked">_</span><span data-speech-idx="53" class="char-span char-masked">_</span><span data-speech-idx="54" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="13"><span data-speech-idx="55" class="char-span char-masked">_</span><span data-speech-idx="56" class="char-span char-masked">_</span><span data-speech-idx="57" class="char-span char-masked">_</span><span data-speech-idx="58" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="14"><span data-speech-idx="59" class="char-span char-masked">_</span><span data-speech-idx="60" class="char-span char-masked">_</span><span data-speech-idx="61" class="char-span char-masked">_</span><span data-speech-idx="62" class="char-span char-masked">_</span><span data-speech-idx="63" class="char-span char-masked">_</span><span data-speech-idx="64" class="char-span char-masked">_</span><span data-speech-idx="65" class="char-span char-masked">_</span><span data-speech-idx="66" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="15"><span data-speech-idx="67" class="char-span char-masked">_</span><span data-speech-idx="68" class="char-span char-masked">_</span><span data-speech-idx="69" class="char-span char-masked">_</span><span data-speech-idx="70" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="16"><span data-speech-idx="71" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="17"><span data-speech-idx="72" class="char-span char-masked">_</span><span data-speech-idx="73" class="char-span char-masked">_</span><span data-speech-idx="74" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="18"><span data-speech-idx="75" class="char-span char-masked">_</span><span data-speech-idx="76" class="char-span char-masked">_</span><span data-speech-idx="77" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="19"><span data-speech-idx="78" class="char-span char-masked">_</span><span data-speech-idx="79" class="char-span char-masked">_</span><span data-speech-idx="80" class="char-span char-masked">_</span><span data-speech-idx="81" class="char-span char-masked">_</span><span data-speech-idx="82" class="char-span char-masked">_</span><span data-speech-idx="83" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="20"><span data-speech-idx="84" class="char-span char-masked">_</span><span data-speech-idx="85" class="char-span char-masked">_</span><span data-speech-idx="86" class="char-span char-masked">_</span><span data-speech-idx="87" class="char-span char-masked">_</span></span> <span class="word-wrapper" data-sent-idx="0" data-word-idx="21"><span data-speech-idx="88" class="char-span char-masked">.</span></span> </span></div>
-            </div>
-
-            <!-- Word-by-Word Breakdown Bar -->
-            <div class="st-chips-bar">
-              <div class="st-chips-bar__head">
-                <strong>Từ vựng trong câu</strong>
-                <span>Nhấp vào thẻ từ bất kỳ để nghe phát âm và mở chữ</span>
-              </div>
-              <div id="words-breakdown-container" class="st-chips-list"><button type="button" data-word-idx="0" data-clean-text="My" class="st-chip is-active"><span class="st-chip__en">My</span><span class="st-chip__vn">của tôi</span></button><button type="button" data-word-idx="1" data-clean-text="spending" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">chi tiêu</span></button><button type="button" data-word-idx="2" data-clean-text="habits" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">thói quen</span></button><button type="button" data-word-idx="3" data-clean-text="were" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">đã là</span></button><button type="button" data-word-idx="4" data-clean-text="often" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">thường xuyên</span></button><button type="button" data-word-idx="5" data-clean-text="very" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">rất</span></button><button type="button" data-word-idx="6" data-clean-text="bad" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">tệ, chưa tốt</span></button><button type="button" data-word-idx="7" data-clean-text="in" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">trong</span></button><button type="button" data-word-idx="8" data-clean-text="the" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">mạo từ xác định</span></button><button type="button" data-word-idx="9" data-clean-text="past" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">quá khứ</span></button><button type="button" data-word-idx="10" data-clean-text="because" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">bởi vì</span></button><button type="button" data-word-idx="11" data-clean-text="I" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">tôi</span></button><button type="button" data-word-idx="12" data-clean-text="bought" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">đã mua</span></button><button type="button" data-word-idx="13" data-clean-text="many" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">nhiều</span></button><button type="button" data-word-idx="14" data-clean-text="products" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">sản phẩm</span></button><button type="button" data-word-idx="15" data-clean-text="that" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">mà / điều đó</span></button><button type="button" data-word-idx="16" data-clean-text="I" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">tôi</span></button><button type="button" data-word-idx="17" data-clean-text="did" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">đã (trợ động từ)</span></button><button type="button" data-word-idx="18" data-clean-text="not" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">không</span></button><button type="button" data-word-idx="19" data-clean-text="really" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">thực sự</span></button><button type="button" data-word-idx="20" data-clean-text="need" class="st-chip"><span class="st-chip__en">•••</span><span class="st-chip__vn">cần</span></button></div>
-            </div>
-          </div>
-
-          <!-- Right: Vietnamese Translation & Active Word Inspector -->
-          <div class="st-side">
-            <div class="st-vn-box">
-              <div class="st-vn-box__head">
-                <span>Bản dịch câu hiện tại</span>
-                <button type="button" id="btn-speak-vn" class="st-vn-btn">Nghe TV</button>
-              </div>
-              <p id="current-sentence-vn">Thói quen tiêu dùng của tôi trong quá khứ thường rất tệ vì tôi đã mua nhiều sản phẩm mà bản thân không thực sự cần.</p>
-            </div>
-
-            <div class="st-inspector">
-              <div class="st-inspector__head">
-                <span>Từ đang gõ</span>
-                <span id="word-length-badge">2 ký tự</span>
-              </div>
-              <div class="st-inspector__word">
-                <span id="target-word-en">••</span>
-                <button type="button" id="btn-speak-word" class="st-ctrl" aria-label="Phát âm từ hiện tại">Nghe từ</button>
-              </div>
+            <div class="qz-ent-import-bar">
               <div>
-                <div class="st-inspector__head"><span>Nghĩa ngữ cảnh</span></div>
-                <div id="target-word-vn">của tôi</div>
+                <strong>Bộ từ Summit 2 – ENT503</strong>
+                <p id="vc-ent503-import-status">Đang nạp 10 Unit · 952 mục học theo giáo trình Summit 2 (Preview, Lesson 1–4, Review).</p>
               </div>
-              <button type="button" id="btn-toggle-word-peek" class="st-ctrl">Xem đáp án từ này</button>
+              <div class="st-ribbon__group">
+                <input type="file" id="vc-docx-input" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden="">
+                <button type="button" id="vc-btn-upload-docx" class="st-ctrl">Nhập / đối chiếu lại file .docx ENT503</button>
+                <button type="button" id="vc-btn-reset-ent503" class="st-ctrl" hidden="">Khôi phục bản gốc (952 mục)</button>
+              </div>
+            </div>
+
+            <div class="st-field">
+              <label>
+                <span>Các bộ từ cá nhân bạn đã tạo</span>
+                <button type="button" id="vc-btn-clear-all-decks" class="st-ctrl st-ctrl--danger" hidden="">Xóa tất cả bộ cá nhân</button>
+              </label>
+              <div id="vc-saved-decks-list" class="st-saved-list"></div>
+            </div>
+
+            <div class="vc-import-head">
+              <div>
+                <strong>Tạo / nhập bộ từ cá nhân mới.</strong>
+                <span>Chép và dán dữ liệu ở đây (từ Word, Excel, Google Docs, v.v.)</span>
+              </div>
+              <div class="st-ribbon__group">
+                <input type="file" id="vc-file-input" accept=".txt,.csv,.tsv" hidden="">
+                <button type="button" id="vc-btn-upload-file" class="st-ctrl">Tải file .txt / .csv</button>
+                <button type="button" id="vc-btn-swap-cols" class="st-ctrl" title="Đảo vị trí cột Thuật ngữ và Định nghĩa">Đảo cột (Từ ↔ Nghĩa)</button>
+              </div>
+            </div>
+
+            <div class="st-field">
+              <label for="vc-input-deck-title">Tên bộ từ vựng cá nhân (không bắt buộc)</label>
+              <input id="vc-input-deck-title" type="text" placeholder="Ví dụ: Từ vựng bài viết cá nhân…">
+            </div>
+
+            <div class="st-field">
+              <textarea id="vc-import-textarea" class="is-mono vc-import-textarea" rows="5" placeholder="Từ 1	Định nghĩa 1
+keep up - Theo kịp tiến độ công việc
+Hello Xin chào"></textarea>
+            </div>
+
+            <div class="vc-delim-grid">
+              <fieldset class="vc-delim-group">
+                <legend>Giữa thuật ngữ và định nghĩa</legend>
+                <label class="vc-radio"><input type="radio" name="vc-term-sep" value="auto" checked=""><span>Tự động</span></label>
+                <label class="vc-radio"><input type="radio" name="vc-term-sep" value="tab"><span>Tab</span></label>
+                <label class="vc-radio"><input type="radio" name="vc-term-sep" value="comma"><span>Phẩy (,)</span></label>
+                <label class="vc-radio"><input type="radio" name="vc-term-sep" value="colon"><span>Hai chấm (:)</span></label>
+                <label class="vc-radio"><input type="radio" name="vc-term-sep" value="dash"><span>Gạch ngang ( - )</span></label>
+                <label class="vc-radio vc-radio--custom">
+                  <input type="radio" name="vc-term-sep" value="custom">
+                  <span>Tùy chỉnh</span>
+                  <input type="text" id="vc-custom-term-sep" class="vc-custom-sep" value="|" aria-label="Ký tự tùy chỉnh giữa từ và nghĩa">
+                </label>
+              </fieldset>
+
+              <fieldset class="vc-delim-group">
+                <legend>Giữa các thẻ</legend>
+                <label class="vc-radio"><input type="radio" name="vc-card-sep" value="newline" checked=""><span>Dòng mới</span></label>
+                <label class="vc-radio"><input type="radio" name="vc-card-sep" value="semicolon"><span>Chấm phẩy (;)</span></label>
+                <label class="vc-radio vc-radio--custom">
+                  <input type="radio" name="vc-card-sep" value="custom">
+                  <span>Tùy chỉnh</span>
+                  <input type="text" id="vc-custom-card-sep" class="vc-custom-sep" value="\n\n" aria-label="Ký tự tùy chỉnh giữa các thẻ">
+                </label>
+              </fieldset>
+            </div>
+
+            <div class="vc-preview-box">
+              <div class="vc-preview-box__head">
+                <strong>Xem trước</strong>
+                <span id="vc-preview-count" class="vc-preview-box__count">0 thẻ</span>
+              </div>
+              <div id="vc-preview-list" class="vc-preview-list"></div>
+            </div>
+
+            <div class="st-ribbon__group">
+              <button type="button" id="vc-btn-cancel-edit" class="st-ctrl" hidden="">Hủy sửa</button>
+              <button type="button" id="vc-btn-clear-import" class="st-ctrl">Xóa ô nhập</button>
+              <button type="button" id="vc-btn-save-deck" class="st-ctrl st-ctrl--accent">Lưu và mở bộ từ này</button>
             </div>
           </div>
-        </div>
+        </div><!-- /#panel-vocab -->
 
-        <!-- In-Studio Selection Audio Popover -->
-        <div id="selection-audio-toolbar" class="st-sel-bar" role="toolbar" aria-label="Nghe đoạn tiếng Anh đã chọn" hidden="">
-          <div id="selection-audio-preview" class="st-sel-bar__text"></div>
-          <div class="st-sel-bar__btns">
-            <button type="button" id="selection-play" class="st-ctrl st-ctrl--accent">Nghe đoạn chọn</button>
-            <button type="button" id="selection-play-slow" class="st-ctrl">Chậm 0.7x</button>
-            <button type="button" id="selection-stop" class="st-ctrl" aria-label="Dừng đọc">Dừng</button>
-            <button type="button" id="selection-close" class="st-ctrl" aria-label="Đóng thanh nghe">Đóng</button>
+        <!-- Shared In-Studio Voice & Audio Settings Popover -->
+        <div id="voice-audio-popover" class="st-audio-pop" role="dialog" aria-label="Cài đặt giọng đọc và tốc độ âm thanh" hidden="">
+          <div class="st-audio-pop__head">
+            <strong>Giọng đọc &amp; tốc độ âm thanh</strong>
+            <div class="st-audio-pop__head-acts">
+              <button type="button" id="btn-test-voice" class="st-ctrl">Nghe thử</button>
+              <button type="button" id="btn-close-audio-pop" class="st-ctrl" aria-label="Đóng bảng âm thanh">Đóng</button>
+            </div>
+          </div>
+
+          <div class="st-audio-pop__section">
+            <span class="st-audio-pop__label">Tốc độ đọc (0.5x – 2.0x)</span>
+            <div id="audio-rate-chips" class="st-audio-chips" role="group" aria-label="Chọn nhanh tốc độ đọc"><button type="button" class="st-audio-chip" data-rate="0.5" aria-pressed="false">0.5x</button><button type="button" class="st-audio-chip" data-rate="0.75" aria-pressed="false">0.75x</button><button type="button" class="st-audio-chip" data-rate="0.9" aria-pressed="false">0.9x</button><button type="button" class="st-audio-chip is-active" data-rate="1" aria-pressed="true">1.0x</button><button type="button" class="st-audio-chip" data-rate="1.25" aria-pressed="false">1.25x</button><button type="button" class="st-audio-chip" data-rate="1.5" aria-pressed="false">1.5x</button><button type="button" class="st-audio-chip" data-rate="1.75" aria-pressed="false">1.75x</button><button type="button" class="st-audio-chip" data-rate="2" aria-pressed="false">2.0x</button></div>
+          </div>
+
+          <div class="st-audio-pop__section">
+            <span class="st-audio-pop__label">Vùng giọng tiếng Anh</span>
+            <div id="audio-accent-chips" class="st-audio-chips" role="group" aria-label="Lọc giọng theo vùng miền"><button type="button" class="st-audio-chip is-active" data-accent="ALL" aria-pressed="true">Tất cả</button><button type="button" class="st-audio-chip" data-accent="en-US" aria-pressed="false">Anh-Mỹ (US)</button><button type="button" class="st-audio-chip" data-accent="en-GB" aria-pressed="false">Anh-Anh (UK)</button><button type="button" class="st-audio-chip" data-accent="en-AU" aria-pressed="false">Anh-Úc (AU)</button></div>
+          </div>
+
+          <div class="st-audio-pop__section">
+            <div class="st-audio-pop__row-head">
+              <span class="st-audio-pop__label">Chọn giọng đọc phù hợp</span>
+              <span id="audio-voice-count" class="st-audio-pop__meta">6 giọng khả dụng</span>
+            </div>
+            <div id="audio-voice-list" class="st-voice-list" role="listbox" aria-label="Danh sách giọng đọc"><div class="st-voice-row is-active"><button type="button" class="st-voice-row__pick"><span class="st-voice-row__name">Tự động chọn giọng hay nhất (US)</span><span class="st-voice-tag st-voice-tag--pro">Đề xuất</span></button></div><div class="st-voice-row"><button type="button" class="st-voice-row__pick"><span class="st-voice-row__name">Google US English</span><span class="st-voice-tag">US</span><span class="st-voice-tag st-voice-tag--pro">Tự nhiên</span></button><button type="button" class="st-voice-row__play" aria-label="Nghe thử giọng Google US English">Thử</button></div><div class="st-voice-row"><button type="button" class="st-voice-row__pick"><span class="st-voice-row__name">Google UK English Female</span><span class="st-voice-tag">UK</span><span class="st-voice-tag">Nữ</span><span class="st-voice-tag st-voice-tag--pro">Tự nhiên</span></button><button type="button" class="st-voice-row__play" aria-label="Nghe thử giọng Google UK English Female">Thử</button></div><div class="st-voice-row"><button type="button" class="st-voice-row__pick"><span class="st-voice-row__name">Google UK English Male</span><span class="st-voice-tag">UK</span><span class="st-voice-tag">Nam</span><span class="st-voice-tag st-voice-tag--pro">Tự nhiên</span></button><button type="button" class="st-voice-row__play" aria-label="Nghe thử giọng Google UK English Male">Thử</button></div><div class="st-voice-row"><button type="button" class="st-voice-row__pick"><span class="st-voice-row__name">David</span><span class="st-voice-tag">US</span><span class="st-voice-tag">Nam</span></button><button type="button" class="st-voice-row__play" aria-label="Nghe thử giọng David">Thử</button></div><div class="st-voice-row"><button type="button" class="st-voice-row__pick"><span class="st-voice-row__name">Mark</span><span class="st-voice-tag">US</span><span class="st-voice-tag">Nam</span></button><button type="button" class="st-voice-row__play" aria-label="Nghe thử giọng Mark">Thử</button></div><div class="st-voice-row"><button type="button" class="st-voice-row__pick"><span class="st-voice-row__name">Zira</span><span class="st-voice-tag">US</span><span class="st-voice-tag">Nữ</span></button><button type="button" class="st-voice-row__play" aria-label="Nghe thử giọng Zira">Thử</button></div></div>
+          </div>
+
+          <div class="st-audio-pop__foot">
+            <div class="st-audio-pop__pitch">
+              <span class="st-audio-pop__label">Âm sắc</span>
+              <div id="audio-pitch-chips" class="st-audio-chips" role="group" aria-label="Chọn cao độ giọng đọc">
+                <button type="button" class="st-audio-chip" data-pitch="0.92" aria-pressed="false">Trầm</button>
+                <button type="button" class="st-audio-chip is-active" data-pitch="1" aria-pressed="true">Chuẩn</button>
+                <button type="button" class="st-audio-chip" data-pitch="1.08" aria-pressed="false">Sáng</button>
+              </div>
+            </div>
+            <label class="st-audio-check">
+              <input type="checkbox" id="chk-auto-speak-done" checked="">
+              <span>Tự đọc khi xong câu</span>
+            </label>
           </div>
         </div>
 
-        <!-- In-Studio Status Toast -->
-        <div id="app-toast" class="st-toast" role="status" aria-live="polite" hidden=""></div>
-
-        <!-- In-Studio Drawer 1: Essay Library & Custom Essay Manager -->
-        <div id="modal-custom" class="st-drawer" role="dialog" aria-labelledby="lib-drawer-title" hidden="">
+        <!-- Shared Cross-Device Sync & Backup Drawer -->
+        <div id="modal-sync" class="st-drawer" role="dialog" aria-labelledby="sync-drawer-title" hidden="">
           <div class="st-drawer__head">
             <div>
-              <h3 id="lib-drawer-title" class="st-drawer__title">Kho bài mẫu và thêm essay mới</h3>
+              <h3 id="sync-drawer-title" class="st-drawer__title">Đồng bộ &amp; sao lưu đa thiết bị</h3>
             </div>
-            <button type="button" id="btn-close-modal" class="st-ctrl">Đóng kho bài</button>
+            <button type="button" id="btn-close-sync" class="st-ctrl">Đóng</button>
+          </div>
+
+          <div class="st-sync-summary" id="sync-data-summary">Đang thống kê dữ liệu…</div>
+
+          <div class="st-sync-grid">
+            <div class="st-sync-card">
+              <h4>Cách 1: Tệp sao lưu (.json)</h4>
+              <p>Tải toàn bộ bài essay, tiến độ gõ, các bộ từ cá nhân và phạm vi học Summit 2 – ENT503 ra tệp để chuyển thiết bị.</p>
+              <div class="st-ribbon__group">
+                <button type="button" id="btn-sync-export-file" class="st-ctrl st-ctrl--accent">Tải tệp đồng bộ (.json)</button>
+                <input type="file" id="sync-file-input" accept=".json,application/json" hidden="">
+                <button type="button" id="btn-sync-import-file" class="st-ctrl">Nhập từ tệp (.json)</button>
+              </div>
+            </div>
+
+            <div class="st-sync-card">
+              <h4>Cách 2: Mã đồng bộ nhanh</h4>
+              <p>Sao chép mã gửi qua tin nhắn/ghi chú rồi dán trên điện thoại hoặc máy tính khác để gộp dữ liệu ngay.</p>
+              <div class="st-ribbon__group">
+                <button type="button" id="btn-sync-copy-code" class="st-ctrl st-ctrl--accent">Tạo &amp; sao chép mã đồng bộ</button>
+              </div>
+            </div>
           </div>
 
           <div class="st-field">
-            <label>Bài essay đã lưu trên trình duyệt</label>
-            <div id="essay-saved-list" class="st-saved-list"><div class="st-saved-item is-current"><button type="button" class="st-saved-item__load">Spending Habits (8 câu)</button><button type="button" class="st-saved-item__del" aria-label="Xóa Spending Habits (8 câu)">×</button></div><div class="st-saved-item"><button type="button" class="st-saved-item__load">Online &amp; Classroom Study (6 câu)</button><button type="button" class="st-saved-item__del" aria-label="Xóa Online &amp; Classroom Study (6 câu)">×</button></div></div>
-          </div>
-
-          <div class="st-form-grid">
-            <div class="st-field st-field--full">
-              <label for="input-essay-title">Tiêu đề bài essay</label>
-              <input id="input-essay-title" type="text" placeholder="Ví dụ: Public Transport Essay">
-            </div>
-
-            <div class="st-field">
-              <label for="input-custom-en">Văn bản tiếng Anh</label>
-              <textarea id="input-custom-en" class="is-mono" rows="5" placeholder="Dán đoạn văn tiếng Anh vào đây…"></textarea>
-            </div>
-
-            <div class="st-field">
-              <label for="input-custom-vn">
-                <span>Bản dịch tiếng Việt theo từng câu</span>
-                <button type="button" id="btn-auto-translate" class="st-ctrl">Tự động tách câu và dịch</button>
+            <div class="st-sync-label-row">
+              <label for="input-sync-code">Dán mã đồng bộ (VQ1:…) hoặc nội dung JSON từ thiết bị khác</label>
+              <label class="st-audio-check">
+                <input type="checkbox" id="chk-sync-replace">
+                <span>Ghi đè thay vì gộp</span>
               </label>
-              <textarea id="input-custom-vn" rows="5" placeholder="Mỗi dòng ứng với bản dịch 1 câu…"></textarea>
             </div>
+            <textarea id="input-sync-code" class="is-mono" rows="4" placeholder="Dán mã đồng bộ vào đây rồi nhấn Đồng bộ ngay…"></textarea>
           </div>
 
           <div class="st-ribbon__group">
-            <button type="button" id="btn-load-default" class="st-ctrl">Nạp văn bản mẫu mặc định</button>
-            <button type="button" id="btn-save-custom" class="st-ctrl st-ctrl--accent">Lưu và luyện bài này</button>
+            <button type="button" id="btn-sync-apply-code" class="st-ctrl st-ctrl--accent">Đồng bộ ngay</button>
           </div>
         </div>
 
-        <!-- In-Studio Drawer 2: Essay Completion & Weak Words Summary -->
-        <div id="modal-completion" class="st-drawer" role="dialog" aria-labelledby="done-drawer-title" hidden="">
-          <div class="st-drawer__head">
-            <h3 id="done-drawer-title" class="st-drawer__title">Đã hoàn thành toàn bộ bài essay</h3>
-            <button type="button" id="btn-close-completion" class="st-ctrl">Xem lại khung gõ</button>
-          </div>
-
-          <div class="st-summary-metrics">
-            <div class="st-metric-card"><span>Tốc độ gõ</span><strong id="final-wpm">0</strong></div>
-            <div class="st-metric-card"><span>Tỷ lệ chính xác</span><strong id="final-acc">100%</strong></div>
-            <div class="st-metric-card"><span>Số lần mở gợi ý</span><strong id="final-hints">0</strong></div>
-          </div>
-
-          <div class="st-field">
-            <label><span>Danh sách từ cần ôn lại</span><strong id="weak-words-count">0 từ</strong></label>
-            <div id="weak-words-list" class="st-chips-list"></div>
-          </div>
-
-          <div class="st-ribbon__group">
-            <button type="button" id="btn-restart-essay" class="st-ctrl st-ctrl--accent">Gõ lại bài essay này</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 3: FEATURES 2x2 (2 screens, bg-dusk, card ground fluted-glass) -->
-  <section class="section g2 bg-dusk" id="features" aria-labelledby="features-h">
-    <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="features-h">Bốn công cụ rèn trí nhớ essay. <span class="muted">Từ lúc nhìn chữ mờ đến khi gõ thuộc lòng cả bài.</span></h2>
-        </div>
-        <div class="grid">
-          <article class="card card--row card--open span-6 m-nolift">
-            <h3 class="ui-pause-beside">Điều chỉnh 3 mức che ký tự</h3>
-            <p>Bắt đầu với chữ mờ dẫn đường, chuyển sang gợi ý chữ cái đầu rồi ẩn trắng toàn bộ câu để kiểm tra trí nhớ.</p>
-            <div class="panel" data-fx="fluted-glass" data-fx-seed="21" data-fx-palette="{&quot;bg&quot;:&quot;#d9ccb7&quot;,&quot;surface&quot;:&quot;#e9e0d2&quot;,&quot;ink&quot;:&quot;#2a2622&quot;,&quot;muted&quot;:&quot;#6f675c&quot;,&quot;accent&quot;:&quot;#a8794a&quot;}" data-fx-params="{&quot;speed&quot;:0,&quot;drift&quot;:0}" style="--calm-k:0%" data-fx-mounted="fluted-glass"><canvas width="628" height="312" class="fx-canvas is-baked" aria-hidden="true" style="position: absolute; inset: 0px; width: 100%; height: 100%; display: block; z-index: -1; pointer-events: none; border-radius: inherit;"></canvas>
-              <div class="stage stage--fade-b">
-                <div class="at-right to-edge" style="--ax:32px;--ay:44px" data-ui-loop="">
-                  <div class="ui ui-panel ui-toggles" data-ui="toggles">
-                    <div class="ui-head">
-                      <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"></path><path d="m5.8 8 1.6 1.6 3-3.2"></path></svg>
-                      <div class="ui-title">Thiết lập phòng gõ</div>
-                      <span class="ui-spacer"></span>
-                      <div class="ui-meta" data-tg-count="">4 of 5 on</div>
-                    </div>
-                    <ul class="ui-toggles__list">
-                      <li class="ui-tg">
-                        <span class="ui-tg__text"><span class="ui-tg__label">Ẩn toàn bộ ký tự từ vựng</span><span class="ui-tg__sub">Chỉ giữ lại dấu câu làm mốc</span></span>
-                        <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Ẩn toàn bộ ký tự từ vựng"><i></i></button>
-                      </li>
-                      <li class="ui-tg">
-                        <span class="ui-tg__text"><span class="ui-tg__label">Khóa con trỏ khi gõ sai</span><span class="ui-tg__sub">Sai 2 lần tự động mở gợi ý từ</span></span>
-                        <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Khóa con trỏ khi gõ sai"><i></i></button>
-                      </li>
-                      <li class="ui-tg">
-                        <span class="ui-tg__text"><span class="ui-tg__label">Chế độ gõ tự do toàn trang</span><span class="ui-tg__sub">Sửa lại bằng phím xóa lùi</span></span>
-                        <button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Chế độ gõ tự do toàn trang"><i></i></button>
-                      </li>
-                      <li class="ui-tg">
-                        <span class="ui-tg__text"><span class="ui-tg__label">Đọc câu mẫu khi hoàn tất</span><span class="ui-tg__sub">Giọng Anh-Mỹ tốc độ 0.9x</span></span>
-                        <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Đọc câu mẫu khi hoàn tất"><i></i></button>
-                      </li>
-                      <li class="ui-tg">
-                        <span class="ui-tg__text"><span class="ui-tg__label">Ghi nhận từ vựng hay nhầm</span><span class="ui-tg__sub">Tổng hợp lại ở cuối bài viết</span></span>
-                        <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Ghi nhận từ vựng hay nhầm"><i></i></button>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          <button type="button" class="ui-pause loop-pause ui-pause--title" aria-label="Pause animation" title="Pause animation" style="top: -3px; right: 8px;"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"></rect><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"></rect></svg></button></article>
-
-          <article class="card card--row card--open span-6 m-nolift">
-            <h3>Mở gợi ý từ khi gõ vấp</h3>
-            <p>Khi gõ sai 2 lần liên tiếp hoặc nhấn phím Tab, Vocaquill hiện ngay từ gốc và lưu từ đó vào danh sách cần ôn lại.</p>
-            <div class="panel" data-fx="fluted-glass" data-fx-seed="37" data-fx-palette="{&quot;bg&quot;:&quot;#c6d3df&quot;,&quot;surface&quot;:&quot;#d6e0e9&quot;,&quot;ink&quot;:&quot;#25303a&quot;,&quot;muted&quot;:&quot;#5d6873&quot;,&quot;accent&quot;:&quot;#3f6a92&quot;}" data-fx-params="{&quot;speed&quot;:0,&quot;drift&quot;:0}" style="--calm-k:0%" data-fx-mounted="fluted-glass"><canvas width="628" height="312" class="fx-canvas is-baked" aria-hidden="true" style="position: absolute; inset: 0px; width: 100%; height: 100%; display: block; z-index: -1; pointer-events: none; border-radius: inherit;"></canvas>
-              <div class="stage stage--fade-b">
-                <div class="at-rise fit" style="--fit-max:390px;--ax:max(24px, 50% - 195px);--ay:calc(100% - 188px);--ay-sm:calc(100% - 172px)">
-                  <div class="ui ui-notify is-ui-held" data-ui="notify" data-ui-still="">
-                    <ul class="ui-notify__list" data-notify-list="">
-                      <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Đã mở gợi ý chính tả<time>vừa xong</time></span><span class="ui-note__body">necessary · cần thiết cho việc học</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Nghe</span></li>
-                      <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="3">VQ</span><span class="ui-note__text"><span class="ui-note__title">Đã lưu vào mục cần ôn<time>1 phút</time></span><span class="ui-note__body">discipline, flexibility trong câu 2</span></span></li>
-                      <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"></path></svg></span><span class="ui-note__text"><span class="ui-note__title">Hoàn thành 8 trên 8 câu<time>3 phút</time></span><span class="ui-note__body">Độ chính xác 97%, tốc độ 62 WPM</span></span></li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
-
-      <div class="grid">
-        <article class="card card--row card--open span-6 m-nolift">
-          <h3>Quét chọn dòng gõ để nghe đọc</h3>
-          <p>Bôi đen một cụm từ ngay trên vùng chữ đang ẩn hoặc nhấp đúp vào từ bất kỳ để nghe phát âm chuẩn ở tốc độ 0.7x.</p>
-          <div class="panel" data-fx="fluted-glass" data-fx-seed="53" data-fx-palette="{&quot;bg&quot;:&quot;#cdd6c6&quot;,&quot;surface&quot;:&quot;#dce3d6&quot;,&quot;ink&quot;:&quot;#262d24&quot;,&quot;muted&quot;:&quot;#5f6a5a&quot;,&quot;accent&quot;:&quot;#6c8e63&quot;}" data-fx-params="{&quot;speed&quot;:0,&quot;drift&quot;:0}" style="--calm-k:0%" data-fx-mounted="fluted-glass"><canvas width="628" height="518" class="fx-canvas is-baked" aria-hidden="true" style="position: absolute; inset: 0px; width: 100%; height: 100%; display: block; z-index: -1; pointer-events: none; border-radius: inherit;"></canvas>
-            <div class="stage stage--fade-b">
-              <div class="at-rise fit to-edge" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:44px;--ay-sm:20px">
-                <div class="ui ui-panel ui-chat is-ui-held" data-ui="chat" data-ui-still="">
-                  <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Tra âm tại dòng gõ</div><span class="ui-chat__online">US / UK</span><span class="ui-spacer"></span></div>
-                  <div class="ui-chat__body">
-                    <div class="ui-chat__day">Câu 6 · Đang ẩn chữ</div>
-                    <div class="ui-msg ui-msg--me" data-chat-q=""><span class="ui-msg__text">Đã quét chọn: truly necessary for my studies</span></div>
-                    <div class="ui-msg ui-msg--bot" data-chat-a="">
-                      <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
-                      <span class="ui-msg__col">
-                        <span class="ui-chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
-                        <span class="ui-chat__answer"><span class="ui-chat__w">Phát</span> <span class="ui-chat__w">âm</span> <span class="ui-chat__w">giọng</span> <b><span class="ui-chat__w">Anh-Mỹ</span> <span class="ui-chat__w">0.7x</span></b><span class="ui-chat__w">:</span> <span class="ui-chat__w">thật</span> <span class="ui-chat__w">sự</span> <span class="ui-chat__w">cần</span> <span class="ui-chat__w">thiết</span> <span class="ui-chat__w">cho</span> <span class="ui-chat__w">việc</span> <span class="ui-chat__w">học</span> <span class="ui-chat__w">của</span> <span class="ui-chat__w">tôi.</span></span>
-                        <span class="ui-chat__srcs"><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"></path><path d="M9 2.5v3h3"></path></svg>Nhấp đúp để nghe từng từ lẻ</span></span>
-                      </span>
-                    </div>
-                  </div>
-                  <div class="ui-chat__input"><span class="ui-chat__ph">Chọn giọng US hoặc UK</span><span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="card card--row card--open span-6 m-nolift">
-          <h3>Tách câu và dịch bài mẫu riêng</h3>
-          <p>Dán bất kỳ bài luận tiếng Anh nào vào kho bài. Vocaquill tách từng câu, dịch song ngữ và tạo sẵn dải thẻ từ vựng.</p>
-          <div class="panel">
-            <div class="dg is-still" data-diagram="" data-dg-still="" data-layout="lanes" role="img" aria-label="Văn bản tiếng Anh đi qua Vocaquill được tách thành từng câu lẻ, dịch sang tiếng Việt và tạo thẻ từ vựng." data-tier="l" data-orient="h" data-ground="light" data-dg-ground="dots" style="--dg-cx: 296px; --dg-cy: 259px;"><svg class="dg-svg" width="628" height="518" viewBox="0 0 628 518" aria-hidden="true" focusable="false"><defs><radialGradient id="dgh16"><stop offset="0" class="dg-halo__in"></stop><stop offset="1" class="dg-halo__out"></stop></radialGradient><linearGradient id="dgc17" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient><linearGradient id="dgc18" gradientUnits="userSpaceOnUse" x1="370.3" y1="231.8" x2="370.3" y2="167.2"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient><linearGradient id="dgc19" gradientUnits="userSpaceOnUse" x1="391.5" y1="259" x2="402" y2="259"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient><linearGradient id="dgc20" gradientUnits="userSpaceOnUse" x1="338.5" y1="259" x2="370.1" y2="268.2"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient></defs><circle class="dg-halo" cx="296" cy="259" r="155.4" fill="url(#dgh16)"></circle><g class="dg-edges"><g class="dg-e"><path class="dg-line" d="M190 259L253.5 259"></path><path class="dg-lit" d="M190 259L253.5 259" stroke-dasharray="none" style="opacity: 0.132;"></path><path class="dg-glow" d="M190 259L253.5 259" stroke="url(#dgc17)" stroke-dasharray="16.5 163.5" stroke-dashoffset="163.5"></path><path class="dg-comet" d="M190 259L253.5 259" stroke="url(#dgc17)" stroke-dasharray="30 163.5" stroke-dashoffset="163.5"></path><circle class="dg-spark-halo" r="6" cx="-50" cy="-50"></circle><circle class="dg-spark" r="2.4" cx="-50" cy="-50"></circle></g><g class="dg-e is-run"><path class="dg-line" d="M338.5 259L358.3 259Q370.3 259 370.3 247L370.3 164Q370.3 152 382.3 152L402 152"></path><path class="dg-lit" d="M338.5 259L358.3 259Q370.3 259 370.3 247L370.3 164Q370.3 152 382.3 152L402 152" stroke-dasharray="119.1 163.5" style="opacity: 1;"></path><path class="dg-glow" d="M338.5 259L358.3 259Q370.3 259 370.3 247L370.3 164Q370.3 152 382.3 152L402 152" stroke="url(#dgc18)" stroke-dasharray="35.5 330.6" stroke-dashoffset="-83.6"></path><path class="dg-comet" d="M338.5 259L358.3 259Q370.3 259 370.3 247L370.3 164Q370.3 152 382.3 152L402 152" stroke="url(#dgc18)" stroke-dasharray="64.6 330.6" stroke-dashoffset="-54.5"></path><circle class="dg-spark-halo" r="6" cx="370.3" cy="167.2" style="opacity: 1;"></circle><circle class="dg-spark" r="2.4" cx="370.3" cy="167.2" style="opacity: 1;"></circle></g><g class="dg-e is-run"><path class="dg-line" d="M338.5 259L402 259"></path><path class="dg-lit" d="M338.5 259L402 259" stroke-dasharray="63.5 65.5" style="opacity: 1;"></path><path class="dg-glow" d="M338.5 259L402 259" stroke="url(#dgc19)" stroke-dasharray="16.5 163.5" stroke-dashoffset="-66.5"></path><path class="dg-comet" d="M338.5 259L402 259" stroke="url(#dgc19)" stroke-dasharray="30 163.5" stroke-dashoffset="-53"></path><circle class="dg-spark-halo" r="6" cx="402" cy="259" style="opacity: 0;"></circle><circle class="dg-spark" r="2.4" cx="402" cy="259" style="opacity: 0;"></circle></g><g class="dg-e is-run"><path class="dg-line" d="M338.5 259L358.3 259Q370.3 259 370.3 271L370.3 354Q370.3 366 382.3 366L402 366"></path><path class="dg-lit" d="M338.5 259L358.3 259Q370.3 259 370.3 271L370.3 354Q370.3 366 382.3 366L402 366" stroke-dasharray="36.5 163.5" style="opacity: 1;"></path><path class="dg-glow" d="M338.5 259L358.3 259Q370.3 259 370.3 271L370.3 354Q370.3 366 382.3 366L402 366" stroke="url(#dgc20)" stroke-dasharray="35.5 330.6" stroke-dashoffset="-1"></path><path class="dg-comet" d="M338.5 259L358.3 259Q370.3 259 370.3 271L370.3 354Q370.3 366 382.3 366L402 366" stroke="url(#dgc20)" stroke-dasharray="64.6 330.6" stroke-dashoffset="28.1"></path><circle class="dg-spark-halo" r="6" cx="370.1" cy="268.2" style="opacity: 1;"></circle><circle class="dg-spark" r="2.4" cx="370.1" cy="268.2" style="opacity: 1;"></circle></g></g><g class="dg-ports"><circle class="dg-port" cx="190" cy="259" r="2"></circle><circle class="dg-port" cx="253.5" cy="259" r="2"></circle><circle class="dg-port" cx="338.5" cy="259" r="2"></circle><circle class="dg-port" cx="402" cy="152" r="2"></circle><circle class="dg-port" cx="338.5" cy="259" r="2"></circle><circle class="dg-port" cx="402" cy="259" r="2"></circle><circle class="dg-port" cx="338.5" cy="259" r="2"></circle><circle class="dg-port" cx="402" cy="366" r="2"></circle></g></svg><div class="dg-nodes" aria-hidden="true"><div class="dg-node dg-node--card" data-id="b-i-essay-g-c" style="left: 40px; top: 234px;"><span class="dg-logo"><span class="dg-ic" data-icon="file:markdown"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="none" stroke="#755838" d="M2.5 7.955h27v16.091h-27z"></path><path fill="#755838" d="M5.909 20.636v-9.272h2.727l2.728 3.409l2.727-3.409h2.727v9.272h-2.727v-5.318l-2.727 3.409l-2.728-3.409v5.318zm17.046 0l-4.091-4.5h2.727v-4.772h2.727v4.772h2.727z"></path></svg></span></span><span class="dg-txt"><span class="dg-label">Bài essay gốc</span><span class="dg-sub">8 câu mẫu</span></span></div><div class="dg-node dg-node--core is-ink is-hit" data-id="vocaquill" style="left: 254px; top: 221px;"><span class="dg-ic" data-icon="ui:keyboard"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M10 8h.01M12 12h.01M14 8h.01M16 12h.01M18 8h.01M6 8h.01M7 16h10m-9-4h.01"></path><rect width="20" height="16" x="2" y="4" rx="2"></rect></g></svg></span><span class="dg-cap dg-cap--in"><span class="dg-cap__l">Vocaquill</span></span></div><div class="dg-node dg-node--card" data-id="t-ch-t-ng-c-u" style="left: 402px; top: 127px;"><span class="dg-logo"><span class="dg-ic" data-icon="ui:list-ordered"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M11 5h10m-10 7h10m-10 7h10M4 4h1v5M4 9h2m.5 11H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"></path></svg></span></span><span class="dg-txt"><span class="dg-label">Tách từng câu</span><span class="dg-sub">8 câu lẻ</span></span><span class="dg-st"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6.2 5 8.2 9 3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div><div class="dg-node dg-node--card is-hit is-done" data-id="d-ch-ti-ng-vi-t" style="left: 402px; top: 234px;"><span class="dg-logo"><span class="dg-ic" data-icon="ui:languages"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="m5 8l6 6m-7 0l6-6l2-3M2 5h12M7 2h1m14 20l-5-10l-5 10m2-4h6"></path></svg></span></span><span class="dg-txt"><span class="dg-label">Dịch tiếng Việt</span><span class="dg-sub">Song ngữ</span></span><span class="dg-st"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6.2 5 8.2 9 3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div><div class="dg-node dg-node--card" data-id="t-o-th-t" style="left: 402px; top: 341px;"><span class="dg-logo"><span class="dg-ic" data-icon="ui:sparkles"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594zM20 2v4m2-2h-4"></path><circle cx="4" cy="20" r="2"></circle></g></svg></span></span><span class="dg-txt"><span class="dg-label">Tạo thẻ từ</span><span class="dg-sub">98 từ vựng</span></span><span class="dg-st"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6.2 5 8.2 9 3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></div></div></div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 4: DEALT MOMENT STATEMENT (liquid-type, 1 screen) -->
-  <section class="section statement" id="statement" data-statement="" aria-labelledby="statement-h">
-    <div class="wrap">
-      <div data-moment="liquid-type" class="section-head mo-lt" style="max-width:none" data-moment-mounted="1">
-        <h2 id="statement-h" class="mo-lt__type">Gõ thuộc từng câu essay chuẩn</h2>
-      </div>
-      <p class="t-lead measure">Đọc bài mẫu bằng mắt dễ tạo cảm giác đã thuộc nhưng lại bí từ khi ngồi trước trang giấy trắng. Vocaquill buộc ngón tay bạn tự gọi lại chính tả từng từ và trật tự ngữ pháp của cả câu. Ứng dụng không chấm điểm bài tự luận tự do như giáo viên, mà rèn trí nhớ cơ tay trên những bài mẫu chuẩn bạn chọn.</p>
-      <p><a class="link" href="#studio">Chuyển lên phòng luyện gõ</a></p>
-    </div>
-  </section>
-
-  <!-- SECTION 5: CALM FAQ SECTION (bg-dots, 1 screen desktop) -->
-  <section class="section bg-dots" id="faq" aria-labelledby="faq-h">
-    <div class="wrap">
-      <div class="grid">
-        <div class="span-5 stack-4">
-          <h2 id="faq-h">Câu hỏi thường gặp về Vocaquill</h2>
-          <p class="muted">Cách lưu trữ bài viết cá nhân, chế độ ngoại tuyến và giọng đọc trên trình duyệt.</p>
-          <p><a class="link" href="mailto:hello@vocaquill.example">Gửi câu hỏi qua email</a></p>
-        </div>
-
-        <div class="faq span-6 start-7">
-          <div class="faq__item">
-            <h3>Bài essay tôi thêm vào được lưu ở đâu?</h3>
-            <p>Toàn bộ bài mẫu và bản dịch tiếng Việt được lưu trực tiếp trong bộ nhớ trình duyệt trên thiết bị của bạn, không tải lên máy chủ ngoài.</p>
-          </div>
-          <div class="faq__item">
-            <h3>Tôi có thể luyện gõ khi mất kết nối mạng không?</h3>
-            <p>Có. Sau khi mở trang, tính năng gõ, gợi ý từ và giọng đọc hệ thống hoạt động ngoại tuyến. Chỉ nút dịch tự động bài mới cần mạng.</p>
-          </div>
-          <div class="faq__item">
-            <h3>Làm sao nghe phát âm khi chữ đang ở chế độ ẩn?</h3>
-            <p>Bạn quét chuột chọn các dấu gạch dưới hoặc nhấp đúp vào từ bất kỳ trong khung gõ, thanh âm thanh sẽ đọc đúng cụm tiếng Anh gốc.</p>
-          </div>
-          <div class="faq__item">
-            <h3>Vocaquill có giới hạn số lượng bài lưu trữ không?</h3>
-            <p>Không. Bạn dùng miễn phí cả 3 chế độ che chữ và thêm không giới hạn các bài luận mẫu theo chủ đề ôn tập riêng.</p>
-          </div>
-        </div>
+        <!-- Shared In-Studio Status Toast -->
+        <div id="app-toast" class="st-toast" role="status" aria-live="polite" hidden=""></div>
       </div>
     </div>
   </section>
 </main>
 
-<!-- FOOTER.CLOSING (close-type + footer-dark, 1 screen) -->
-<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
-  <div class="wrap">
-    <div class="closing__cta close--type">
-      <div class="section-head">
-        <h2 id="close-h">Luyện gõ bài essay đầu tiên ngay hôm nay</h2>
-        <p class="t-small muted">Mở sẵn 2 bài mẫu song ngữ trên trình duyệt, không cần đăng ký tài khoản.</p>
-      </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="#studio">Bắt đầu luyện gõ<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></a>
-    </div>
-
-    <div class="closing__links">
-      <div class="grid">
-        <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Vocaquill</a>
-          <p class="footer__lede">Luyện viết và nhớ từ vựng essay tiếng Anh.</p>
-        </div>
-        <div class="span-2 footer__col">
-          <h3>Phòng gõ</h3>
-          <ul>
-            <li><a href="#studio">Bắt đầu gõ</a></li>
-            <li><a href="#studio" data-open-library="">Kho bài mẫu</a></li>
-          </ul>
-        </div>
-        <div class="span-2 footer__col">
-          <h3>Tính năng</h3>
-          <ul>
-            <li><a href="#features">Chế độ che chữ</a></li>
-            <li><a href="#features">Nghe phát âm</a></li>
-          </ul>
-        </div>
-        <div class="span-2 footer__col">
-          <h3>Phương pháp</h3>
-          <ul>
-            <li><a href="#statement">Trí nhớ cơ tay</a></li>
-            <li><a href="#studio">Ôn từ hay sai</a></li>
-          </ul>
-        </div>
-        <div class="span-2 footer__col">
-          <h3>Hỏi đáp</h3>
-          <ul>
-            <li><a href="#faq">Lưu trữ cục bộ</a></li>
-            <li><a href="#contact">Liên hệ</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="footer__legal">
-        <span>© 2026 Vocaquill &nbsp; <a href="privacy.html">Quyền riêng tư</a> &nbsp; <a href="terms.html">Điều khoản</a></span>
-        <div class="socials"></div>
-      </div>
+<footer class="st-app-footer">
+  <div class="st-app-shell st-app-footer__inner">
+    <span><strong>Vocaquill</strong> — Gõ essay &amp; Bộ từ riêng (tích hợp Summit 2 – ENT503).</span>
+    <div class="st-app-footer__links">
+      <a href="privacy.html">Quyền riêng tư</a>
+      <a href="terms.html">Điều khoản</a>
     </div>
   </div>
 </footer>
 
-<script type="module" src="assets/system.js"></script>
-<script type="module" src="assets/motion/motion.js"></script>
-<script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="assets/diagrams/mount.js"></script>
 <script type="module" src="src/studio.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
 
 
-<svg width="0" height="0" aria-hidden="true" style="position: absolute; pointer-events: none;"><filter id="mo-lt-1" x="-5%" y="-20%" width="110%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.013" numOctaves="1" seed="7" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter></svg></body></html>
+</body></html>

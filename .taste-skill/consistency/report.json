@@ -1,948 +1,1381 @@
 {
  "page": "C:\\Users\\HOANG DINH\\Desktop\\Luyen-Viet\\index.html",
  "url": "http://127.0.0.1:5200/index.html",
- "at": "2026-11-30T14:19:14.684Z",
+ "at": "2026-12-11T07:09:44.423Z",
  "out": "C:\\Users\\HOANG DINH\\Desktop\\Luyen-Viet\\.taste-skill\\consistency",
  "widths": [
   {
    "width": 1440,
    "height": 900,
-   "screens": 9,
+   "screens": 2,
    "held": 0,
    "errors": [],
    "findings": [
     {
-     "check": "text-only",
+     "check": "flush",
      "sev": "FAIL",
-     "sel": "section#faq",
-     "text": "Câu hỏi thường gặp về Vocaquill",
-     "msg": "the closing section is only text: no picture, icon, mock or effect in it",
-     "stop": 6,
-     "crop": "1440-13-text-only.jpg",
-     "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground"
-    },
-    {
-     "check": "button-styles",
-     "sev": "FAIL",
-     "sel": "(one screen)",
-     "text": "",
-     "stop": 1,
-     "msg": "4 button styles on one screen: soft, fill #d0106f (\"Bắt đầu luyện gõ\"); soft, fill #ffffff (\"WPM 0 Đúng 100% Gợi ý 0\", in a mock); soft, fill #d0106f, outline #d0106f (\"Spending Habits (8 câu)\", in a mock); soft, fill #fcf1df, outline #975400 (\"Gợi ý Tab\", in a mock); the odd ones out: \"Spending Habits (8 câu)\", \"Gợi ý Tab\"",
-     "crop": "1440-06-button-styles.jpg",
-     "fix": "one primary and one secondary button: one shape, one height per size, one label size"
-    },
-    {
-     "check": "button-styles",
-     "sev": "FAIL",
-     "sel": "(one screen)",
-     "text": "",
-     "stop": 2,
-     "msg": "3 button styles on one screen: soft, fill #d0106f (\"Bắt đầu luyện gõ\"); soft, fill #ffffff (\"••• chi tiêu\", in a mock); soft, fill #111110, outline #111110 (\"My của tôi\", in a mock); the odd one out: \"My của tôi\"",
-     "crop": "1440-09-button-styles.jpg",
-     "fix": "one primary and one secondary button: one shape, one height per size, one label size"
-    },
-    {
-     "check": "copy-headings",
-     "sev": "FAIL",
-     "sel": "div.group > div.grid > article.card.card--row:nth-of-type(2) > h3",
-     "text": "Mở gợi ý từ khi gõ vấp",
-     "msg": "\"Mở gợi ý từ khi gõ vấp\" names no product, part, place or section (4 headings like it; at most one brand line per page) (and 3 more like it: \"Quét chọn dòng gõ để ngh\", \"Tách câu và dịch bài mẫu\", \"Làm sao nghe phát âm khi\")",
-     "stop": 2,
-     "crop": "1440-10-copy-headings.jpg",
-     "fix": "name the thing in every heading: the product, a part, the place or a section noun"
-    },
-    {
-     "check": "text-contrast",
-     "sev": "FAIL",
-     "sel": "div.wrap > div.hero-text.grid > div.hero__text.span-5 > p.hero__proof",
-     "text": "Tích hợp phát âm Anh-Mỹ, Anh-Anh và lưu bài riên",
+     "sel": "div#studio-app",
+     "text": "Không gian học tập · Vocaquill Luyện viết tiếng ",
+     "msg": "its last line sits 0px above the lower edge of section#studio, where the ground changes to the footer",
      "stop": 0,
-     "msg": "body text in #666662 on #f7f7f5 reads 5.38:1 (needs 7:1); 2 like it, like \"Nhấp vào khung chữ bên\"",
-     "crop": "1440-01-text-contrast.jpg",
-     "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels"
+     "crop": "1440-01-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
     },
     {
-     "check": "section-gaps",
+     "check": "spill",
      "sev": "FAIL",
-     "sel": "section#faq / footer#contact",
+     "sel": "input#input-essay-title",
      "text": "",
-     "stop": 9,
-     "msg": "408px between these sections, +118% against the median 187px of gaps at a change of ground",
-     "crop": "1440-16-section-gaps.jpg",
-     "fix": "use one gap between sections (all within 25% of each other)"
+     "msg": "runs 430px past the right edge of the panel it sits on (div#typing-wrapper)",
+     "stop": 0,
+     "crop": "1440-02-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
     },
     {
-     "check": "cut-text",
-     "sev": "WARN",
-     "sel": "ul.ui-notify__list > li.ui-note:nth-of-type(3) > span.ui-note__text > span.ui-note__body",
-     "text": "Độ chính xác 97%, tốc độ 62 WPM",
-     "msg": "cut 6px at the bottom by the overflow of div.group > div.grid > article.card.card--row:nth-of-type(2) > div.panel: a fragment run out through its panel's edge",
-     "stop": 3,
-     "crop": "1440-12-cut-text.jpg",
-     "fix": "give the text room: no overflow clipping a line, no line past its box"
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "textarea#input-custom-vn",
+     "text": "",
+     "msg": "runs 430px past the right edge of the panel it sits on (div#typing-wrapper)",
+     "stop": 0,
+     "crop": "1440-03-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
     },
     {
-     "check": "copy-actions",
-     "sev": "WARN",
+     "check": "cta",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "",
+     "msg": "the hero has no button (the nav's does not count)",
+     "stop": 0,
+     "crop": "1440-04-cta.jpg",
+     "fix": "add the action: a button in the hero, one on every priced item, one in the closing section"
+    },
+    {
+     "check": "copy-headline",
+     "sev": "FAIL",
      "sel": "(the page)",
      "text": "",
-     "msg": "the main action \"Bat dau luyen go\" does not read word for word the same in the nav or hero and the closing section",
+     "msg": "the page has no visible h1",
      "stop": null,
-     "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close"
-    },
-    {
-     "check": "text-contrast",
-     "sev": "WARN",
-     "sel": "div#essay-display > span.sentence-block > span.word-wrapper.active-word > span.char-span.char-masked:nth-of-type(1)",
-     "text": "_",
-     "stop": 1,
-     "msg": "89 lines of text in drawn mocks read under 4.5:1 (1 colour pair), the worst \"_\" in #a4a4a2 on #ffffff at 2.5:1",
-     "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
-     "crop": "1440-07-text-contrast.jpg"
-    },
-    {
-     "check": "section-gaps",
-     "sev": "WARN",
-     "sel": "section#studio / section#features",
-     "text": "",
-     "stop": 2,
-     "msg": "uneven space at the edge of a band: 72px outside its edge, 115px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
-     "crop": "1440-11-section-gaps.jpg",
-     "fix": "use one gap between sections (all within 25% of each other)"
+     "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words"
     },
     {
      "check": "links",
-     "sev": "WARN",
-     "sel": "div.span-2.footer__col:nth-of-type(5) > ul > li:nth-of-type(2) > a",
-     "text": "Liên hệ",
-     "msg": "\"Liên hệ\" goes to #contact, the block it already sits in",
-     "stop": 7,
-     "crop": "1440-15-links.jpg",
+     "sev": "FAIL",
+     "sel": "header.st-app-header > div.st-app-shell.st-app-header__inner > div.st-brand-wrap > a.nav__logo.st-brand-logo",
+     "text": "Vocaquill",
+     "msg": "\"Vocaquill\" goes to #essay, which is not on this page",
+     "stop": 0,
+     "crop": "1440-05-links.jpg",
      "fix": "point every link at a real section, page or file"
     },
     {
-     "check": "nav-labels",
+     "check": "focus-visible",
+     "sev": "FAIL",
+     "sel": "button#btn-speak-vn",
+     "text": "Nghe TV",
+     "stop": 2,
+     "msg": "Tab stop 21, button \"Nghe TV\": its focus change is faint: 1.9:1 against the ground, 3:1 needed",
+     "crop": "1440-09-focus-visible.jpg",
+     "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus"
+    },
+    {
+     "check": "flush",
      "sev": "WARN",
-     "sel": "header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo",
+     "sel": "footer.st-app-footer > div.st-app-shell.st-app-footer__inner > span > strong",
      "text": "Vocaquill",
-     "msg": "\"Vocaquill\" opens a section headed \"Luyện viết essay tiếng Anh theo từng câu\"",
-     "stop": 0,
-     "crop": "1440-02-nav-labels.jpg",
-     "fix": "name each nav link after the heading of the section it opens"
-    },
-    {
-     "check": "nav-labels",
-     "sev": "WARN",
-     "sel": "div.nav__menu > div.wrap.grid > div.menu-col.span-4:nth-of-type(1) > a:nth-of-type(1)",
-     "text": "Ẩn chữ hoàn toànTự nhớ lại chính tả từng",
-     "msg": "\"Ẩn chữ hoàn toànTự nhớ lại chính tả từng\" opens a section headed \"Phòng luyện viết essay trực tiếp\"",
-     "stop": null,
-     "fix": "name each nav link after the heading of the section it opens"
-    },
-    {
-     "check": "nav-labels",
-     "sev": "WARN",
-     "sel": "div.nav__menu > div.wrap.grid > div.menu-col.span-4:nth-of-type(1) > a:nth-of-type(2)",
-     "text": "Hiện chữ cái đầuGợi mở ký tự mở đầu mỗi ",
-     "msg": "\"Hiện chữ cái đầuGợi mở ký tự mở đầu mỗi \" opens a section headed \"Phòng luyện viết essay trực tiếp\"",
-     "stop": null,
-     "fix": "name each nav link after the heading of the section it opens"
-    },
-    {
-     "check": "nav-labels",
-     "sev": "WARN",
-     "sel": "div.nav__menu > div.wrap.grid > div.menu-col.span-4:nth-of-type(1) > a:nth-of-type(3)",
-     "text": "Chữ mờ dẫn đườngLàm quen nhịp câu lần đầ",
-     "msg": "\"Chữ mờ dẫn đườngLàm quen nhịp câu lần đầ\" opens a section headed \"Phòng luyện viết essay trực tiếp\"",
-     "stop": null,
-     "fix": "name each nav link after the heading of the section it opens"
-    },
-    {
-     "check": "nav-labels",
-     "sev": "WARN",
-     "sel": "div.nav__menu > div.wrap.grid > div.menu-col.span-4:nth-of-type(2) > a:nth-of-type(1)",
-     "text": "Bôi đen nghe phát âmGiọng Anh-Mỹ và Anh-",
-     "msg": "\"Bôi đen nghe phát âmGiọng Anh-Mỹ và Anh-\" opens a section headed \"Bốn công cụ rèn trí nhớ essay. Từ lúc nhìn chữ mờ \"",
-     "stop": null,
-     "fix": "name each nav link after the heading of the section it opens"
-    },
-    {
-     "check": "nav-labels",
-     "sev": "WARN",
-     "sel": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(2) > a.nav__link",
-     "text": "Tính năng",
-     "msg": "\"Tính năng\" opens a section headed \"Bốn công cụ rèn trí nhớ essay. Từ lúc nhìn chữ mờ \"",
-     "stop": 0,
-     "crop": "1440-03-nav-labels.jpg",
-     "fix": "name each nav link after the heading of the section it opens"
-    },
-    {
-     "check": "nav-labels",
-     "sev": "WARN",
-     "sel": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(3) > a.nav__link",
-     "text": "Phương pháp",
-     "msg": "\"Phương pháp\" opens a section headed \"Gõ thuộc từng câu essay chuẩn\"",
-     "stop": 0,
-     "crop": "1440-04-nav-labels.jpg",
-     "fix": "name each nav link after the heading of the section it opens"
-    },
-    {
-     "check": "nav-labels",
-     "sev": "WARN",
-     "sel": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.nav__link",
-     "text": "Kho bài mẫu",
-     "msg": "\"Kho bài mẫu\" opens a section headed \"Phòng luyện viết essay trực tiếp\"",
-     "stop": 0,
-     "crop": "1440-05-nav-labels.jpg",
-     "fix": "name each nav link after the heading of the section it opens"
-    },
-    {
-     "check": "nav-labels",
-     "sev": "WARN",
-     "sel": "div.nav__menu > div.wrap.grid > div.menu-col.span-4:nth-of-type(1) > a:nth-of-type(1)",
-     "text": "Ẩn chữ hoàn toànTự nhớ lại chí",
-     "msg": "4 entries of one menu go to the same place (#studio): \"Ẩn chữ hoàn toànTự nhớ lại chí\", \"Hiện chữ cái đầuGợi mở ký tự m\", \"Chữ mờ dẫn đườngLàm quen nhịp \", \"Thêm bài essay mớiTự động tách\"",
-     "fix": "give each menu entry its own target (its section, its tab, its page), or show fewer entries",
-     "stop": null
-    },
-    {
-     "check": "copy-length",
-     "sev": "WARN",
-     "sel": "section#faq",
-     "text": "Câu hỏi thường gặp về Vocaquill",
-     "msg": "1 section over 90 words a screen outside the UI mocks (\"Câu hỏi thường gặp về Vo\" 182); 84 words a screen across the page (504 words in 6 screens): a tech page says it in about 80 or fewer",
-     "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
-     "stop": 6,
-     "crop": "1440-14-copy-length.jpg"
-    },
-    {
-     "check": "nav-current",
-     "sev": "WARN",
-     "sel": "header.nav.nav--centre",
-     "text": "",
+     "msg": "its first line sits 20px under the top edge of footer.st-app-footer, where the ground changes",
      "stop": 1,
-     "msg": "the nav stays on screen with 5 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
-     "crop": "1440-08-nav-current.jpg",
-     "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls"
-    },
-    {
-     "check": "skip-link",
-     "sev": "WARN",
-     "sel": "header.nav.nav--centre > div.wrap.nav__bar > a.skip-link:nth-of-type(1)",
-     "text": "Chuyển đến nội dung",
-     "msg": "the first Tab stop is \"Chuyển đến nội dung\", not a skip link: a keyboard user tabs through the whole nav on every visit",
-     "stop": null,
-     "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>"
-    },
-    {
-     "check": "action-repeat",
-     "sev": "WARN",
-     "sel": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2)",
-     "text": "bắt đầu luyện gõ",
-     "stop": 10,
-     "msg": "\"bắt đầu luyện gõ\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
-     "crop": "1440-17-action-repeat.jpg",
-     "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once"
-    },
-    {
-     "check": "section-air",
-     "sev": "WARN",
-     "sel": "section#faq",
-     "text": "Câu hỏi thường gặp về Vocaquill Cách lưu",
-     "msg": "the content fills 54.6% of the section's height (492 of 900px): 55% or more (40% WARN) (SR-3)",
-     "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
-     "rule": "SR-3 T-fill",
-     "crop": "1440-rhythm-03-section-air.jpg"
-    },
-    {
-     "check": "row-lines",
-     "sev": "FAIL",
-     "sel": "div#words-breakdown-container",
-     "text": "Mycủa tôi•••chi tiêu•••thói quen•••đã là",
-     "msg": "a sideways scroller: 1236px of it hidden behind overflow-x: auto (SR-7)",
-     "fix": "show every item inside the container, or stack them: no sideways scroller, no half-cut carousel",
-     "rule": "SR-7 T-overflow",
-     "crop": "1440-rhythm-01-row-lines.jpg"
-    },
-    {
-     "check": "split-pair",
-     "sev": "FAIL",
-     "sel": "section#studio > div.wrap > div.grid.studio-head",
-     "text": "Phòng luyện viết essay trực tiếp Nhấp và",
-     "msg": "the two columns of the split start 28px apart at the top (centred on each other): a split's columns are top-aligned, 8px either way (SR-8)",
-     "fix": "top-align both columns of the split (align-items: start)",
-     "rule": "SR-8 T-mode",
-     "crop": "1440-rhythm-02-split-pair.jpg"
-    }
-   ],
-   "glAsked": 5
-  },
-  {
-   "width": 1024,
-   "height": 768,
-   "screens": 9,
-   "held": 0,
-   "errors": [],
-   "findings": [
-    {
-     "check": "cut-text",
-     "sev": "FAIL",
-     "sel": "div#words-breakdown-container > button.st-chip:nth-of-type(1) > span.st-chip__en",
-     "text": "My",
-     "msg": "cut 6px at the bottom by the overflow of div#studio-app (and 10 more like it: \"của tôi\", \"•••\", \"chi tiêu\", \"•••\", ...)",
-     "stop": 2,
-     "crop": "1024-07-cut-text.jpg",
-     "fix": "give the text room: no overflow clipping a line, no line past its box"
-    },
-    {
-     "check": "cut-text",
-     "sev": "FAIL",
-     "sel": "div.dg-nodes > div.dg-node.dg-node--tile:nth-of-type(1) > span.dg-cap > span.dg-cap__l",
-     "text": "Bài essay gốc",
-     "msg": "runs past the edge of its box div.panel > div.dg > div.dg-nodes > div.dg-node.dg-node--tile:nth-of-type(1) (and 3 more like it: \"Tách từng câu\", \"Dịch tiếng Việt\", \"Tạo thẻ từ\")",
-     "stop": 3,
-     "crop": "1024-11-cut-text.jpg",
-     "fix": "give the text room: no overflow clipping a line, no line past its box"
-    },
-    {
-     "check": "text-only",
-     "sev": "FAIL",
-     "sel": "section#faq",
-     "text": "Câu hỏi thường gặp về Vocaquill",
-     "msg": "the closing section is only text: no picture, icon, mock or effect in it",
-     "stop": 6,
-     "crop": "1024-13-text-only.jpg",
-     "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground"
-    },
-    {
-     "check": "button-styles",
-     "sev": "FAIL",
-     "sel": "(one screen)",
-     "text": "",
-     "stop": 1,
-     "msg": "4 button styles on one screen: soft, fill #d0106f (\"Bắt đầu luyện gõ\"); soft, fill #ffffff (\"WPM 0 Đúng 100% Gợi ý 0\", in a mock); soft, fill #d0106f, outline #d0106f (\"Spending Habits (8 câu)\", in a mock); soft, fill #fcf1df, outline #975400 (\"Gợi ý Tab\", in a mock); the odd ones out: \"Spending Habits (8 câu)\", \"Gợi ý Tab\"",
-     "crop": "1024-05-button-styles.jpg",
-     "fix": "one primary and one secondary button: one shape, one height per size, one label size"
-    },
-    {
-     "check": "button-styles",
-     "sev": "FAIL",
-     "sel": "(one screen)",
-     "text": "",
-     "stop": 2,
-     "msg": "3 button styles on one screen: soft, fill #d0106f (\"Bắt đầu luyện gõ\"); soft, fill #ffffff (\"••• chi tiêu\", in a mock); soft, fill #111110, outline #111110 (\"My của tôi\", in a mock); the odd one out: \"My của tôi\"",
-     "crop": "1024-08-button-styles.jpg",
-     "fix": "one primary and one secondary button: one shape, one height per size, one label size"
-    },
-    {
-     "check": "off-grid",
-     "sev": "FAIL",
-     "sel": "div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary",
-     "text": "Xem 4 tính năng",
-     "stop": 0,
-     "msg": "left edge at 89px, 9px off the page margin at 80px (24 elements, like p.hero__proof)",
-     "crop": "1024-01-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "text-contrast",
-     "sev": "FAIL",
-     "sel": "div.wrap > div.hero-text.grid > div.hero__text.span-5 > p.hero__proof",
-     "text": "Tích hợp phát âm Anh-Mỹ, Anh-Anh và lưu bài riên",
-     "stop": 0,
-     "msg": "body text in #666662 on #f7f7f5 reads 5.38:1 (needs 7:1); 2 like it, like \"Nhấp vào khung chữ bên\"",
-     "crop": "1024-02-text-contrast.jpg",
-     "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels"
+     "crop": "1440-08-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
     },
     {
      "check": "overlap-text",
      "sev": "WARN",
-     "sel": "div.wrap > div.hero-text.grid > div.hero__art.frame > div.ly-piece.ly-piece--note",
-     "text": "Tiến độ câu 5 98% đúng Tốc độ phản xạ 64 WPM Từ ",
+     "sel": "h3#lib-drawer-title",
+     "text": "Bài essay của bạn",
      "stop": 0,
-     "msg": "inside div.hero__art.frame, a box sits on the mock's own text and hides it mid-line (\"Tuy nhiên, tôi đang nỗ lực tha\") (and 2 more like it: \"Từ đang mở gợi ý\", \"habits\")",
-     "crop": "1024-03-overlap-text.jpg",
+     "msg": "inside div#studio-app, a box sits on the mock's own text and hides it mid-line (\"Chữ mờ\") (and 2 more like it: \"Bài essay của bạn Đóng B\", \"Bài essay đã lưu trên tr\")",
+     "crop": "1440-06-overlap-text.jpg",
      "fix": "move the box off the text (or the text off the box)"
     },
     {
-     "check": "cut-text",
+     "check": "heading-scale",
      "sev": "WARN",
-     "sel": "ul.ui-toggles__list > li.ui-tg:nth-of-type(3) > span.ui-tg__text > span.ui-tg__sub",
-     "text": "Sửa lại bằng phím xóa lùi",
-     "msg": "cut 12px at the bottom by the overflow of div.group > div.grid > article.card.card--row:nth-of-type(1) > div.panel: a fragment run out through its panel's edge (and 1 more like it: \"Độ chính xác 97%, tốc độ\")",
-     "stop": 3,
-     "crop": "1024-12-cut-text.jpg",
-     "fix": "give the text room: no overflow clipping a line, no line past its box"
-    },
-    {
-     "check": "text-contrast",
-     "sev": "WARN",
-     "sel": "div#essay-display > span.sentence-block > span.word-wrapper:nth-of-type(21) > span.char-span.char-masked:nth-of-type(1)",
-     "text": "_",
-     "stop": 2,
-     "msg": "89 lines of text in drawn mocks read under 4.5:1 (2 colour pairs), the worst \"_\" in #a1a19d on #f7f7f5 at 2.43:1",
-     "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
-     "crop": "1024-09-text-contrast.jpg"
-    },
-    {
-     "check": "section-gaps",
-     "sev": "WARN",
-     "sel": "section#studio / section#features",
+     "sel": "(the page)",
      "text": "",
-     "stop": 2,
-     "msg": "uneven space at the edge of a band: 73px outside its edge, 116px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
-     "crop": "1024-10-section-gaps.jpg",
-     "fix": "use one gap between sections (all within 25% of each other)"
+     "msg": "the page has no visible h1",
+     "stop": null,
+     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
     },
     {
-     "check": "copy-length",
+     "check": "nav-labels",
      "sev": "WARN",
-     "sel": "h1#hero-h",
-     "text": "Luyện viết essay tiếng Anh theo từng câu",
-     "msg": "a headline of 8 words on 4 lines at 53.4px: a paragraph set in display type",
+     "sel": "header.st-app-header > div.st-app-shell.st-app-header__inner > a.skip-link",
+     "text": "Chuyển đến không gian học",
+     "msg": "\"Chuyển đến không gian học\" opens a section headed \"Luyện viết tiếng Anh theo từng câu\"",
+     "stop": null,
+     "fix": "name each nav link after the heading of the section it opens"
+    },
+    {
+     "check": "fade-cut",
+     "sev": "WARN",
+     "sel": "div.st-side > div.st-inspector > div.st-inspector__head > span:nth-of-type(1)",
+     "text": "Từ đang gõ",
      "stop": 0,
-     "crop": "1024-04-copy-length.jpg",
-     "fix": "cut the heading to one short line (2 to 12 words) and move the rest into the text under it"
+     "msg": "3 lines of div#studio-app fade out under its edge (\"Từ đang gõ\", \"0 ký tự\", \"Nghe từ\"): drawn at a fraction of #59665c on #ffffff, half-erased",
+     "crop": "1440-07-fade-cut.jpg",
+     "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased"
     },
     {
-     "check": "nav-current",
+     "check": "moment-none",
      "sev": "WARN",
-     "sel": "header.nav.nav--centre",
+     "sel": "(the page)",
      "text": "",
-     "stop": 1,
-     "msg": "the nav stays on screen with 5 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
-     "crop": "1024-06-nav-current.jpg",
-     "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls"
+     "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+     "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+     "stop": null
     },
     {
-     "check": "action-repeat",
+     "check": "skip-link",
      "sev": "WARN",
-     "sel": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2)",
-     "text": "bắt đầu luyện gõ",
-     "stop": 9,
-     "msg": "\"bắt đầu luyện gõ\" shows 2 times on the first screen at 1024px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
-     "crop": "1024-14-action-repeat.jpg",
-     "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once"
-    }
-   ],
-   "glAsked": 5
-  },
-  {
-   "width": 820,
-   "height": 1180,
-   "screens": 9,
-   "held": 0,
-   "errors": [],
-   "findings": [
+     "sel": "header.st-app-header > div.st-app-shell.st-app-header__inner > a.skip-link",
+     "text": "Chuyển đến không gian học",
+     "msg": "the first Tab stop is \"Chuyển đến không gian học\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+     "stop": null,
+     "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>"
+    },
     {
-     "check": "cut-text",
+     "check": "hero-screen",
      "sev": "FAIL",
-     "sel": "div.dg-nodes > div.dg-node.dg-node--tile:nth-of-type(1) > span.dg-cap > span.dg-cap__l",
-     "text": "Bài essay gốc",
-     "msg": "runs past the edge of its box div.panel > div.dg > div.dg-nodes > div.dg-node.dg-node--tile:nth-of-type(1) (and 3 more like it: \"Tách từng câu\", \"Dịch tiếng Việt\", \"Tạo thẻ từ\")",
-     "stop": 3,
-     "crop": "820-07-cut-text.jpg",
-     "fix": "give the text room: no overflow clipping a line, no line past its box"
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the hero ends at 833px on a 900px screen, 67px above the fold: it ends at the fold, 1px either way (SR-1)",
+     "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
+     "rule": "SR-1 T1",
+     "crop": "1440-rhythm-01-hero-screen.jpg"
     },
     {
-     "check": "text-only",
+     "check": "hero-screen",
      "sev": "FAIL",
-     "sel": "section#faq",
-     "text": "Câu hỏi thường gặp về Vocaquill",
-     "msg": "the closing section is only text: no picture, icon, mock or effect in it",
-     "stop": 6,
-     "crop": "820-10-text-only.jpg",
-     "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground"
-    },
-    {
-     "check": "button-styles",
-     "sev": "FAIL",
-     "sel": "(one screen)",
-     "text": "",
-     "stop": 1,
-     "msg": "5 button styles on one screen: soft, fill #d0106f (\"Bắt đầu luyện gõ\"); soft, fill #ffffff (\"WPM 0 Đúng 100% Gợi ý 0\", in a mock); soft, fill #d0106f, outline #d0106f (\"Spending Habits (8 câu)\", in a mock); soft, fill #fcf1df, outline #975400 (\"Gợi ý Tab\", in a mock); soft, fill #111110, outline #111110 (\"My của tôi\", in a mock); the odd ones out: \"Spending Habits (8 câu)\", \"Gợi ý Tab\", \"My của tôi\"",
-     "crop": "820-02-button-styles.jpg",
-     "fix": "one primary and one secondary button: one shape, one height per size, one label size"
-    },
-    {
-     "check": "text-contrast",
-     "sev": "FAIL",
-     "sel": "div.wrap > div.hero-text.grid > div.hero__text.span-5 > p.hero__proof",
-     "text": "Tích hợp phát âm Anh-Mỹ, Anh-Anh và lưu bài riên",
-     "stop": 0,
-     "msg": "body text in #666662 on #f7f7f5 reads 5.38:1 (needs 7:1); 2 like it, like \"Nhấp vào khung chữ bên\"",
-     "crop": "820-01-text-contrast.jpg",
-     "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels"
-    },
-    {
-     "check": "section-gaps",
-     "sev": "FAIL",
-     "sel": "section#faq / footer#contact",
-     "text": "",
-     "stop": 6,
-     "msg": "560px between these sections, +198% against the median 188px of gaps at a change of ground",
-     "crop": "820-11-section-gaps.jpg",
-     "fix": "use one gap between sections (all within 25% of each other)"
-    },
-    {
-     "check": "empty-area",
-     "sev": "FAIL",
-     "sel": "section#statement",
-     "text": "Gõ thuộc từng câu essay chuẩn",
-     "msg": "59% of the section is empty: 256px above its first content, 16px of empty rows between its content, 272px under its last (a.link), 4% beside content that covers under half the container, in its 988px of rows (WARN over 35%, FAIL over 50%)",
-     "stop": 5,
-     "crop": "820-09-empty-area.jpg",
-     "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)"
-    },
-    {
-     "check": "cut-text",
-     "sev": "WARN",
-     "sel": "ul.ui-notify__list > li.ui-note:nth-of-type(1) > span.ui-note__text > span.ui-note__body",
-     "text": "necessary · cần thiết cho việc học",
-     "msg": "shortened with an ellipsis",
-     "stop": 2,
-     "crop": "820-04-cut-text.jpg",
-     "fix": "give the text room: no overflow clipping a line, no line past its box"
-    },
-    {
-     "check": "cut-text",
-     "sev": "WARN",
-     "sel": "ul.ui-notify__list > li.ui-note:nth-of-type(3) > span.ui-note__text > span.ui-note__body",
-     "text": "Độ chính xác 97%, tốc độ 62 WPM",
-     "msg": "cut 6px at the bottom by the overflow of div.group > div.grid > article.card.card--row:nth-of-type(2) > div.panel: a fragment run out through its panel's edge",
-     "stop": 2,
-     "crop": "820-05-cut-text.jpg",
-     "fix": "give the text room: no overflow clipping a line, no line past its box"
-    },
-    {
-     "check": "text-contrast",
-     "sev": "WARN",
-     "sel": "div#essay-display > span.sentence-block > span.word-wrapper.active-word > span.char-span.char-masked:nth-of-type(1)",
-     "text": "_",
-     "stop": 1,
-     "msg": "89 lines of text in drawn mocks read under 4.5:1 (1 colour pair), the worst \"_\" in #a4a4a2 on #ffffff at 2.5:1",
-     "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
-     "crop": "820-03-text-contrast.jpg"
-    },
-    {
-     "check": "section-gaps",
-     "sev": "WARN",
-     "sel": "section#studio / section#features",
-     "text": "",
-     "stop": 2,
-     "msg": "uneven space at the edge of a band: 72px outside its edge, 116px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
-     "crop": "820-06-section-gaps.jpg",
-     "fix": "use one gap between sections (all within 25% of each other)"
-    },
-    {
-     "check": "section-gaps",
-     "sev": "WARN",
-     "sel": "section#faq / footer#contact",
-     "text": "",
-     "stop": 6,
-     "msg": "uneven space at the edge of a band: 444px outside its edge, 116px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
-     "crop": "820-12-section-gaps.jpg",
-     "fix": "use one gap between sections (all within 25% of each other)"
-    },
-    {
-     "check": "empty-area",
-     "sev": "WARN",
-     "sel": "section#features",
-     "text": "Bốn công cụ rèn trí nhớ essay. Từ lúc nh",
-     "msg": "42% of the section is empty: 64px of empty rows between its content, 848px under its last (div.ui.ui-panel), in its 2168px of rows (WARN over 35%, FAIL over 50%)",
-     "stop": 4,
-     "crop": "820-08-empty-area.jpg",
-     "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)"
-    },
-    {
-     "check": "empty-area",
-     "sev": "WARN",
-     "sel": "footer#contact",
-     "text": "Luyện gõ bài essay đầu tiên ngay hôm nay",
-     "msg": "48% of the section is empty: 384px of empty rows between its content, 9% beside content that covers under half the container, in its 988px of rows (WARN over 35%, FAIL over 50%)",
-     "stop": 7,
-     "crop": "820-13-empty-area.jpg",
-     "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)"
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "31px of the next section shows on the first screen (from 869px on a 900px screen): nothing below the hero shows at load (SR-1)",
+     "fix": "end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)",
+     "rule": "SR-1 T2",
+     "crop": "1440-rhythm-02-hero-screen.jpg"
     },
     {
      "check": "section-height",
      "sev": "FAIL",
-     "sel": "section#features",
-     "text": "Bốn công cụ rèn trí nhớ essay. Từ lúc nh",
-     "msg": "the section's content does not fit it: its first screen group ends 1177px below its top, past 1108px (SR-2)",
-     "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
-     "rule": "SR-2 T-fit",
-     "crop": "820-rhythm-01-section-height.jpg"
-    },
-    {
-     "check": "section-air",
-     "sev": "FAIL",
-     "sel": "section#features",
-     "text": "Bốn công cụ rèn trí nhớ essay. Từ lúc nh",
-     "msg": "screen group 2 of this two-screen section fills 12.3% of a screen: 40% or more (25% WARN) (SR-3)",
-     "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
-     "rule": "SR-3 T-fill",
-     "crop": "820-rhythm-02-section-air.jpg"
-    },
-    {
-     "check": "section-air",
-     "sev": "WARN",
-     "sel": "section#faq",
-     "text": "Câu hỏi thường gặp về Vocaquill Cách lưu",
-     "msg": "the content fills 52.5% of the section's height (620 of 1180px): 55% or more (40% WARN) (SR-3)",
-     "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
-     "rule": "SR-3 T-fill",
-     "crop": "820-rhythm-04-section-air.jpg"
-    },
-    {
-     "check": "row-lines",
-     "sev": "FAIL",
-     "sel": "div#words-breakdown-container",
-     "text": "Mycủa tôi•••chi tiêu•••thói quen•••đã là",
-     "msg": "a sideways scroller: 1365px of it hidden behind overflow-x: auto (SR-7)",
-     "fix": "show every item inside the container, or stack them: no sideways scroller, no half-cut carousel",
-     "rule": "SR-7 T-overflow",
-     "crop": "820-rhythm-03-row-lines.jpg"
-    }
-   ],
-   "glAsked": 5
-  },
-  {
-   "width": 768,
-   "height": 1024,
-   "screens": 9,
-   "held": 0,
-   "errors": [],
-   "findings": [
-    {
-     "check": "cut-text",
-     "sev": "FAIL",
-     "sel": "div#words-breakdown-container > button.st-chip:nth-of-type(7) > span.st-chip__vn",
-     "text": "tệ, chưa tốt",
-     "msg": "cut 20px at the right by the overflow of div#studio-app",
-     "stop": 1,
-     "crop": "768-02-cut-text.jpg",
-     "fix": "give the text room: no overflow clipping a line, no line past its box"
-    },
-    {
-     "check": "cut-text",
-     "sev": "FAIL",
-     "sel": "div.dg-nodes > div.dg-node.dg-node--tile:nth-of-type(1) > span.dg-cap > span.dg-cap__l",
-     "text": "Bài essay gốc",
-     "msg": "runs past the edge of its box div.panel > div.dg > div.dg-nodes > div.dg-node.dg-node--tile:nth-of-type(1) (and 3 more like it: \"Tách từng câu\", \"Dịch tiếng Việt\", \"Tạo thẻ từ\")",
-     "stop": 3,
-     "crop": "768-08-cut-text.jpg",
-     "fix": "give the text room: no overflow clipping a line, no line past its box"
-    },
-    {
-     "check": "text-only",
-     "sev": "FAIL",
-     "sel": "section#faq",
-     "text": "Câu hỏi thường gặp về Vocaquill",
-     "msg": "the closing section is only text: no picture, icon, mock or effect in it",
-     "stop": 6,
-     "crop": "768-10-text-only.jpg",
-     "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground"
-    },
-    {
-     "check": "button-styles",
-     "sev": "FAIL",
-     "sel": "(one screen)",
-     "text": "",
-     "stop": 1,
-     "msg": "5 button styles on one screen: soft, fill #d0106f (\"Bắt đầu luyện gõ\"); soft, fill #ffffff (\"WPM 0 Đúng 100% Gợi ý 0\", in a mock); soft, fill #d0106f, outline #d0106f (\"Spending Habits (8 câu)\", in a mock); soft, fill #fcf1df, outline #975400 (\"Gợi ý Tab\", in a mock); soft, fill #111110, outline #111110 (\"My của tôi\", in a mock); the odd ones out: \"Spending Habits (8 câu)\", \"Gợi ý Tab\", \"My của tôi\"",
-     "crop": "768-03-button-styles.jpg",
-     "fix": "one primary and one secondary button: one shape, one height per size, one label size"
-    },
-    {
-     "check": "text-contrast",
-     "sev": "FAIL",
-     "sel": "div.wrap > div.hero-text.grid > div.hero__text.span-5 > p.hero__proof",
-     "text": "Tích hợp phát âm Anh-Mỹ, Anh-Anh và lưu bài riên",
-     "stop": 0,
-     "msg": "body text in #666662 on #f7f7f5 reads 5.38:1 (needs 7:1); 2 like it, like \"Nhấp vào khung chữ bên\"",
-     "crop": "768-01-text-contrast.jpg",
-     "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels"
-    },
-    {
-     "check": "section-gaps",
-     "sev": "FAIL",
-     "sel": "section#faq / footer#contact",
-     "text": "",
-     "stop": 9,
-     "msg": "405px between these sections, +115% against the median 188px of gaps at a change of ground",
-     "crop": "768-12-section-gaps.jpg",
-     "fix": "use one gap between sections (all within 25% of each other)"
-    },
-    {
-     "check": "empty-area",
-     "sev": "FAIL",
-     "sel": "section#statement",
-     "text": "Gõ thuộc từng câu essay chuẩn",
-     "msg": "53% of the section is empty: 192px above its first content, 16px of empty rows between its content, 192px under its last (a.link), 5% beside content that covers under half the container, in its 832px of rows (WARN over 35%, FAIL over 50%)",
-     "stop": 4,
-     "crop": "768-09-empty-area.jpg",
-     "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)"
-    },
-    {
-     "check": "cut-text",
-     "sev": "WARN",
-     "sel": "ul.ui-notify__list > li.ui-note:nth-of-type(1) > span.ui-note__text > span.ui-note__body",
-     "text": "necessary · cần thiết cho việc học",
-     "msg": "shortened with an ellipsis",
-     "stop": 2,
-     "crop": "768-05-cut-text.jpg",
-     "fix": "give the text room: no overflow clipping a line, no line past its box"
-    },
-    {
-     "check": "cut-text",
-     "sev": "WARN",
-     "sel": "ul.ui-notify__list > li.ui-note:nth-of-type(3) > span.ui-note__text > span.ui-note__body",
-     "text": "Độ chính xác 97%, tốc độ 62 WPM",
-     "msg": "cut 6px at the bottom by the overflow of div.group > div.grid > article.card.card--row:nth-of-type(2) > div.panel: a fragment run out through its panel's edge",
-     "stop": 2,
-     "crop": "768-06-cut-text.jpg",
-     "fix": "give the text room: no overflow clipping a line, no line past its box"
-    },
-    {
-     "check": "text-contrast",
-     "sev": "WARN",
-     "sel": "div#essay-display > span.sentence-block > span.word-wrapper.active-word > span.char-span.char-masked:nth-of-type(1)",
-     "text": "_",
-     "stop": 1,
-     "msg": "89 lines of text in drawn mocks read under 4.5:1 (1 colour pair), the worst \"_\" in #a4a4a2 on #ffffff at 2.5:1",
-     "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
-     "crop": "768-04-text-contrast.jpg"
-    },
-    {
-     "check": "section-gaps",
-     "sev": "WARN",
-     "sel": "section#studio / section#features",
-     "text": "",
-     "stop": 2,
-     "msg": "uneven space at the edge of a band: 72px outside its edge, 116px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
-     "crop": "768-07-section-gaps.jpg",
-     "fix": "use one gap between sections (all within 25% of each other)"
-    },
-    {
-     "check": "empty-area",
-     "sev": "WARN",
-     "sel": "footer#contact",
-     "text": "Luyện gõ bài essay đầu tiên ngay hôm nay",
-     "msg": "40% of the section is empty: 240px of empty rows between its content, 11% beside content that covers under half the container, in its 832px of rows (WARN over 35%, FAIL over 50%)",
-     "stop": 7,
-     "crop": "768-11-empty-area.jpg",
-     "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)"
-    },
-    {
-     "check": "section-height",
-     "sev": "FAIL",
-     "sel": "section#features",
-     "text": "Bốn công cụ rèn trí nhớ essay. Từ lúc nh",
-     "msg": "the section's content does not fit it: its first screen group ends 994px below its top, past 952px (SR-2)",
-     "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
-     "rule": "SR-2 T-fit",
-     "crop": "768-rhythm-01-section-height.jpg"
-    },
-    {
-     "check": "section-air",
-     "sev": "FAIL",
-     "sel": "section#features",
-     "text": "Bốn công cụ rèn trí nhớ essay. Từ lúc nh",
-     "msg": "screen group 2 of this two-screen section fills 24.5% of a screen: 40% or more (25% WARN) (SR-3)",
-     "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
-     "rule": "SR-3 T-fill",
-     "crop": "768-rhythm-02-section-air.jpg"
-    },
-    {
-     "check": "row-lines",
-     "sev": "FAIL",
-     "sel": "div#words-breakdown-container",
-     "text": "Mycủa tôi•••chi tiêu•••thói quen•••đã là",
-     "msg": "a sideways scroller: 1417px of it hidden behind overflow-x: auto (SR-7)",
-     "fix": "show every item inside the container, or stack them: no sideways scroller, no half-cut carousel",
-     "rule": "SR-7 T-overflow",
-     "crop": "768-rhythm-03-row-lines.jpg"
-    }
-   ],
-   "glAsked": 5
-  },
-  {
-   "width": 390,
-   "height": 844,
-   "screens": 10,
-   "held": 0,
-   "errors": [],
-   "findings": [
-    {
-     "check": "cut-text",
-     "sev": "FAIL",
-     "sel": "div.ly-piece.ly-piece--main > div.vq-win__body > div.vq-win__typing > span.msk",
-     "text": "_ _ _ l_ _ _ _ h_ _ t_ s_ _ _ m_ _ _ _ w_ _ _ _ ",
-     "msg": "cut 8px at the bottom by the overflow of section.hero.hero--collage > div.wrap > div.hero-text.grid > div.hero__art.frame",
-     "stop": 0,
-     "crop": "390-01-cut-text.jpg",
-     "fix": "give the text room: no overflow clipping a line, no line past its box"
-    },
-    {
-     "check": "cut-text",
-     "sev": "FAIL",
-     "sel": "div.dg-nodes > div.dg-node.dg-node--tile:nth-of-type(1) > span.dg-cap > span.dg-cap__l",
-     "text": "Bài essay gốc",
-     "msg": "runs past the edge of its box div.panel > div.dg > div.dg-nodes > div.dg-node.dg-node--tile:nth-of-type(1) (and 3 more like it: \"Tách từng câu\", \"Dịch tiếng Việt\", \"Tạo thẻ từ\")",
-     "stop": 5,
-     "crop": "390-07-cut-text.jpg",
-     "fix": "give the text room: no overflow clipping a line, no line past its box"
-    },
-    {
-     "check": "text-only",
-     "sev": "FAIL",
-     "sel": "section#faq",
-     "text": "Câu hỏi thường gặp về Vocaquill",
-     "msg": "the closing section is only text: no picture, icon, mock or effect in it",
-     "stop": 7,
-     "crop": "390-08-text-only.jpg",
-     "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground"
-    },
-    {
-     "check": "button-styles",
-     "sev": "FAIL",
-     "sel": "(one screen)",
-     "text": "",
-     "stop": 1,
-     "msg": "4 button styles on one screen: soft, fill #d0106f (\"Bắt đầu luyện gõ\"); soft, fill #ffffff (\"WPM 0 Đúng 100% Gợi ý 0\", in a mock); soft, fill #d0106f, outline #d0106f (\"Spending Habits (8 câu)\", in a mock); soft, fill #fcf1df, outline #975400 (\"Gợi ý\", in a mock); the odd ones out: \"Spending Habits (8 câu)\", \"Gợi ý\"",
-     "crop": "390-03-button-styles.jpg",
-     "fix": "one primary and one secondary button: one shape, one height per size, one label size"
-    },
-    {
-     "check": "button-styles",
-     "sev": "FAIL",
-     "sel": "(one screen)",
-     "text": "",
-     "stop": 2,
-     "msg": "3 button styles on one screen: soft, fill #d0106f (\"Bắt đầu luyện gõ\"); soft, fill #ffffff (\"••• chi tiêu\", in a mock); soft, fill #111110, outline #111110 (\"My của tôi\", in a mock); the odd one out: \"My của tôi\"",
-     "crop": "390-05-button-styles.jpg",
-     "fix": "one primary and one secondary button: one shape, one height per size, one label size"
-    },
-    {
-     "check": "text-contrast",
-     "sev": "FAIL",
-     "sel": "div.wrap > div.hero-text.grid > div.hero__text.span-5 > p.hero__proof",
-     "text": "Tích hợp phát âm Anh-Mỹ, Anh-Anh và lưu bài riên",
-     "stop": 0,
-     "msg": "body text in #666662 on #f7f7f5 reads 5.38:1 (needs 7:1); 2 like it, like \"Nhấp vào khung chữ bên\"",
-     "crop": "390-02-text-contrast.jpg",
-     "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels"
-    },
-    {
-     "check": "text-contrast",
-     "sev": "WARN",
-     "sel": "div#essay-display > span.sentence-block > span.word-wrapper.active-word > span.char-span.char-masked:nth-of-type(1)",
-     "text": "_",
-     "stop": 1,
-     "msg": "89 lines of text in drawn mocks read under 4.5:1 (1 colour pair), the worst \"_\" in #a4a4a2 on #ffffff at 2.5:1",
-     "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
-     "crop": "390-04-text-contrast.jpg"
-    },
-    {
-     "check": "section-gaps",
-     "sev": "WARN",
-     "sel": "section#studio / section#features",
-     "text": "",
-     "stop": 3,
-     "msg": "uneven space at the edge of a band: 48px outside its edge, 93px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
-     "crop": "390-06-section-gaps.jpg",
-     "fix": "use one gap between sections (all within 25% of each other)"
-    },
-    {
-     "check": "section-height",
-     "sev": "FAIL",
-     "sel": "section#faq",
-     "text": "Câu hỏi thường gặp về Vocaquill Cách lưu",
-     "msg": "the section is 970px tall (1.1 screens), 126px over one screen (844px): every section after the hero is one screen or two, 2px either way (SR-2)",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the section is 59px tall (0.1 screens), 841px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
      "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
      "rule": "SR-2 T-height",
-     "crop": "390-rhythm-01-section-height.jpg"
+     "crop": "1440-rhythm-03-section-height.jpg"
     },
     {
      "check": "section-height",
      "sev": "FAIL",
-     "sel": "footer#contact",
-     "text": "Luyện gõ bài essay đầu tiên ngay hôm nay",
-     "msg": "the section is 901px tall (1.1 screens), 57px over one screen (844px): every section after the hero is one screen or two, 2px either way (SR-2)",
-     "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
-     "rule": "SR-2 T-height",
-     "crop": "390-rhythm-02-section-height.jpg"
-    },
-    {
-     "check": "section-height",
-     "sev": "FAIL",
-     "sel": "footer#contact",
-     "text": "Luyện gõ bài essay đầu tiên ngay hôm nay",
-     "msg": "the section starts at 6034px, 126px below the screen grid (7 x 844px): sections start on whole screens (SR-2)",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the section starts at 97px, 97px below the screen grid (0 x 900px): sections start on whole screens (SR-2)",
      "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
      "rule": "SR-2 T-grid",
-     "crop": "390-rhythm-03-section-height.jpg"
+     "crop": "1440-rhythm-04-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the section starts at 869px, 31px above the screen grid (1 x 900px): sections start on whole screens (SR-2)",
+     "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
+     "rule": "SR-2 T-grid",
+     "crop": "1440-rhythm-05-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the section's content does not fit it: its lowest content ends 39px below its top, past -13px (the section less 72px of bottom padding) (SR-2)",
+     "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+     "rule": "SR-2 T-fit",
+     "crop": "1440-rhythm-06-section-height.jpg"
     },
     {
      "check": "one-section",
      "sev": "FAIL",
-     "sel": "section#faq",
-     "text": "Câu hỏi thường gặp về Vocaquill Cách lưu",
-     "msg": "the screen at scroll 5908px (stride 7) shows 70px of section 5 beside section 6: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the screen at scroll 28px (the top of section 1) shows 59px of section 2 beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
      "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
      "rule": "SR-4 T-views",
-     "crop": "390-rhythm-04-one-section.jpg"
+     "crop": "1440-rhythm-07-one-section.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the screen at scroll 0px (stride 0) shows 31px of section 2 beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+     "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+     "rule": "SR-4 T-views",
+     "crop": "1440-rhythm-08-one-section.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "div#studio-app",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "a band: a box 94% of the section wide on a ground of its own that holds the heading or the intro: the section's own ground is the band (SR-4)",
+     "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+     "rule": "SR-4 T-dom",
+     "crop": "1440-rhythm-09-one-section.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "div#studio-app > div.st-frame-intro",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "a band: a box 94% of the section wide on a ground of its own that holds the heading or the intro: the section's own ground is the band (SR-4)",
+     "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+     "rule": "SR-4 T-dom",
+     "crop": "1440-rhythm-10-one-section.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "div#panel-essay > div.st-ribbon",
+     "text": "Chữ mờ Đầu từ Ẩn hết Khóa sai Tự do Từng",
+     "msg": "a band: a box 94% of the section wide on a ground of its own that holds only text: the section's own ground is the band (and 1 more like it: \"Bài essay của bạn Đóng B\") (SR-4)",
+     "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+     "rule": "SR-4 T-dom",
+     "crop": "1440-rhythm-11-one-section.jpg"
     },
     {
      "check": "container-edges",
      "sev": "FAIL",
-     "sel": "section#statement > div.wrap > p:nth-of-type(2) > a.link",
-     "text": "Chuyển lên phòng luyện gõ",
-     "msg": "a box over half the container wide runs 24-242px, not on the container's lines at 24-366px (SR-6)",
-     "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
-     "rule": "SR-6 T6-right-edges",
-     "crop": "390-rhythm-05-container-edges.jpg"
+     "sel": "header.st-app-header",
+     "text": "Chuyển đến không gian học Vocaquill Gõ e",
+     "msg": "the nav's content runs 40px from the left and 40px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "1440-rhythm-12-container-edges.jpg"
     },
     {
-     "check": "row-lines",
+     "check": "container-edges",
      "sev": "FAIL",
-     "sel": "div.hero__art.frame > div.ly-piece.ly-piece--main > div.vq-win__body > div.vq-win__modes",
-     "text": "Chữ mờ Đầu từ Ẩn hết Giọng US · 0.9x",
-     "msg": "a row of 3 items: its first item starts at 58px, the container's left line at 24px; its last item ends at 242px, the container's right line at 366px (2px either way) (SR-7)",
-     "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
-     "rule": "SR-7 T-rows",
-     "crop": "390-rhythm-06-row-lines.jpg"
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the content of section 1 runs 40px from the left and 40px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "1440-rhythm-13-container-edges.jpg"
     },
     {
-     "check": "row-lines",
+     "check": "container-edges",
      "sev": "FAIL",
-     "sel": "div#words-breakdown-container",
-     "text": "Mycủa tôi•••chi tiêu•••thói quen•••đã là",
-     "msg": "a sideways scroller: 1747px of it hidden behind overflow-x: auto (SR-7)",
-     "fix": "show every item inside the container, or stack them: no sideways scroller, no half-cut carousel",
-     "rule": "SR-7 T-overflow",
-     "crop": "390-rhythm-07-row-lines.jpg"
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the content of section 2 runs 40px from the left and 40px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "1440-rhythm-14-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "header.st-app-header",
+     "text": "Chuyển đến không gian học Vocaquill Gõ e",
+     "msg": "a <header> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "1440-rhythm-15-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "a <footer> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "1440-rhythm-16-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the section needs exactly one in-flow child .wrap (it has 1 in-flow child, 0 .wrap) (and 1 more like it: \"Vocaquill — Gõ essay & B\") (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "1440-rhythm-17-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "h1#hero-h",
+     "text": "Luyện viết tiếng Anh theo từng câu",
+     "msg": "the h1 starts 29px right of the container's left: every h1 and h2 starts on it, 2px either way (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines",
+     "crop": "1440-rhythm-18-container-edges.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "with every answer and tab open, the section's content does not fit it: its lowest content ends 39px below its top, past -13px (the section less 72px of bottom padding) (SR-2)",
+     "fix": "show answers and panels open and size the section for its open content, or make it two screens (.g2)",
+     "rule": "SR-2 T-fit-expanded",
+     "crop": "1440-rhythm-19-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "with every answer and tab open, the section starts at 97px, 97px below the screen grid (0 x 900px): sections start on whole screens (SR-2)",
+     "fix": "size each section for its content with every answer and tab open, so the tops below stay on whole screens",
+     "rule": "SR-2 T-grid-expanded",
+     "crop": "1440-rhythm-20-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "with every answer and tab open, the section starts at 869px, 31px above the screen grid (1 x 900px): sections start on whole screens (SR-2)",
+     "fix": "size each section for its content with every answer and tab open, so the tops below stay on whole screens",
+     "rule": "SR-2 T-grid-expanded",
+     "crop": "1440-rhythm-21-section-height.jpg"
     }
    ],
-   "glAsked": 5
+   "glAsked": 0
+  },
+  {
+   "width": 1024,
+   "height": 768,
+   "screens": 2,
+   "held": 0,
+   "errors": [],
+   "findings": [
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div#studio-app",
+     "text": "Không gian học tập · Vocaquill Luyện viết tiếng ",
+     "msg": "its last line sits 0px above the lower edge of section#studio, where the ground changes to the footer",
+     "stop": 0,
+     "crop": "1024-01-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "input#input-essay-title",
+     "text": "",
+     "msg": "runs 296px past the right edge of the panel it sits on (div#typing-wrapper)",
+     "stop": 0,
+     "crop": "1024-02-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "textarea#input-custom-en",
+     "text": "",
+     "msg": "runs 19px past the bottom edge of the panel it sits on (div#typing-wrapper)",
+     "stop": 0,
+     "crop": "1024-03-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "textarea#input-custom-vn",
+     "text": "",
+     "msg": "runs 296px past the right edge of the panel it sits on (div#typing-wrapper)",
+     "stop": 0,
+     "crop": "1024-04-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "cta",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "",
+     "msg": "the hero has no button (the nav's does not count)",
+     "stop": 0,
+     "crop": "1024-05-cta.jpg",
+     "fix": "add the action: a button in the hero, one on every priced item, one in the closing section"
+    },
+    {
+     "check": "flush",
+     "sev": "WARN",
+     "sel": "footer.st-app-footer > div.st-app-shell.st-app-footer__inner > span > strong",
+     "text": "Vocaquill",
+     "msg": "its first line sits 20px under the top edge of footer.st-app-footer, where the ground changes",
+     "stop": 1,
+     "crop": "1024-08-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "WARN",
+     "sel": "h3#lib-drawer-title",
+     "text": "Bài essay của bạn",
+     "stop": 0,
+     "msg": "inside div#studio-app, a box sits on the mock's own text and hides it mid-line (\"Chữ mờ\") (and 2 more like it: \"Bài essay của bạn Đóng B\", \"Bài essay đã lưu trên tr\")",
+     "crop": "1024-06-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "heading-scale",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "the page has no visible h1",
+     "stop": null,
+     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
+    },
+    {
+     "check": "fade-cut",
+     "sev": "WARN",
+     "sel": "div#essay-display > div.st-empty > button.st-ctrl.st-ctrl--accent",
+     "text": "Nhập bài essay của bạn",
+     "stop": 0,
+     "msg": "3 lines of div#studio-app fade out under its edge (\"Nhập bài essay của bạn\", \"Nghĩa ngữ cảnh\", \"Chưa có bài viết\"): drawn at a fraction of #ffffff on #1f6b3a, half-erased",
+     "crop": "1024-07-fade-cut.jpg",
+     "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased"
+    }
+   ],
+   "glAsked": 0
+  },
+  {
+   "width": 820,
+   "height": 1180,
+   "screens": 1,
+   "held": 0,
+   "errors": [],
+   "findings": [
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div#studio-app",
+     "text": "Không gian học tập · Vocaquill Luyện viết tiếng ",
+     "msg": "its last line sits 1px above the lower edge of section#studio, where the ground changes to the footer",
+     "stop": 0,
+     "crop": "820-01-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "textarea#input-custom-en",
+     "text": "",
+     "msg": "runs 51px past the bottom edge of the panel it sits on (div#typing-wrapper)",
+     "stop": 0,
+     "crop": "820-02-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "textarea#input-custom-vn",
+     "text": "",
+     "msg": "runs 57px past the bottom edge of the panel it sits on (div#typing-wrapper)",
+     "stop": 0,
+     "crop": "820-03-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "cut-text",
+     "sev": "FAIL",
+     "sel": "p#current-sentence-vn",
+     "text": "Chưa có bài viết nào. Dán đoạn tiếng Anh của bạn",
+     "msg": "cut 6px at the bottom by the overflow of div#studio-app (and 2 more like it: \"—\", \"Nghe từ\")",
+     "stop": 0,
+     "crop": "820-04-cut-text.jpg",
+     "fix": "give the text room: no overflow clipping a line, no line past its box"
+    },
+    {
+     "check": "cta",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "",
+     "msg": "the hero has no button (the nav's does not count)",
+     "stop": 0,
+     "crop": "820-05-cta.jpg",
+     "fix": "add the action: a button in the hero, one on every priced item, one in the closing section"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "WARN",
+     "sel": "h3#lib-drawer-title",
+     "text": "Bài essay của bạn",
+     "stop": 0,
+     "msg": "inside div#studio-app, a box sits on the mock's own text and hides it mid-line (\"Chữ mờ\") (and 2 more like it: \"Bài essay của bạn Đóng B\", \"Văn bản tiếng Anh\")",
+     "crop": "820-06-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "heading-scale",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "the page has no visible h1",
+     "stop": null,
+     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "WARN",
+     "sel": "section#studio / footer.st-app-footer",
+     "text": "",
+     "stop": 0,
+     "msg": "uneven space at the edge of a band: 339px outside its edge, 20px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+     "crop": "820-07-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "fade-cut",
+     "sev": "WARN",
+     "sel": "div.st-main > div.st-chips-bar > div.st-chips-bar__head > strong",
+     "text": "Từ vựng trong câu",
+     "stop": 0,
+     "msg": "2 lines of div#studio-app fade out under its edge (\"Từ vựng trong câu\", \"Nhấp vào thẻ từ bất kỳ\"): drawn at a fraction of #59665c on #ffffff, half-erased",
+     "crop": "820-08-fade-cut.jpg",
+     "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased"
+    },
+    {
+     "check": "hero-screen",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the hero ends at 783px on a 1180px screen, 397px above the fold: it ends at the fold, 1px either way (SR-1)",
+     "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
+     "rule": "SR-1 T1",
+     "crop": "820-rhythm-01-hero-screen.jpg"
+    },
+    {
+     "check": "hero-screen",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "59px of the next section shows on the first screen (from 1121px on a 1180px screen): nothing below the hero shows at load (SR-1)",
+     "fix": "end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)",
+     "rule": "SR-1 T2",
+     "crop": "820-rhythm-02-hero-screen.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the section is 59px tall (0.1 screens), 1121px short of one screen (1180px): every section after the hero is one screen or two, 2px either way (SR-2)",
+     "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+     "rule": "SR-2 T-height",
+     "crop": "820-rhythm-03-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the section starts at 143px, 143px below the screen grid (0 x 1180px): sections start on whole screens (SR-2)",
+     "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
+     "rule": "SR-2 T-grid",
+     "crop": "820-rhythm-04-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the section starts at 1121px, 59px above the screen grid (1 x 1180px): sections start on whole screens (SR-2)",
+     "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
+     "rule": "SR-2 T-grid",
+     "crop": "820-rhythm-05-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the section's content does not fit it: its lowest content ends 39px below its top, past -13px (the section less 72px of bottom padding) (SR-2)",
+     "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+     "rule": "SR-2 T-fit",
+     "crop": "820-rhythm-06-section-height.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the screen at scroll 0px (stride 0) shows 59px of section 2 beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+     "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+     "rule": "SR-4 T-views",
+     "crop": "820-rhythm-07-one-section.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "div#studio-app",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "a band: a box 92% of the section wide on a ground of its own that holds the heading or the intro: the section's own ground is the band (SR-4)",
+     "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+     "rule": "SR-4 T-dom",
+     "crop": "820-rhythm-08-one-section.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "div#studio-app > div.st-frame-intro",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "a band: a box 92% of the section wide on a ground of its own that holds the heading or the intro: the section's own ground is the band (SR-4)",
+     "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+     "rule": "SR-4 T-dom",
+     "crop": "820-rhythm-09-one-section.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "div#panel-essay > div.st-ribbon",
+     "text": "Chữ mờ Đầu từ Ẩn hết Khóa sai Tự do Từng",
+     "msg": "a band: a box 92% of the section wide on a ground of its own that holds only text: the section's own ground is the band (and 6 more like it: \"‹ Câu 0/0 › 0% Giọng US \", \"‹ Câu 0/0 › 0% Giọng US \", \"Chưa có bài essay nàoBài\") (SR-4)",
+     "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+     "rule": "SR-4 T-dom",
+     "crop": "820-rhythm-10-one-section.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "header.st-app-header",
+     "text": "Chuyển đến không gian học Vocaquill Gõ e",
+     "msg": "the nav's content runs 32px from the left and 32px from the right (read from its outermost blocks: no .wrap): the margin is 48-120px at 820px (one container, equal margins, 2px either way) (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "820-rhythm-11-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the content of section 2 runs 32px from the left and 32px from the right (read from its outermost blocks: no .wrap): the margin is 48-120px at 820px (one container, equal margins, 2px either way) (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "820-rhythm-12-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the content of section 1 runs 33px from the left and 33px from the right (read from its outermost blocks: no .wrap): the margin is 48-120px at 820px (one container, equal margins, 2px either way) (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "820-rhythm-13-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "header.st-app-header",
+     "text": "Chuyển đến không gian học Vocaquill Gõ e",
+     "msg": "a <header> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "820-rhythm-14-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "a <footer> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "820-rhythm-15-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the section needs exactly one in-flow child .wrap (it has 1 in-flow child, 0 .wrap) (and 1 more like it: \"Vocaquill — Gõ essay & B\") (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "820-rhythm-16-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "h1#hero-h",
+     "text": "Luyện viết tiếng Anh theo từng câu",
+     "msg": "the h1 starts 22px right of the container's left: every h1 and h2 starts on it, 2px either way (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines",
+     "crop": "820-rhythm-17-container-edges.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "with every answer and tab open, the section's content does not fit it: its lowest content ends 39px below its top, past -13px (the section less 72px of bottom padding) (SR-2)",
+     "fix": "show answers and panels open and size the section for its open content, or make it two screens (.g2)",
+     "rule": "SR-2 T-fit-expanded",
+     "crop": "820-rhythm-18-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "with every answer and tab open, the section starts at 143px, 143px below the screen grid (0 x 1180px): sections start on whole screens (SR-2)",
+     "fix": "size each section for its content with every answer and tab open, so the tops below stay on whole screens",
+     "rule": "SR-2 T-grid-expanded",
+     "crop": "820-rhythm-19-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "with every answer and tab open, the section starts at 1121px, 59px above the screen grid (1 x 1180px): sections start on whole screens (SR-2)",
+     "fix": "size each section for its content with every answer and tab open, so the tops below stay on whole screens",
+     "rule": "SR-2 T-grid-expanded",
+     "crop": "820-rhythm-20-section-height.jpg"
+    }
+   ],
+   "glAsked": 0
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "screens": 1,
+   "held": 0,
+   "errors": [],
+   "findings": [
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div#studio-app",
+     "text": "Không gian học tập · Vocaquill Luyện viết tiếng ",
+     "msg": "its last line sits 1px above the lower edge of section#studio, where the ground changes to the footer",
+     "stop": 0,
+     "crop": "768-01-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "div#panel-essay > div.st-workspace > div.st-main > div.st-chips-bar",
+     "text": "Từ vựng trong câu Nhấp vào thẻ từ bất kỳ để nghe",
+     "msg": "runs 55px past the bottom edge of the panel it sits on (div#panel-essay > div.st-workspace > div.st-main)",
+     "stop": 0,
+     "crop": "768-02-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "div#panel-essay > div.st-workspace > div.st-side",
+     "text": "Bản dịch câu hiện tại Nghe TV Chưa có bài viết n",
+     "msg": "runs 20px past the bottom edge of the panel it sits on (div#panel-essay > div.st-workspace > div.st-main > div.st-chips-bar)",
+     "stop": 0,
+     "crop": "768-03-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "input#input-essay-title",
+     "text": "",
+     "msg": "runs 12px past the bottom edge of the panel it sits on (div#panel-essay > div.st-workspace > div.st-main > div.st-subbar)",
+     "stop": 0,
+     "crop": "768-04-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "cut-text",
+     "sev": "FAIL",
+     "sel": "p#current-sentence-vn",
+     "text": "Chưa có bài viết nào. Dán đoạn tiếng Anh của bạn",
+     "msg": "cut 6px at the bottom by the overflow of div#studio-app (and 2 more like it: \"—\", \"Nghe từ\")",
+     "stop": 0,
+     "crop": "768-05-cut-text.jpg",
+     "fix": "give the text room: no overflow clipping a line, no line past its box"
+    },
+    {
+     "check": "cta",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "",
+     "msg": "the hero has no button (the nav's does not count)",
+     "stop": 0,
+     "crop": "768-06-cta.jpg",
+     "fix": "add the action: a button in the hero, one on every priced item, one in the closing section"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "WARN",
+     "sel": "h3#lib-drawer-title",
+     "text": "Bài essay của bạn",
+     "stop": 0,
+     "msg": "inside div#studio-app, a box sits on the mock's own text and hides it mid-line (\"Chữ mờ\") (and 2 more like it: \"Bài essay của bạn Đóng B\", \"Chưa có bài viết nào đượ\")",
+     "crop": "768-07-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "heading-scale",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "the page has no visible h1",
+     "stop": null,
+     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "WARN",
+     "sel": "section#studio / footer.st-app-footer",
+     "text": "",
+     "stop": 0,
+     "msg": "uneven space at the edge of a band: 183px outside its edge, 20px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+     "crop": "768-08-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "hero-screen",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the hero ends at 783px on a 1024px screen, 241px above the fold: it ends at the fold, 1px either way (SR-1)",
+     "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
+     "rule": "SR-1 T1",
+     "crop": "768-rhythm-01-hero-screen.jpg"
+    },
+    {
+     "check": "hero-screen",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "59px of the next section shows on the first screen (from 965px on a 1024px screen): nothing below the hero shows at load (SR-1)",
+     "fix": "end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)",
+     "rule": "SR-1 T2",
+     "crop": "768-rhythm-02-hero-screen.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the section is 59px tall (0.1 screens), 965px short of one screen (1024px): every section after the hero is one screen or two, 2px either way (SR-2)",
+     "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+     "rule": "SR-2 T-height",
+     "crop": "768-rhythm-03-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the section starts at 143px, 143px below the screen grid (0 x 1024px): sections start on whole screens (SR-2)",
+     "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
+     "rule": "SR-2 T-grid",
+     "crop": "768-rhythm-04-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the section starts at 965px, 59px above the screen grid (1 x 1024px): sections start on whole screens (SR-2)",
+     "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
+     "rule": "SR-2 T-grid",
+     "crop": "768-rhythm-05-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the section's content does not fit it: its lowest content ends 39px below its top, past -13px (the section less 72px of bottom padding) (SR-2)",
+     "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+     "rule": "SR-2 T-fit",
+     "crop": "768-rhythm-06-section-height.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the screen at scroll 0px (stride 0) shows 59px of section 2 beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+     "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+     "rule": "SR-4 T-views",
+     "crop": "768-rhythm-07-one-section.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "div#studio-app",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "a band: a box 92% of the section wide on a ground of its own that holds the heading or the intro: the section's own ground is the band (SR-4)",
+     "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+     "rule": "SR-4 T-dom",
+     "crop": "768-rhythm-08-one-section.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "div#studio-app > div.st-frame-intro",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "a band: a box 91% of the section wide on a ground of its own that holds the heading or the intro: the section's own ground is the band (SR-4)",
+     "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+     "rule": "SR-4 T-dom",
+     "crop": "768-rhythm-09-one-section.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "div#panel-essay > div.st-ribbon",
+     "text": "Chữ mờ Đầu từ Ẩn hết Khóa sai Tự do Từng",
+     "msg": "a band: a box 91% of the section wide on a ground of its own that holds only text: the section's own ground is the band (and 6 more like it: \"‹ Câu 0/0 › 0% Giọng US \", \"‹ Câu 0/0 › 0% Giọng US \", \"Chưa có bài essay nàoBài\") (SR-4)",
+     "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+     "rule": "SR-4 T-dom",
+     "crop": "768-rhythm-10-one-section.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "header.st-app-header",
+     "text": "Chuyển đến không gian học Vocaquill Gõ e",
+     "msg": "the nav's content runs 32px from the left and 32px from the right (read from its outermost blocks: no .wrap): the margin is 48-120px at 768px (one container, equal margins, 2px either way) (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "768-rhythm-11-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the content of section 2 runs 32px from the left and 32px from the right (read from its outermost blocks: no .wrap): the margin is 48-120px at 768px (one container, equal margins, 2px either way) (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "768-rhythm-12-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the content of section 1 runs 33px from the left and 33px from the right (read from its outermost blocks: no .wrap): the margin is 48-120px at 768px (one container, equal margins, 2px either way) (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "768-rhythm-13-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "header.st-app-header",
+     "text": "Chuyển đến không gian học Vocaquill Gõ e",
+     "msg": "a <header> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "768-rhythm-14-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "a <footer> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "768-rhythm-15-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the section needs exactly one in-flow child .wrap (it has 1 in-flow child, 0 .wrap) (and 1 more like it: \"Vocaquill — Gõ essay & B\") (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "768-rhythm-16-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "h1#hero-h",
+     "text": "Luyện viết tiếng Anh theo từng câu",
+     "msg": "the h1 starts 22px right of the container's left: every h1 and h2 starts on it, 2px either way (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines",
+     "crop": "768-rhythm-17-container-edges.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "with every answer and tab open, the section's content does not fit it: its lowest content ends 39px below its top, past -13px (the section less 72px of bottom padding) (SR-2)",
+     "fix": "show answers and panels open and size the section for its open content, or make it two screens (.g2)",
+     "rule": "SR-2 T-fit-expanded",
+     "crop": "768-rhythm-18-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "with every answer and tab open, the section starts at 143px, 143px below the screen grid (0 x 1024px): sections start on whole screens (SR-2)",
+     "fix": "size each section for its content with every answer and tab open, so the tops below stay on whole screens",
+     "rule": "SR-2 T-grid-expanded",
+     "crop": "768-rhythm-19-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "with every answer and tab open, the section starts at 965px, 59px above the screen grid (1 x 1024px): sections start on whole screens (SR-2)",
+     "fix": "size each section for its content with every answer and tab open, so the tops below stay on whole screens",
+     "rule": "SR-2 T-grid-expanded",
+     "crop": "768-rhythm-20-section-height.jpg"
+    }
+   ],
+   "glAsked": 0
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "screens": 2,
+   "held": 0,
+   "errors": [],
+   "findings": [
+    {
+     "check": "flush",
+     "sev": "FAIL",
+     "sel": "div#studio-app",
+     "text": "Không gian học tập · Vocaquill Luyện viết tiếng ",
+     "msg": "its last line sits 1px above the rule on top of the footer",
+     "stop": 0,
+     "crop": "390-01-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "spill",
+     "sev": "FAIL",
+     "sel": "textarea#input-custom-en",
+     "text": "",
+     "msg": "runs 56px past the bottom edge of the panel it sits on (div#panel-essay > div.st-workspace > div.st-main > div.st-subbar)",
+     "stop": 0,
+     "crop": "390-02-spill.jpg",
+     "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it"
+    },
+    {
+     "check": "collide",
+     "sev": "FAIL",
+     "sel": "div#modal-custom",
+     "text": "Bài essay của bạn Đóng Bài essay đã lưu trên trì",
+     "msg": "the card div#modal-custom lies over the button \"Ẩn hết\" (52x38px of it)",
+     "stop": 0,
+     "crop": "390-03-collide.jpg",
+     "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+    },
+    {
+     "check": "cta",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "",
+     "msg": "the hero has no button (the nav's does not count)",
+     "stop": 0,
+     "crop": "390-04-cta.jpg",
+     "fix": "add the action: a button in the hero, one on every priced item, one in the closing section"
+    },
+    {
+     "check": "flush",
+     "sev": "WARN",
+     "sel": "footer.st-app-footer > div.st-app-shell.st-app-footer__inner > span > strong",
+     "text": "Vocaquill",
+     "msg": "its first line sits 18px under the top edge of footer.st-app-footer, where the ground changes",
+     "stop": 1,
+     "crop": "390-10-flush.jpg",
+     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)"
+    },
+    {
+     "check": "overlap-text",
+     "sev": "WARN",
+     "sel": "h3#lib-drawer-title",
+     "text": "Bài essay của bạn",
+     "stop": 0,
+     "msg": "inside div#studio-app, a box sits on the mock's own text and hides it mid-line (\"Chữ mờ\") (and 2 more like it: \"Bài essay của bạn Đóng B\", \"Chưa có bài viết nào đượ\")",
+     "crop": "390-05-overlap-text.jpg",
+     "fix": "move the box off the text (or the text off the box)"
+    },
+    {
+     "check": "tap-size",
+     "sev": "WARN",
+     "sel": "button#tab-studio-essay",
+     "text": "Gõ essay",
+     "msg": "a 173x40px tap target (and 1 more like it on this screen): under the 44px a phone needs",
+     "stop": 0,
+     "crop": "390-06-tap-size.jpg",
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "tap-size",
+     "sev": "WARN",
+     "sel": "button#btn-global-audio",
+     "text": "US · 1.0x ▾",
+     "msg": "a 105x40px tap target: under the 44px a phone needs",
+     "stop": 0,
+     "crop": "390-07-tap-size.jpg",
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "tap-size",
+     "sev": "WARN",
+     "sel": "button#btn-open-sync",
+     "text": "Đồng bộ",
+     "msg": "a 35x40px tap target (and 1 more like it on this screen): under the 44px a phone needs",
+     "stop": 0,
+     "crop": "390-08-tap-size.jpg",
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "tap-size",
+     "sev": "WARN",
+     "sel": "footer.st-app-footer > div.st-app-shell.st-app-footer__inner > div.st-app-footer__links > a:nth-of-type(1)",
+     "text": "Quyền riêng tư",
+     "msg": "a 87x19px tap target (and 1 more like it on this screen): under the 44px a phone needs",
+     "stop": 1,
+     "crop": "390-11-tap-size.jpg",
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "heading-scale",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "the page has no visible h1",
+     "stop": null,
+     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
+    },
+    {
+     "check": "text-contrast",
+     "sev": "WARN",
+     "sel": "div.st-side > div.st-vn-box > div.st-vn-box__head > span",
+     "text": "Bản dịch câu hiện tại",
+     "stop": 1,
+     "msg": "2 lines of text in drawn mocks read under 4.5:1 (2 colour pairs), the worst \"Bản dịch câu hiện tại\" in #fefefd on #fbfbf9 at 1.02:1",
+     "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
+     "crop": "390-12-text-contrast.jpg"
+    },
+    {
+     "check": "fade-cut",
+     "sev": "WARN",
+     "sel": "div#essay-display > div.st-empty > h3.st-empty__title",
+     "text": "Chưa có bài essay nào",
+     "stop": 0,
+     "msg": "a line of div#studio-app fades out under its edge (\"Chưa có bài essay nào\"): drawn at a fraction of #202820 on #ffffff, half-erased",
+     "crop": "390-09-fade-cut.jpg",
+     "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased"
+    },
+    {
+     "check": "hero-screen",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the hero ends at 775px on a 844px screen, 69px above the fold: it ends at the fold, 1px either way (SR-1)",
+     "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
+     "rule": "SR-1 T1",
+     "crop": "390-rhythm-01-hero-screen.jpg"
+    },
+    {
+     "check": "hero-screen",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "41px of the next section shows on the first screen (from 803px on a 844px screen): nothing below the hero shows at load (SR-1)",
+     "fix": "end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)",
+     "rule": "SR-1 T2",
+     "crop": "390-rhythm-02-hero-screen.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the section is 102px tall (0.1 screens), 742px short of one screen (844px): every section after the hero is one screen or two, 2px either way (SR-2)",
+     "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+     "rule": "SR-2 T-height",
+     "crop": "390-rhythm-03-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the section starts at 135px, 135px below the screen grid (0 x 844px): sections start on whole screens (SR-2)",
+     "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
+     "rule": "SR-2 T-grid",
+     "crop": "390-rhythm-04-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the section starts at 803px, 41px above the screen grid (1 x 844px): sections start on whole screens (SR-2)",
+     "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
+     "rule": "SR-2 T-grid",
+     "crop": "390-rhythm-05-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the section's content does not fit it: its lowest content ends 86px below its top, past 54px (the section less 48px of bottom padding) (SR-2)",
+     "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+     "rule": "SR-2 T-fit",
+     "crop": "390-rhythm-06-section-height.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the screen at scroll 61px (the top of section 1) shows 102px of section 2 and the content of 2 sections, over 24px each beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+     "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+     "rule": "SR-4 T-views",
+     "crop": "390-rhythm-07-one-section.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "the screen at scroll 0px (stride 0) shows 41px of section 2 beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+     "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+     "rule": "SR-4 T-views",
+     "crop": "390-rhythm-08-one-section.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "div#studio-app",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "a band: a box 92% of the section wide on a ground of its own that holds the heading or the intro: the section's own ground is the band (SR-4)",
+     "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+     "rule": "SR-4 T-dom",
+     "crop": "390-rhythm-09-one-section.jpg"
+    },
+    {
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "div#studio-app > div.st-frame-intro",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "a band: a box 91% of the section wide on a ground of its own that holds the heading or the intro: the section's own ground is the band (SR-4)",
+     "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+     "rule": "SR-4 T-dom",
+     "crop": "390-rhythm-10-one-section.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "header.st-app-header",
+     "text": "Chuyển đến không gian học Vocaquill Gõ e",
+     "msg": "a <header> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "390-rhythm-11-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "a <footer> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "390-rhythm-12-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "the section needs exactly one in-flow child .wrap (it has 1 in-flow child, 0 .wrap) (and 1 more like it: \"Vocaquill — Gõ essay & B\") (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "390-rhythm-13-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "h1#hero-h",
+     "text": "Luyện viết tiếng Anh theo từng câu",
+     "msg": "the h1 starts 17px right of the container's left: every h1 and h2 starts on it, 2px either way (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines",
+     "crop": "390-rhythm-14-container-edges.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "with every answer and tab open, the section's content does not fit it: its lowest content ends 86px below its top, past 54px (the section less 48px of bottom padding) (SR-2)",
+     "fix": "show answers and panels open and size the section for its open content, or make it two screens (.g2)",
+     "rule": "SR-2 T-fit-expanded",
+     "crop": "390-rhythm-15-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "section#studio",
+     "text": "Không gian học tập · Vocaquill Luyện viế",
+     "msg": "with every answer and tab open, the section starts at 135px, 135px below the screen grid (0 x 844px): sections start on whole screens (SR-2)",
+     "fix": "size each section for its content with every answer and tab open, so the tops below stay on whole screens",
+     "rule": "SR-2 T-grid-expanded",
+     "crop": "390-rhythm-16-section-height.jpg"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.st-app-footer",
+     "text": "Vocaquill — Gõ essay & Bộ từ riêng (tích",
+     "msg": "with every answer and tab open, the section starts at 803px, 41px above the screen grid (1 x 844px): sections start on whole screens (SR-2)",
+     "fix": "size each section for its content with every answer and tab open, so the tops below stay on whole screens",
+     "rule": "SR-2 T-grid-expanded",
+     "crop": "390-rhythm-17-section-height.jpg"
+    }
+   ],
+   "glAsked": 0
   }
  ],
- "shaders": 9,
- "glFallback": {
-  "hosts": 4,
-  "asked": 5,
-  "empty": 0
- },
+ "shaders": 0,
  "reduced": {
-  "screens": 7,
+  "screens": 2,
   "notRead": 0
  },
  "hidden": {
-  "screens": 14
+  "screens": 4
  },
  "slow": {
-  "stops": 10,
+  "stops": 2,
   "late": 0
  },
  "sweep": {
@@ -960,20 +1393,60 @@
   "errors": [],
   "findings": [
    {
-    "check": "off-viewport",
+    "check": "collide",
     "sev": "FAIL",
-    "sel": "header.nav.nav--centre > div.wrap.nav__bar > button.nav__toggle",
-    "text": "",
-    "msg": "at 320px wide it runs 5px past the screen's right edge (cut there: the page clips what runs past it)",
-    "crop": "narrow-320-01-off-viewport.jpg",
+    "sel": "div#modal-custom",
+    "text": "Bài essay của bạn Đóng Bài essay đã lưu trên trì",
+    "msg": "the card div#modal-custom lies over the button \"Ẩn hết\" (52x38px of it)",
+    "crop": "narrow-320-01-collide.jpg",
     "width": 320,
-    "fix": "keep it inside the screen at this width: let it shrink, wrap or stack"
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)"
+   },
+   {
+    "check": "tap-size",
+    "sev": "WARN",
+    "sel": "button#tab-studio-essay",
+    "text": "Gõ essay",
+    "msg": "a 138x40px tap target (and 1 more like it on this screen): under the 44px a phone needs",
+    "crop": "narrow-320-02-tap-size.jpg",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+   },
+   {
+    "check": "tap-size",
+    "sev": "WARN",
+    "sel": "button#btn-global-audio",
+    "text": "US · 1.0x ▾",
+    "msg": "a 105x40px tap target: under the 44px a phone needs",
+    "crop": "narrow-320-03-tap-size.jpg",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+   },
+   {
+    "check": "tap-size",
+    "sev": "WARN",
+    "sel": "button#btn-open-sync",
+    "text": "Đồng bộ",
+    "msg": "a 35x40px tap target (and 1 more like it on this screen): under the 44px a phone needs",
+    "crop": "narrow-320-04-tap-size.jpg",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+   },
+   {
+    "check": "tap-size",
+    "sev": "WARN",
+    "sel": "footer.st-app-footer > div.st-app-shell.st-app-footer__inner > div.st-app-footer__links > a:nth-of-type(1)",
+    "text": "Quyền riêng tư",
+    "msg": "a 87x19px tap target (and 1 more like it on this screen): under the 44px a phone needs",
+    "crop": "narrow-320-05-tap-size.jpg",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
    }
   ]
  },
  "counts": {
-  "FAIL": 48,
-  "WARN": 41
+  "FAIL": 106,
+  "WARN": 31
  },
  "checks": {
   "assets": "PASS",
@@ -981,20 +1454,20 @@
   "gl-fallback": "PASS",
   "empty-visual": "PASS",
   "hero-fill": "PASS",
-  "flush": "PASS",
+  "flush": "FAIL",
   "placeholder": "PASS",
   "sample-label": "PASS",
   "caption": "PASS",
   "credit-wall": "PASS",
   "nav": "PASS",
   "nav-covers": "PASS",
-  "spill": "PASS",
-  "off-viewport": "FAIL",
+  "spill": "FAIL",
+  "off-viewport": "PASS",
   "fold-card": "PASS",
   "hover-spill": "PASS",
   "overlap-text": "WARN",
-  "collide": "PASS",
-  "tap-size": "PASS",
+  "collide": "FAIL",
+  "tap-size": "WARN",
   "row-gap": "PASS",
   "cut-text": "FAIL",
   "fold-cut": "PASS",
@@ -1007,7 +1480,7 @@
   "hidden-content": "PASS",
   "webgl": "PASS",
   "no-visual": "PASS",
-  "text-only": "FAIL",
+  "text-only": "PASS",
   "card-visual": "PASS",
   "hidden-visual": "PASS",
   "card-family": "PASS",
@@ -1017,33 +1490,33 @@
   "ui-fit": "PASS",
   "ui-centre": "PASS",
   "dark-ground": "PASS",
-  "button-styles": "FAIL",
+  "button-styles": "PASS",
   "button-shape": "PASS",
   "same-action": "PASS",
   "button-picture": "PASS",
-  "cta": "PASS",
+  "cta": "FAIL",
   "pricing-tiers": "PASS",
-  "copy-headline": "PASS",
+  "copy-headline": "FAIL",
   "copy-fact": "PASS",
-  "copy-headings": "FAIL",
+  "copy-headings": "PASS",
   "copy-buttons": "PASS",
-  "copy-actions": "WARN",
-  "heading-scale": "PASS",
+  "copy-actions": "PASS",
+  "heading-scale": "WARN",
   "stagger": "PASS",
   "top-stagger": "PASS",
-  "off-grid": "FAIL",
+  "off-grid": "PASS",
   "col-edge": "PASS",
   "right-edge": "PASS",
   "centre-axis": "PASS",
   "tilt": "PASS",
   "contrast": "PASS",
-  "text-contrast": "FAIL",
+  "text-contrast": "WARN",
   "body-size": "PASS",
   "busy-ground": "PASS",
-  "section-gaps": "FAIL",
+  "section-gaps": "WARN",
   "proximity": "PASS",
   "hole": "PASS",
-  "links": "WARN",
+  "links": "FAIL",
   "forms": "PASS",
   "photo-upscale": "PASS",
   "photo-set": "PASS",
@@ -1059,10 +1532,10 @@
   "unit-break": "PASS",
   "tab-wrap": "PASS",
   "effects-fit": "PASS",
-  "fade-cut": "PASS",
+  "fade-cut": "WARN",
   "photo-weight": "PASS",
-  "copy-length": "WARN",
-  "nav-current": "WARN",
+  "copy-length": "PASS",
+  "nav-current": "PASS",
   "progress-bar": "PASS",
   "photo-repeat": "PASS",
   "button-contrast": "PASS",
@@ -1082,39 +1555,39 @@
   "visual-empty": "PASS",
   "effect-kind": "PASS",
   "hero-enter": "PASS",
-  "moment-none": "PASS",
+  "moment-none": "WARN",
   "street-number": "PASS",
   "postcode": "PASS",
   "coordinates": "PASS",
   "company-number": "PASS",
   "phone-number": "PASS",
-  "hero-screen": "PASS",
+  "hero-screen": "FAIL",
   "section-height": "FAIL",
-  "section-air": "FAIL",
+  "section-air": "PASS",
   "one-section": "FAIL",
   "one-heading": "PASS",
   "container-edges": "FAIL",
-  "row-lines": "FAIL",
-  "split-pair": "FAIL",
+  "row-lines": "PASS",
+  "split-pair": "PASS",
   "motion-layer": "PASS",
   "count-text": "PASS",
   "loop-cycle": "PASS",
   "section-tile": "PASS",
-  "empty-area": "FAIL",
+  "empty-area": "PASS",
   "a11y-name": "PASS",
   "img-alt": "PASS",
   "field-label": "PASS",
   "heading-order": "PASS",
   "tabindex": "PASS",
   "focus-ring": "PASS",
-  "focus-visible": "PASS",
+  "focus-visible": "FAIL",
   "focus-hidden": "PASS",
   "skip-link": "WARN",
   "menu-toggle": "PASS",
   "lang": "PASS",
   "page-meta": "PASS",
   "share-meta": "PASS",
-  "action-repeat": "WARN",
+  "action-repeat": "PASS",
   "map-link": "PASS",
   "open-now": "PASS",
   "assumed": "PASS",

@@ -661,7 +661,6 @@ function initStudio() {
   } else {
     clearActiveEssay();
     renderSavedEssaysList();
-    el.drawerLibrary.hidden = false;
   }
 
   const toggleSharedAudioPopover = (triggerBtn) => {
@@ -1307,7 +1306,7 @@ function renderEmptyArenaState() {
   const desc = document.createElement("p");
   desc.className = "st-empty__desc";
   desc.textContent =
-    "Bài mẫu mặc định đã được xóa. Hãy dán bài essay tiếng Anh của bạn để tách câu, dịch nghĩa và luyện gõ từng ký tự.";
+    "Dán bài essay tiếng Anh của bạn để tách câu, dịch nghĩa và luyện gõ từng ký tự.";
 
   const btn = document.createElement("button");
   btn.type = "button";
