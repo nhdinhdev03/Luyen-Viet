@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { ENT503_DECK_ID, ENT503_DECK_TITLE } from "../../data/summit-ent503.js";
 import { useApp } from "../../context/AppContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
+import { useHighlightContext } from "../../context/HighlightTranslateContext.jsx";
 import { IconCross, IconMode, IconSearch, IconSpeaker } from "../../components/Icons.jsx";
 import { MULTIPLAYER_MODES, SOLO_MODES, getModeMeta } from "../../lib/modes.js";
 import {
@@ -171,6 +172,13 @@ export function DeckDetailPage() {
   );
   const wrongIdsInScope = scopeMetrics.wrongIds;
   const wrongIdSet = useMemo(() => new Set(wrongIdsInScope), [wrongIdsInScope]);
+
+  useHighlightContext({
+    unitId: isSummit && resolvedUnitId !== "ALL" ? resolvedUnitId : "",
+    unitTitle: currentUnit?.displayTitle || "",
+    readingTitle: scopeTitle,
+    resetKey: `${deckId}:${resolvedUnitId}:${resolvedSectionId}`,
+  });
 
   if (!isSummit && !personalDeck) {
     return (

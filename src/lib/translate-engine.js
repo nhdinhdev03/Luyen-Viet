@@ -301,6 +301,64 @@ export function normalizeSelectedText(rawText, contextSentence = "") {
   };
 }
 
+const VIETNAMESE_EXCLUSIVE_RE =
+  /[ăđơưạảãấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏõốồổỗộớờởỡợụủũứừửữựỳỷỹỵ]/i;
+const ACCENTED_VOWEL_RE = /[àáâèéêìíòóôùúỳ]/i;
+const UNACCENTED_VI_UI_STOPWORDS = new Set([
+  "trong",
+  "theo",
+  "cho",
+  "khi",
+  "sau",
+  "xem",
+  "xong",
+  "sai",
+  "hay",
+  "sao",
+  "bao",
+  "nhau",
+  "nghe",
+  "go",
+  "cau",
+  "bai",
+  "trang",
+  "phan",
+  "khac",
+  "chua",
+  "dang",
+  "bam",
+  "gõ",
+  "câu",
+  "bài",
+  "phần",
+  "khác",
+  "chưa",
+  "đang",
+  "bấm",
+]);
+
+/**
+ * Determine whether globally selected text across any Vocaquill page is a valid
+ * English candidate to translate (rejecting Vietnamese UI text, numbers, and punctuation).
+ */
+export function isEnglishSelectionCandidate(rawText, { insideEnglishLang = false } = {}) {
+  const norm = normalizeSelectedText(rawText);
+  if (!norm.clean || !/[A-Za-z]/.test(norm.clean)) return false;
+
+  if (VIETNAMESE_EXCLUSIVE_RE.test(norm.clean)) return false;
+
+  if (insideEnglishLang) return true;
+
+  if (ACCENTED_VOWEL_RE.test(norm.clean)) return false;
+  if (!/[A-Za-z]{2,}/.test(norm.clean)) return false;
+
+  if (norm.wordCount === 1 && UNACCENTED_VI_UI_STOPWORDS.has(norm.stripped.toLowerCase())) {
+    return false;
+  }
+
+  return true;
+}
+
 /**
  * Generate plausible English base lemmas for an inflected single word.
  */

@@ -2,12 +2,16 @@ import React, { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext.jsx";
 import { useAudio } from "../context/AudioContext.jsx";
+import {
+  HighlightTranslateProvider,
+  useHighlightTranslate,
+} from "../context/HighlightTranslateContext.jsx";
 import { STORAGE_KEYS, writeRaw } from "../lib/storage.js";
 import { IconSpeaker, IconSync, IconTheme } from "./Icons.jsx";
 import { AudioPopover } from "./AudioPopover.jsx";
 import { SyncModal } from "../features/backup/SyncModal.jsx";
 
-export function Layout() {
+function LayoutShell() {
   const location = useLocation();
   const {
     theme,
@@ -19,6 +23,7 @@ export function Layout() {
     toastMsg,
   } = useApp();
   const { badgeLabel, stopSpeech } = useAudio();
+  const { mainContainerRef } = useHighlightTranslate();
 
   const isEssayRoute = location.pathname.startsWith("/essay");
   const isVocabRoute =
@@ -159,7 +164,7 @@ export function Layout() {
         </div>
       </header>
 
-      <main id="main-content" className="vq-main">
+      <main ref={mainContainerRef} id="main-content" className="vq-main">
         <div className="vq-shell">
           <Outlet />
         </div>
@@ -189,5 +194,13 @@ export function Layout() {
         </div>
       ) : null}
     </div>
+  );
+}
+
+export function Layout() {
+  return (
+    <HighlightTranslateProvider>
+      <LayoutShell />
+    </HighlightTranslateProvider>
   );
 }

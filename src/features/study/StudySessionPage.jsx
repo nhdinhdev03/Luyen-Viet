@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ENT503_DECK_ID, ENT503_DECK_TITLE } from "../../data/summit-ent503.js";
 import { useApp } from "../../context/AppContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
+import { useHighlightContext } from "../../context/HighlightTranslateContext.jsx";
 import { getModeMeta, isSoloMode } from "../../lib/modes.js";
 import { formatSummitScopeTitle, getSummitItemsByScope } from "../../lib/search.js";
 import {
@@ -207,6 +208,12 @@ export function StudySessionPage() {
     }
     setSession(hydrated || buildFreshSession());
   }
+
+  useHighlightContext({
+    unitId: isSummit && unitId !== "ALL" ? unitId : "",
+    readingTitle: scopeTitle,
+    resetKey: `${deckId}:${mode}:${session?.currentIndex ?? 0}`,
+  });
 
   if (!isSoloMode(mode) || !modeMeta) {
     return (

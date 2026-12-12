@@ -24,41 +24,23 @@ import {
   IconSpeaker,
   IconStop,
 } from "../../components/Icons.jsx";
-import { HighlightTranslatePopup } from "../../components/HighlightTranslatePopup.jsx";
-import { useTextSelection } from "../../hooks/useTextSelection.js";
-import { loadHighlightPrefs, saveHighlightPrefs } from "../../lib/highlight-prefs.js";
+import {
+  useHighlightContext,
+  useHighlightTranslate,
+} from "../../context/HighlightTranslateContext.jsx";
 
 export default function ReadingPage() {
   const { unitId: paramUnitId, exerciseId: paramExerciseId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const {
-    storageRevision,
-    ent503Units,
-    personalDecks,
-    savePersonalDecks,
-    wordDictCache,
-    mergeWordDictCache,
-    showToast,
-  } = useApp();
+  const { storageRevision } = useApp();
   const { speakText, speakSequence, sequenceState, stopSpeech } = useAudio();
+  const { htPrefs, updateHtPrefs, selection, clearSelection, shouldSuppressClick } =
+    useHighlightTranslate();
   const submittedRef = useRef(false);
   const evidenceClickTimerRef = useRef(null);
-  const passageBodyRef = useRef(null);
-  const translatePopupRef = useRef(null);
 
-  const [htPrefs, setHtPrefs] = useState(() => loadHighlightPrefs());
   const [htSettingsOpen, setHtSettingsOpen] = useState(false);
-
-  const updateHtPrefs = useCallback((patch) => {
-    setHtPrefs((prev) => saveHighlightPrefs({ ...prev, ...patch }));
-  }, []);
-
-  useEffect(() => {
-    if (storageRevision > 0) {
-      setHtPrefs(loadHighlightPrefs());
-    }
-  }, [storageRevision]);
 
   const isReviewMode = searchParams.get("mode") === "review";
   const focusWrong = searchParams.get("focus") === "wrong";
@@ -95,15 +77,17 @@ export default function ReadingPage() {
   const [activePhrase, setActivePhrase] = useState(null);
   const [showTranslation, setShowTranslation] = useState(false);
 
-  // Reusable Highlight-to-Translate selection tracking scoped to passage body
-  const { selection, clearSelection, shouldSuppressClick, overrideSelectionText } =
-    useTextSelection({
-      containerRef: passageBodyRef,
-      popupRef: translatePopupRef,
-      enabled: htPrefs.enabled,
-      resetKey: `${activeUnit.id}:${activeExercise?.id || ""}`,
-      sentences: activeExercise?.sentences || null,
-    });
+  // Register Reading passage context for the global Highlight-to-Translate popup
+  useHighlightContext({
+    unitId: activeUnit.id,
+    unitTitle: activeUnit.displayTitle || activeUnit.title,
+    lessonTag: activeExercise?.lessonTag || "",
+    exerciseId: activeExercise?.id || "",
+    readingTitle: activeExercise?.title || "",
+    passagePhrases: activeExercise?.phrases || [],
+    sentences: activeExercise?.sentences || null,
+    resetKey: `${activeUnit.id}:${activeExercise?.id || ""}`,
+  });
 
   // Never display inline phrase panel and highlight popup simultaneously
   useEffect(() => {
@@ -478,7 +462,7 @@ export default function ReadingPage() {
           ) : null}
 
           {/* Numbered Sentences with Clickable Difficult Phrases & Highlight-to-Translate */}
-          <div ref={passageBodyRef} className="vq-passage-body" lang="en">
+          <div className="vq-passage-body" lang="en">
             {activeExercise.sentences.map((sentence, sIdx) => {
               const isSelectedEvidence = selectedEvidence === sIdx;
               const isTrueEvidence = result && sIdx === activeExercise.evidenceSentenceIndex;
@@ -799,27 +783,6 @@ export default function ReadingPage() {
           </div>
         </section>
       </div>
-
-      {/* Portal Highlight-to-Translate Popup / Mobile Bottom Sheet */}
-      <HighlightTranslatePopup
-        selection={selection}
-        popupRef={translatePopupRef}
-        onClose={() => clearSelection(false)}
-        onPickSuggestion={overrideSelectionText}
-        prefs={htPrefs}
-        unitId={activeUnit.id}
-        unitTitle={activeUnit.displayTitle || activeUnit.title}
-        lessonTag={activeExercise.lessonTag}
-        exerciseId={activeExercise.id}
-        readingTitle={activeExercise.title}
-        passagePhrases={activeExercise.phrases}
-        ent503Units={ent503Units}
-        personalDecks={personalDecks}
-        savePersonalDecks={savePersonalDecks}
-        wordDictCache={wordDictCache}
-        mergeWordDictCache={mergeWordDictCache}
-        showToast={showToast}
-      />
     </div>
   );
 }

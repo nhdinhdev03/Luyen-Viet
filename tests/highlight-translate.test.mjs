@@ -17,6 +17,7 @@ import {
 import {
   findPartialPhraseSuggestion,
   generateLemmas,
+  isEnglishSelectionCandidate,
   normalizeSelectedText,
   translateHighlightSelection,
 } from "../src/lib/translate-engine.js";
@@ -77,6 +78,37 @@ describe("Highlight-to-Translate: text normalization & morphology", () => {
     assert.ok(generateLemmas("hiring").candidates.includes("hire"));
     assert.ok(generateLemmas("went").candidates.includes("go"));
     assert.ok(generateLemmas("rarely").candidates.includes("rare"));
+  });
+
+  it("filters global selections to accept English everywhere and reject Vietnamese UI or symbols", () => {
+    // English words, phrases, sentences outside and inside lang="en"
+    assert.equal(isEnglishSelectionCandidate("hesitate"), true);
+    assert.equal(isEnglishSelectionCandidate("job application"), true);
+    assert.equal(isEnglishSelectionCandidate("Dreams and Goals"), true);
+    assert.equal(isEnglishSelectionCandidate("I filled out a job application at a local bank."), true);
+    assert.equal(isEnglishSelectionCandidate("entry-level"), true);
+
+    // Loanword or single-letter English inside lang="en"
+    assert.equal(isEnglishSelectionCandidate("résumé", { insideEnglishLang: true }), true);
+    assert.equal(isEnglishSelectionCandidate("I", { insideEnglishLang: true }), true);
+
+    // Vietnamese UI copy & translations rejected
+    assert.equal(isEnglishSelectionCandidate("Đọc hiểu Summit 2"), false);
+    assert.equal(isEnglishSelectionCandidate("đơn xin việc"), false);
+    assert.equal(isEnglishSelectionCandidate("Tùy chọn dịch"), false);
+    assert.equal(isEnglishSelectionCandidate("Bài 1"), false);
+    assert.equal(isEnglishSelectionCandidate("Câu 2"), false);
+    assert.equal(isEnglishSelectionCandidate("Học tiếng Anh theo 10 chủ đề"), false);
+    assert.equal(isEnglishSelectionCandidate("trong"), false);
+    assert.equal(isEnglishSelectionCandidate("xem"), false);
+
+    // Pure numbers & punctuation rejected
+    assert.equal(isEnglishSelectionCandidate("100%"), false);
+    assert.equal(isEnglishSelectionCandidate("3/5"), false);
+    assert.equal(isEnglishSelectionCandidate("..."), false);
+
+    // Vietnamese-exclusive diacritics rejected even if nested inside lang="en"
+    assert.equal(isEnglishSelectionCandidate("đơn xin việc", { insideEnglishLang: true }), false);
   });
 });
 

@@ -1,9 +1,38 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { normalizeSelectedText } from "../lib/translate-engine.js";
+import { isEnglishSelectionCandidate, normalizeSelectedText } from "../lib/translate-engine.js";
+
+const EXCLUDED_SELECTION_SELECTOR =
+  'input, textarea, select, [contenteditable="true"], .vq-header, .vq-footer, .vq-toast, .vq-sel-bar, [data-no-translate="1"]';
+
+const CONTEXT_BLOCK_SELECTOR =
+  'p, li, blockquote, .vq-term-row__ex, .vq-flashcard__example, .vq-cloze-sentence, .vq-transcript-row__en, .vq-essay-text, .vq-study-card__example, .vq-study-card__reading-snippet, .vq-study-card__essay-line, [lang="en"]';
 
 function getElementFromNode(node) {
   if (!node) return null;
   return node.nodeType === 1 ? node : node.parentElement || null;
+}
+
+function isExcludedElement(el, popupEl) {
+  if (!el) return true;
+  if (popupEl && popupEl.contains(el)) return true;
+  return Boolean(el.closest?.(EXCLUDED_SELECTION_SELECTOR));
+}
+
+function extractFallbackContextSentence(startEl, strippedNeedle) {
+  const blockEl = startEl.closest?.(CONTEXT_BLOCK_SELECTOR);
+  if (!blockEl) return "";
+  const full = String(blockEl.textContent || "").replace(/\s+/g, " ").trim();
+  if (!full) return "";
+  if (full.length <= 400 && !/[.!?]\s+\S/.test(full)) {
+    return full;
+  }
+  const needleLower = String(strippedNeedle || "").toLowerCase();
+  const sentences = full.split(/(?<=[.!?])\s+/);
+  if (needleLower && sentences.length > 1) {
+    const matched = sentences.find((s) => s.toLowerCase().includes(needleLower));
+    if (matched) return matched.slice(0, 400).trim();
+  }
+  return full.slice(0, 400).trim();
 }
 
 function getSafeRangeRect(range) {
@@ -34,7 +63,7 @@ function getSafeRangeRect(range) {
   return null;
 }
 
-function readSelectionInsideContainer(containerEl, sentences = null) {
+function readSelectionInsideContainer(containerEl, sentences = null, popupEl = null) {
   if (!containerEl || typeof window === "undefined") return null;
   const sel = window.getSelection?.();
   if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
@@ -44,13 +73,32 @@ function readSelectionInsideContainer(containerEl, sentences = null) {
   const endEl = getElementFromNode(range.endContainer);
   if (!startEl || !endEl) return null;
 
-  // Both ends must live inside the target English reading container
+  // Both ends must live inside the target container and outside excluded controls/UI chrome
   if (!containerEl.contains(startEl) || !containerEl.contains(endEl)) {
     return null;
+  }
+  if (isExcludedElement(startEl, popupEl) || isExcludedElement(endEl, popupEl)) {
+    return null;
+  }
+
+  // Never spoil masked ("_") essay typing letters — let SelectionAudioBar handle hidden audio
+  const essayTextEl = startEl.closest?.(".vq-essay-text") || endEl.closest?.(".vq-essay-text");
+  if (essayTextEl) {
+    const hiddenChars = essayTextEl.querySelectorAll('[data-sel-char][data-hidden="1"]');
+    for (const sp of hiddenChars) {
+      if (range.intersectsNode(sp)) return null;
+    }
   }
 
   const rawText = sel.toString();
   if (!rawText || !rawText.trim()) return null;
+
+  const insideEnglishLang = Boolean(
+    startEl.closest?.('[lang="en"]') && endEl.closest?.('[lang="en"]')
+  );
+  if (!isEnglishSelectionCandidate(rawText, { insideEnglishLang })) {
+    return null;
+  }
 
   const startSentEl = startEl.closest("[data-sentence-index]");
   const endSentEl = endEl.closest("[data-sentence-index]");
@@ -60,6 +108,9 @@ function readSelectionInsideContainer(containerEl, sentences = null) {
   const sameSentence = Number.isInteger(startIdx) && startIdx >= 0 && startIdx === endIdx;
   const sentenceIndex = sameSentence ? startIdx : -1;
 
+  const preliminaryNorm = normalizeSelectedText(rawText);
+  if (!preliminaryNorm.clean) return null;
+
   let contextSentence = "";
   if (sameSentence) {
     if (Array.isArray(sentences) && typeof sentences[startIdx] === "string") {
@@ -68,6 +119,8 @@ function readSelectionInsideContainer(containerEl, sentences = null) {
       const contentNode = startSentEl.querySelector("[data-sentence-content]") || startSentEl;
       contextSentence = String(contentNode.textContent || "").replace(/\s+/g, " ").trim();
     }
+  } else if (!startSentEl && !endSentEl) {
+    contextSentence = extractFallbackContextSentence(startEl, preliminaryNorm.stripped);
   }
 
   const norm = normalizeSelectedText(rawText, contextSentence);
@@ -81,7 +134,7 @@ function readSelectionInsideContainer(containerEl, sentences = null) {
     text: norm.clean,
     kind: norm.kind,
     wordCount: norm.wordCount,
-    isMultiLine: norm.isMultiLine || !sameSentence,
+    isMultiLine: norm.isMultiLine || (Boolean(startSentEl || endSentEl) && !sameSentence),
     sentenceIndex,
     contextSentence,
     rect,
@@ -133,7 +186,11 @@ export function useTextSelection({
       setSelection(null);
       return;
     }
-    const next = readSelectionInsideContainer(containerRef?.current, sentencesRef.current);
+    const next = readSelectionInsideContainer(
+      containerRef?.current,
+      sentencesRef.current,
+      popupRef?.current
+    );
     if (next) {
       recentSelectionAtRef.current = Date.now();
       setSelection((prev) => {
@@ -151,9 +208,9 @@ export function useTextSelection({
     } else {
       setSelection(null);
     }
-  }, [enabled, containerRef]);
+  }, [enabled, containerRef, popupRef]);
 
-  // Clear immediately when disabled or when switching Unit / Lesson / Passage
+  // Clear immediately when disabled or when switching Unit / Lesson / Passage / Route
   useEffect(() => {
     clearSelection(false);
   }, [enabled, resetKey, clearSelection]);
@@ -170,14 +227,15 @@ export function useTextSelection({
       const inPopup = Boolean(popupRef?.current && target && popupRef.current.contains(target));
       if (inPopup) return;
 
-      if (container.contains(target)) {
+      if (container.contains(target) && !isExcludedElement(getElementFromNode(target), popupRef?.current)) {
         if (pointerTypeRef.current === "mouse") {
           isMouseDownRef.current = true;
           clearTimeout(debounceTimerRef.current);
           clearTimeout(settleTimerRef.current);
         }
       } else {
-        // Clicked outside both passage container & popup -> close cleanly
+        // Clicked outside container or inside an input/header/footer -> close popup cleanly
+        isMouseDownRef.current = false;
         clearSelection(false);
       }
     };
@@ -197,7 +255,11 @@ export function useTextSelection({
         settleTimerRef.current = setTimeout(() => {
           commitCurrentSelection();
         }, 35);
-      } else if (pType === "touch" && container.contains(target)) {
+      } else if (
+        pType === "touch" &&
+        container.contains(target) &&
+        !isExcludedElement(getElementFromNode(target), popupRef?.current)
+      ) {
         clearTimeout(debounceTimerRef.current);
         debounceTimerRef.current = setTimeout(() => {
           commitCurrentSelection();
@@ -205,7 +267,8 @@ export function useTextSelection({
       }
     };
 
-    const onDoubleClick = () => {
+    const onDoubleClick = (e) => {
+      if (isExcludedElement(getElementFromNode(e.target), popupRef?.current)) return;
       clearTimeout(settleTimerRef.current);
       settleTimerRef.current = setTimeout(() => {
         commitCurrentSelection();
@@ -229,11 +292,18 @@ export function useTextSelection({
         return;
       }
 
-      // Check if selection actually belongs to our container
+      // Check if selection actually belongs to our container and is not inside excluded elements
       const range = sel.getRangeAt(0);
       const startEl = getElementFromNode(range.startContainer);
       const endEl = getElementFromNode(range.endContainer);
-      if (!startEl || !endEl || !container.contains(startEl) || !container.contains(endEl)) {
+      if (
+        !startEl ||
+        !endEl ||
+        !container.contains(startEl) ||
+        !container.contains(endEl) ||
+        isExcludedElement(startEl, popupRef?.current) ||
+        isExcludedElement(endEl, popupRef?.current)
+      ) {
         return;
       }
 
@@ -314,7 +384,7 @@ export function useTextSelection({
     };
   }, [selection !== null, containerRef]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Guard for ReadingPage sentence/phrase onClick so highlighting NEVER selects evidence
+  // Guard for container click handlers (e.g., Reading evidence, Flashcard flip) so highlighting never triggers click
   const shouldSuppressClick = useCallback(() => {
     if (Date.now() - recentSelectionAtRef.current < 340) return true;
     const container = containerRef?.current;
@@ -323,8 +393,13 @@ export function useTextSelection({
     if (!sel || sel.isCollapsed || sel.rangeCount === 0) return false;
     const range = sel.getRangeAt(0);
     const startEl = getElementFromNode(range.startContainer);
-    return Boolean(startEl && container.contains(startEl) && sel.toString().trim().length > 0);
-  }, [containerRef]);
+    return Boolean(
+      startEl &&
+        container.contains(startEl) &&
+        !isExcludedElement(startEl, popupRef?.current) &&
+        sel.toString().trim().length > 0
+    );
+  }, [containerRef, popupRef]);
 
   // Allow switching popup directly to a suggested full phrase without losing anchor position
   const overrideSelectionText = useCallback((nextRawText) => {

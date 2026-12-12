@@ -4,7 +4,7 @@
  */
 
 export const READING_SAVED_DECK_ID = "vdeck-reading-saved";
-export const READING_SAVED_DECK_TITLE = "Từ đã lưu khi Đọc hiểu";
+export const READING_SAVED_DECK_TITLE = "Từ đã lưu khi tra nhanh";
 
 export function normalizeVocabTermKey(term) {
   return String(term || "")

@@ -1,6 +1,7 @@
 import React from "react";
 import { Modal } from "./Modal.jsx";
 import { useAudio } from "../context/AudioContext.jsx";
+import { useHighlightTranslate } from "../context/HighlightTranslateContext.jsx";
 import {
   ACCENT_PRESETS,
   PITCH_PRESETS,
@@ -22,6 +23,7 @@ export function AudioPopover({ open, onClose }) {
     updatePrefs,
     speakText,
   } = useAudio();
+  const { htPrefs, updateHtPrefs } = useHighlightTranslate();
 
   const availableLocales = new Set(englishVoices.map((v) => normalizeLangTag(v.lang)));
   const visiblePresets = ACCENT_PRESETS.filter((p) => {
@@ -221,6 +223,42 @@ export function AudioPopover({ open, onClose }) {
               onChange={(e) => updatePrefs({ vocabAutoRead: e.target.checked })}
             />
             <span>Tự đọc từ sau khi trả lời (Học)</span>
+          </label>
+        </div>
+      </div>
+
+      <div style={{ borderTop: "1px solid var(--vq-line)", paddingTop: 12 }}>
+        <div className="vq-kicker" style={{ marginBottom: 8 }}>
+          Dịch khi bôi đen (toàn trang)
+        </div>
+        <div className="vq-ht-settings" role="group" aria-label="Tùy chọn dịch khi bôi đen trên toàn trang">
+          <label className="vq-ht-switch">
+            <input
+              type="checkbox"
+              checked={htPrefs.enabled}
+              onChange={(e) => updateHtPrefs({ enabled: e.target.checked })}
+            />
+            <span>Dịch khi bôi đen</span>
+          </label>
+
+          <label className={`vq-ht-switch ${!htPrefs.enabled ? "is-disabled" : ""}`}>
+            <input
+              type="checkbox"
+              checked={htPrefs.showPhonetics}
+              disabled={!htPrefs.enabled}
+              onChange={(e) => updateHtPrefs({ showPhonetics: e.target.checked })}
+            />
+            <span>Hiển thị phiên âm</span>
+          </label>
+
+          <label className={`vq-ht-switch ${!htPrefs.enabled ? "is-disabled" : ""}`}>
+            <input
+              type="checkbox"
+              checked={htPrefs.showContext}
+              disabled={!htPrefs.enabled}
+              onChange={(e) => updateHtPrefs({ showContext: e.target.checked })}
+            />
+            <span>Hiển thị nghĩa theo ngữ cảnh</span>
           </label>
         </div>
       </div>

@@ -2,6 +2,10 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "
 import { Link, useSearchParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
+import {
+  useHighlightContext,
+  useHighlightTranslate,
+} from "../../context/HighlightTranslateContext.jsx";
 import { IconCheck, IconSpeaker } from "../../components/Icons.jsx";
 import {
   STORAGE_KEYS,
@@ -72,6 +76,7 @@ export function EssayStudioPage() {
   } = useApp();
   const { prefs: audioPrefs, badgeLabel, isSpeakingSentence, updatePrefs, speakText, stopSpeech } =
     useAudio();
+  const { htPrefs, selection: globalSelection, shouldSuppressClick } = useHighlightTranslate();
 
   const queryEssayId = searchParams.get("essayId") || "";
   const queryUnitId = searchParams.get("unit") || "";
@@ -253,6 +258,22 @@ export function EssayStudioPage() {
   const currentSentence = session?.sentences?.[session.currentSentenceIndex] || null;
   const activeWord = currentSentence?.words?.[currentSentence.typedWordIndex] || null;
 
+  const activeEssayObj = useMemo(
+    () => (session?.essayId ? essays.find((e) => e.id === session.essayId) || null : null),
+    [essays, session?.essayId]
+  );
+  const essaySentences = useMemo(
+    () => (session?.sentences || []).map((s) => s.text),
+    [session?.sentences]
+  );
+
+  useHighlightContext({
+    unitId: activeEssayObj?.unitId || "",
+    readingTitle: session?.title || "Gõ essay",
+    sentences: essaySentences,
+    resetKey: `${session?.essayId || ""}:${session?.currentSentenceIndex ?? 0}`,
+  });
+
   // Background lookup for unknown English words in current sentence
   useEffect(() => {
     if (!currentSentence) return;
@@ -432,7 +453,7 @@ export function EssayStudioPage() {
       if (libraryOpen || completionOpen || audioModalOpen || syncModalOpen) return;
       if (e.isComposing || e.keyCode === 229 || isComposingRef.current) return;
 
-      if (e.key === "Escape" && selectionInfo) {
+      if (e.key === "Escape" && (selectionInfo || globalSelection)) {
         e.preventDefault();
         window.getSelection()?.removeAllRanges();
         setSelectionInfo(null);
@@ -511,6 +532,7 @@ export function EssayStudioPage() {
     audioModalOpen,
     syncModalOpen,
     selectionInfo,
+    globalSelection,
     session,
     currentSentence,
     errMode,
@@ -900,7 +922,7 @@ export function EssayStudioPage() {
               role="region"
               aria-label="Vùng gõ bài essay tiếng Anh. Nhấp để gõ hoặc bôi đen chữ để nghe phát âm."
               onClick={(e) => {
-                if (e.target.closest("button")) return;
+                if (e.target.closest("button") || shouldSuppressClick()) return;
                 if (!window.getSelection()?.toString().trim()) focusTypingArena();
               }}
             >
@@ -1081,7 +1103,7 @@ export function EssayStudioPage() {
                 </button>
               </div>
               <span style={{ fontSize: 12.5, color: "var(--vq-muted)" }}>
-                Bôi đen chữ tiếng Anh để hiện nút loa nghe nhanh
+                Bôi đen chữ tiếng Anh để dịch nghĩa và nghe phát âm
               </span>
             </div>
 
@@ -1205,9 +1227,9 @@ export function EssayStudioPage() {
         </div>
       )}
 
-      {/* Selection Audio Bar */}
+      {/* Selection Audio Bar (used for masked "_" letters or when Highlight-to-Translate is disabled) */}
       <SelectionAudioBar
-        selectionInfo={selectionInfo}
+        selectionInfo={selectionInfo && (selectionInfo.hasHiddenChar || !htPrefs.enabled) ? selectionInfo : null}
         onClose={() => {
           window.getSelection()?.removeAllRanges();
           setSelectionInfo(null);

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { IconCheck, IconCross, IconFlip, IconShuffle, IconSpeaker } from "../../components/Icons.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
+import { useHighlightTranslate } from "../../context/HighlightTranslateContext.jsx";
 
 export function FlashcardsView({
   session,
@@ -11,7 +12,9 @@ export function FlashcardsView({
   onReset,
 }) {
   const { speakText } = useAudio();
+  const { htPrefs, selection, shouldSuppressClick } = useHighlightTranslate();
   const [flipped, setFlipped] = useState(false);
+  const flipTimerRef = useRef(null);
 
   const total = session.orderIds.length;
   const idx = Math.min(Math.max(0, session.currentIndex), Math.max(0, total - 1));
@@ -46,6 +49,17 @@ export function FlashcardsView({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [idx, total, onNavigateIndex]);
+
+  // Cancel pending card flip when a highlight translation opens or on unmount
+  useEffect(() => {
+    if (selection) {
+      clearTimeout(flipTimerRef.current);
+    }
+  }, [selection]);
+
+  useEffect(() => {
+    return () => clearTimeout(flipTimerRef.current);
+  }, []);
 
   if (!card) return null;
 
@@ -100,8 +114,20 @@ export function FlashcardsView({
           role="region"
           aria-live="polite"
           onClick={(e) => {
-            if (e.target.closest("button")) return;
-            setFlipped((v) => !v);
+            clearTimeout(flipTimerRef.current);
+            if (e.target.closest("button") || e.detail >= 2 || shouldSuppressClick()) return;
+            if (!htPrefs.enabled) {
+              setFlipped((v) => !v);
+              return;
+            }
+            flipTimerRef.current = setTimeout(() => {
+              if (!shouldSuppressClick()) {
+                setFlipped((v) => !v);
+              }
+            }, 220);
+          }}
+          onDoubleClick={() => {
+            clearTimeout(flipTimerRef.current);
           }}
         >
           {!flipped ? (

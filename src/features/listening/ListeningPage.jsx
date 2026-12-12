@@ -17,6 +17,7 @@ import {
 } from "../../lib/storage.js";
 import { useApp } from "../../context/AppContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
+import { useHighlightContext } from "../../context/HighlightTranslateContext.jsx";
 import {
   IconCheck,
   IconCross,
@@ -75,6 +76,21 @@ export default function ListeningPage() {
   const [restoredBanner, setRestoredBanner] = useState("");
   const [revealedHints, setRevealedHints] = useState({});
   const [result, setResult] = useState(null);
+
+  const listeningSentences = useMemo(
+    () => (activeExercise?.lines || []).map((l) => l.text),
+    [activeExercise]
+  );
+
+  useHighlightContext({
+    unitId: activeUnit.id,
+    unitTitle: activeUnit.displayTitle || activeUnit.title,
+    lessonTag: activeExercise?.lessonTag || "",
+    exerciseId: activeExercise?.id || "",
+    readingTitle: activeExercise?.title || "",
+    sentences: listeningSentences,
+    resetKey: `${activeUnit.id}:${activeExercise?.id || ""}:${step}`,
+  });
 
   const advanceTimerRef = useRef(null);
   const blankInputRefs = useRef({});
@@ -841,6 +857,7 @@ export default function ListeningPage() {
                 return (
                   <div
                     key={idx}
+                    data-sentence-index={idx}
                     className={`vq-transcript-row ${isSpeakingNow ? "is-speaking" : ""}`}
                   >
                     <div className="vq-transcript-row__body">
@@ -860,7 +877,7 @@ export default function ListeningPage() {
                         ) : null}
                       </div>
 
-                      <p className="vq-transcript-row__en" lang="en">
+                      <p className="vq-transcript-row__en" lang="en" data-sentence-content="1">
                         {split && blankRes ? (
                           <>
                             {split.before}
