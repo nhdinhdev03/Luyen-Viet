@@ -76,6 +76,7 @@ export function collectSyncPayload(storage) {
   const speechRate = parseFloat(readRaw(STORAGE_KEYS.SPEECH_RATE, storage) || "1") || 1;
   const speechPitch = parseFloat(readRaw(STORAGE_KEYS.SPEECH_PITCH, storage) || "1") || 1;
   const autoSpeakDone = readRaw(STORAGE_KEYS.AUTO_SPEAK_DONE, storage) !== "0";
+  const highlightTranslatePrefs = readJson(STORAGE_KEYS.HIGHLIGHT_TRANSLATE_PREFS, null, storage);
 
   return {
     app: "vocaquill",
@@ -100,6 +101,9 @@ export function collectSyncPayload(storage) {
       speechPitch,
       autoSpeakDone,
       vocabAutoRead,
+      ...(highlightTranslatePrefs && typeof highlightTranslatePrefs === "object"
+        ? { highlightTranslatePrefs }
+        : {}),
     },
   };
 }
@@ -269,6 +273,9 @@ export function applySyncPayload(payload, replaceMode = false, storage) {
     }
     if (typeof p.autoSpeakDone === "boolean") {
       writeRaw(STORAGE_KEYS.AUTO_SPEAK_DONE, p.autoSpeakDone ? "1" : "0", storage);
+    }
+    if (p.highlightTranslatePrefs && typeof p.highlightTranslatePrefs === "object") {
+      writeJson(STORAGE_KEYS.HIGHLIGHT_TRANSLATE_PREFS, p.highlightTranslatePrefs, storage);
     }
   }
 

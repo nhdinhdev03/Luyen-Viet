@@ -46,6 +46,11 @@ const jsFiles = [
   "src/lib/backup.js",
   "src/lib/speech.js",
   "src/lib/multiplayer-api.js",
+  "src/lib/highlight-prefs.js",
+  "src/lib/translate-cache.js",
+  "src/lib/translate-engine.js",
+  "src/lib/vocab-saver.js",
+  "src/lib/popup-position.js",
 ];
 
 console.log("1. Checking JavaScript module syntax...");

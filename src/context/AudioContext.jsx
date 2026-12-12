@@ -35,6 +35,7 @@ export function AudioProvider({ onToast, children }) {
 
   const tokenRef = useRef(0);
   const timerRef = useRef(null);
+  const activeOnEndRef = useRef(null);
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
   const voicesRef = useRef(voices);
@@ -85,6 +86,9 @@ export function AudioProvider({ onToast, children }) {
   const stopSpeech = useCallback(() => {
     tokenRef.current++;
     clearTimeout(timerRef.current);
+    const prevEnd = activeOnEndRef.current;
+    activeOnEndRef.current = null;
+    if (typeof prevEnd === "function") prevEnd();
     setIsSpeakingSentence(false);
     setSequenceState({ playing: false, index: -1 });
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -96,6 +100,7 @@ export function AudioProvider({ onToast, children }) {
     return () => {
       tokenRef.current++;
       clearTimeout(timerRef.current);
+      activeOnEndRef.current = null;
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -139,7 +144,15 @@ export function AudioProvider({ onToast, children }) {
       const needsCancel = synth.speaking || synth.pending;
       const myToken = ++tokenRef.current;
       clearTimeout(timerRef.current);
+      const prevEnd = activeOnEndRef.current;
+      activeOnEndRef.current = null;
+      if (typeof prevEnd === "function") prevEnd();
+      setSequenceState({ playing: false, index: -1 });
+      setIsSpeakingSentence(false);
       if (needsCancel) synth.cancel();
+
+      const onEndCallback = typeof opts.onEnd === "function" ? opts.onEnd : null;
+      activeOnEndRef.current = onEndCallback;
 
       const startSpeak = () => {
         if (myToken !== tokenRef.current) return;
@@ -150,9 +163,14 @@ export function AudioProvider({ onToast, children }) {
         if (chosenVoice) utt.voice = chosenVoice;
 
         if (opts.isSentenceButton) setIsSpeakingSentence(true);
+        if (typeof opts.onStart === "function") opts.onStart();
         const cleanup = () => {
           if (myToken !== tokenRef.current) return;
           if (opts.isSentenceButton) setIsSpeakingSentence(false);
+          if (activeOnEndRef.current === onEndCallback) {
+            activeOnEndRef.current = null;
+          }
+          if (onEndCallback) onEndCallback();
         };
         utt.onend = cleanup;
         utt.onerror = cleanup;
@@ -188,6 +206,10 @@ export function AudioProvider({ onToast, children }) {
       const synth = window.speechSynthesis;
       const myToken = ++tokenRef.current;
       clearTimeout(timerRef.current);
+      const prevEnd = activeOnEndRef.current;
+      activeOnEndRef.current = null;
+      if (typeof prevEnd === "function") prevEnd();
+      setIsSpeakingSentence(false);
       if (synth.speaking || synth.pending) synth.cancel();
 
       const available = voicesRef.current.length ? voicesRef.current : synth.getVoices();

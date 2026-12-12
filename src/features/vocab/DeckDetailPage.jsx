@@ -26,6 +26,7 @@ const VocabTermRow = memo(function VocabTermRow({ item, isWrong, onSpeak }) {
         <span className="vq-term-row__en" lang="en">
           {item.term}
         </span>
+        {item.ipa ? <span className="vq-term-row__ipa">{item.ipa}</span> : null}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
           {item.pos ? <span className="vq-term-row__pos">{item.pos}</span> : null}
           {isWrong ? <span className="vq-badge vq-badge--warn">Cần ôn</span> : null}

@@ -191,6 +191,73 @@ export function IconChevron({ open = false, size = 16 }) {
   );
 }
 
+export function IconCopy({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="7" y="7" width="9.5" height="9.5" rx="2" stroke="currentColor" strokeWidth="1.65" />
+      <path
+        d="M13 7V5.2A1.7 1.7 0 0 0 11.3 3.5H5.2A1.7 1.7 0 0 0 3.5 5.2v6.1A1.7 1.7 0 0 0 5.2 13H7"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function IconBookmark({ filled = false, size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M5.5 3.5h9a1.2 1.2 0 0 1 1.2 1.2v12l-5.7-3.4-5.7 3.4v-12a1.2 1.2 0 0 1 1.2-1.2Z"
+        fill={filled ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function IconHighlighter({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="m11.4 3.6 5 5-6.6 6.6-4.2 1.1 1.1-4.2 4.7-8.5Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path d="M3.5 17h13" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function IconSliders({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+      <circle cx="7.5" cy="5.5" r="2" fill="var(--vq-paper)" stroke="currentColor" strokeWidth="1.65" />
+      <circle cx="13" cy="10" r="2" fill="var(--vq-paper)" stroke="currentColor" strokeWidth="1.65" />
+      <circle cx="8.5" cy="14.5" r="2" fill="var(--vq-paper)" stroke="currentColor" strokeWidth="1.65" />
+    </svg>
+  );
+}
+
+export function IconRefresh({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M15.8 10a5.8 5.8 0 1 1-1.6-4l1.6 1.5M15.8 4.2v3.3h-3.3"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function IconMode({ mode, size = 24 }) {
   switch (mode) {
     case "flashcards":

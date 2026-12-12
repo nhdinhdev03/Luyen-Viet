@@ -26,6 +26,8 @@ export const STORAGE_KEYS = {
   LISTENING_PROGRESS: "vocaquill_listening_progress",
   WRITING_DRAFTS: "vocaquill_writing_drafts",
   RESUME_ACTIVITY: "vocaquill_resume_activity",
+  HIGHLIGHT_TRANSLATE_PREFS: "vocaquill_highlight_translate_prefs",
+  TRANSLATE_CACHE: "vocaquill_highlight_translate_cache",
 };
 
 export const LEGACY_SAMPLE_ESSAY_IDS = new Set(["default-1", "default-2"]);

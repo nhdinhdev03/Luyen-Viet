@@ -16,15 +16,49 @@ import {
 } from "../../lib/storage.js";
 import { useApp } from "../../context/AppContext.jsx";
 import { useAudio } from "../../context/AudioContext.jsx";
-import { IconBook, IconCheck, IconCross, IconSpeaker, IconStop } from "../../components/Icons.jsx";
+import {
+  IconCheck,
+  IconCross,
+  IconHighlighter,
+  IconSliders,
+  IconSpeaker,
+  IconStop,
+} from "../../components/Icons.jsx";
+import { HighlightTranslatePopup } from "../../components/HighlightTranslatePopup.jsx";
+import { useTextSelection } from "../../hooks/useTextSelection.js";
+import { loadHighlightPrefs, saveHighlightPrefs } from "../../lib/highlight-prefs.js";
 
 export default function ReadingPage() {
   const { unitId: paramUnitId, exerciseId: paramExerciseId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { storageRevision } = useApp();
+  const {
+    storageRevision,
+    ent503Units,
+    personalDecks,
+    savePersonalDecks,
+    wordDictCache,
+    mergeWordDictCache,
+    showToast,
+  } = useApp();
   const { speakText, speakSequence, sequenceState, stopSpeech } = useAudio();
   const submittedRef = useRef(false);
+  const evidenceClickTimerRef = useRef(null);
+  const passageBodyRef = useRef(null);
+  const translatePopupRef = useRef(null);
+
+  const [htPrefs, setHtPrefs] = useState(() => loadHighlightPrefs());
+  const [htSettingsOpen, setHtSettingsOpen] = useState(false);
+
+  const updateHtPrefs = useCallback((patch) => {
+    setHtPrefs((prev) => saveHighlightPrefs({ ...prev, ...patch }));
+  }, []);
+
+  useEffect(() => {
+    if (storageRevision > 0) {
+      setHtPrefs(loadHighlightPrefs());
+    }
+  }, [storageRevision]);
 
   const isReviewMode = searchParams.get("mode") === "review";
   const focusWrong = searchParams.get("focus") === "wrong";
@@ -60,6 +94,28 @@ export default function ReadingPage() {
   const [result, setResult] = useState(null);
   const [activePhrase, setActivePhrase] = useState(null);
   const [showTranslation, setShowTranslation] = useState(false);
+
+  // Reusable Highlight-to-Translate selection tracking scoped to passage body
+  const { selection, clearSelection, shouldSuppressClick, overrideSelectionText } =
+    useTextSelection({
+      containerRef: passageBodyRef,
+      popupRef: translatePopupRef,
+      enabled: htPrefs.enabled,
+      resetKey: `${activeUnit.id}:${activeExercise?.id || ""}`,
+      sentences: activeExercise?.sentences || null,
+    });
+
+  // Never display inline phrase panel and highlight popup simultaneously
+  useEffect(() => {
+    if (selection) {
+      clearTimeout(evidenceClickTimerRef.current);
+      setActivePhrase(null);
+    }
+  }, [selection]);
+
+  useEffect(() => {
+    return () => clearTimeout(evidenceClickTimerRef.current);
+  }, []);
 
   // Hydrate saved draft for main mode (or start clean in review mode without touching main drafts!)
   useEffect(() => {
@@ -348,31 +404,81 @@ export default function ReadingPage() {
         <article className="vq-passage-card">
           <div className="vq-passage-card__head">
             <div className="vq-passage-card__meta">
-              <IconBook size={17} />
+              <IconHighlighter size={16} />
               <span>
-                Đoạn đọc ({activeExercise.sentences.length} câu) · Bấm cụm gạch chấm để xem nghĩa,
-                bấm vào câu để chọn bằng chứng
+                Bôi đen từ hoặc cụm từ để xem nghĩa. Bấm vào câu để chọn bằng chứng.
               </span>
             </div>
 
-            <button
-              type="button"
-              className={`vq-btn vq-btn--sm ${isPlayingPassage ? "is-active" : ""}`}
-              onClick={() => {
-                if (isPlayingPassage) {
-                  stopSpeech();
-                } else {
-                  speakSequence(activeExercise.sentences);
-                }
-              }}
-            >
-              {isPlayingPassage ? <IconStop size={15} /> : <IconSpeaker size={16} />}
-              <span>{isPlayingPassage ? "Dừng đọc" : "Nghe đoạn"}</span>
-            </button>
+            <div className="vq-passage-card__tools">
+              <button
+                type="button"
+                className={`vq-btn vq-btn--sm ${htSettingsOpen ? "is-active" : ""}`}
+                aria-expanded={htSettingsOpen}
+                aria-controls="reading-ht-settings"
+                onClick={() => setHtSettingsOpen((v) => !v)}
+              >
+                <IconSliders size={15} />
+                <span>Tùy chọn dịch</span>
+              </button>
+
+              <button
+                type="button"
+                className={`vq-btn vq-btn--sm ${isPlayingPassage ? "is-active" : ""}`}
+                onClick={() => {
+                  if (isPlayingPassage) {
+                    stopSpeech();
+                  } else {
+                    speakSequence(activeExercise.sentences);
+                  }
+                }}
+              >
+                {isPlayingPassage ? <IconStop size={15} /> : <IconSpeaker size={16} />}
+                <span>{isPlayingPassage ? "Dừng đọc" : "Nghe đoạn"}</span>
+              </button>
+            </div>
           </div>
 
-          {/* Numbered Sentences with Clickable Difficult Phrases */}
-          <div className="vq-passage-body" lang="en">
+          {htSettingsOpen ? (
+            <div
+              id="reading-ht-settings"
+              className="vq-ht-settings"
+              role="region"
+              aria-label="Tùy chọn dịch khi bôi đen"
+            >
+              <label className="vq-ht-switch">
+                <input
+                  type="checkbox"
+                  checked={htPrefs.enabled}
+                  onChange={(e) => updateHtPrefs({ enabled: e.target.checked })}
+                />
+                <span>Dịch khi bôi đen</span>
+              </label>
+
+              <label className={`vq-ht-switch ${!htPrefs.enabled ? "is-disabled" : ""}`}>
+                <input
+                  type="checkbox"
+                  checked={htPrefs.showPhonetics}
+                  disabled={!htPrefs.enabled}
+                  onChange={(e) => updateHtPrefs({ showPhonetics: e.target.checked })}
+                />
+                <span>Hiển thị phiên âm</span>
+              </label>
+
+              <label className={`vq-ht-switch ${!htPrefs.enabled ? "is-disabled" : ""}`}>
+                <input
+                  type="checkbox"
+                  checked={htPrefs.showContext}
+                  disabled={!htPrefs.enabled}
+                  onChange={(e) => updateHtPrefs({ showContext: e.target.checked })}
+                />
+                <span>Hiển thị nghĩa theo ngữ cảnh</span>
+              </label>
+            </div>
+          ) : null}
+
+          {/* Numbered Sentences with Clickable Difficult Phrases & Highlight-to-Translate */}
+          <div ref={passageBodyRef} className="vq-passage-body" lang="en">
             {activeExercise.sentences.map((sentence, sIdx) => {
               const isSelectedEvidence = selectedEvidence === sIdx;
               const isTrueEvidence = result && sIdx === activeExercise.evidenceSentenceIndex;
@@ -389,9 +495,24 @@ export default function ReadingPage() {
               return (
                 <div
                   key={sIdx}
+                  data-sentence-index={sIdx}
                   className={rowCls}
-                  onClick={() => {
-                    if (!result) handleSelectEvidence(sIdx);
+                  onClick={(e) => {
+                    clearTimeout(evidenceClickTimerRef.current);
+                    if (e.detail >= 2 || shouldSuppressClick() || result) return;
+                    if (!htPrefs.enabled) {
+                      handleSelectEvidence(sIdx);
+                      return;
+                    }
+                    // Brief defer lets double-click word highlight cancel evidence click cleanly
+                    evidenceClickTimerRef.current = setTimeout(() => {
+                      if (!shouldSuppressClick()) {
+                        handleSelectEvidence(sIdx);
+                      }
+                    }, 220);
+                  }}
+                  onDoubleClick={() => {
+                    clearTimeout(evidenceClickTimerRef.current);
                   }}
                 >
                   <button
@@ -402,33 +523,48 @@ export default function ReadingPage() {
                     disabled={Boolean(result)}
                     onClick={(e) => {
                       e.stopPropagation();
+                      clearTimeout(evidenceClickTimerRef.current);
                       if (!result) handleSelectEvidence(sIdx);
                     }}
                   >
                     {sIdx + 1}
                   </button>
 
-                  <p className="vq-sentence-text">
+                  <p className="vq-sentence-text" data-sentence-content="1">
                     {segmentedSentences[sIdx].map((seg, segIdx) => {
                       if (seg.type === "phrase") {
                         const isPickedPhrase =
                           activePhrase?.phrase?.toLowerCase() ===
                           seg.phraseObj.phrase.toLowerCase();
+                        const togglePhraseCard = () => {
+                          clearSelection(false);
+                          setActivePhrase((cur) =>
+                            cur?.phrase === seg.phraseObj.phrase ? null : seg.phraseObj
+                          );
+                        };
                         return (
-                          <button
+                          <span
                             key={segIdx}
-                            type="button"
+                            role="button"
+                            tabIndex={0}
                             className={`vq-phrase-mark ${isPickedPhrase ? "is-active" : ""}`}
                             aria-expanded={isPickedPhrase}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setActivePhrase((cur) =>
-                                cur?.phrase === seg.phraseObj.phrase ? null : seg.phraseObj
-                              );
+                              clearTimeout(evidenceClickTimerRef.current);
+                              if (e.detail >= 2 || shouldSuppressClick()) return;
+                              togglePhraseCard();
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                togglePhraseCard();
+                              }
                             }}
                           >
                             {seg.text}
-                          </button>
+                          </span>
                         );
                       }
                       return <React.Fragment key={segIdx}>{seg.text}</React.Fragment>;
@@ -663,6 +799,27 @@ export default function ReadingPage() {
           </div>
         </section>
       </div>
+
+      {/* Portal Highlight-to-Translate Popup / Mobile Bottom Sheet */}
+      <HighlightTranslatePopup
+        selection={selection}
+        popupRef={translatePopupRef}
+        onClose={() => clearSelection(false)}
+        onPickSuggestion={overrideSelectionText}
+        prefs={htPrefs}
+        unitId={activeUnit.id}
+        unitTitle={activeUnit.displayTitle || activeUnit.title}
+        lessonTag={activeExercise.lessonTag}
+        exerciseId={activeExercise.id}
+        readingTitle={activeExercise.title}
+        passagePhrases={activeExercise.phrases}
+        ent503Units={ent503Units}
+        personalDecks={personalDecks}
+        savePersonalDecks={savePersonalDecks}
+        wordDictCache={wordDictCache}
+        mergeWordDictCache={mergeWordDictCache}
+        showToast={showToast}
+      />
     </div>
   );
 }

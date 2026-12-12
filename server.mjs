@@ -649,6 +649,173 @@ function readJsonBody(req, maxBytes = 2 * 1024 * 1024) {
   });
 }
 
+/* ---------------- Highlight-to-Translate Backend Service ---------------- */
+const TRANSLATE_CACHE_MAX = 500;
+const TRANSLATE_CACHE_TTL_MS = 60 * 60 * 1000;
+const TRANSLATE_TIMEOUT_MS = Math.max(2500, Math.min(12000, Number(process.env.TRANSLATE_API_TIMEOUT_MS) || 5500));
+/** @type {Map<string, { data: any, expiresAt: number }>} */
+const translateCache = new Map();
+
+function normalizeTranslatePos(raw) {
+  const key = String(raw || "").trim().toLowerCase();
+  const map = {
+    verb: "Verb (v)",
+    noun: "Noun (n)",
+    adjective: "Adjective (adj)",
+    adverb: "Adverb (adv)",
+    preposition: "Preposition (prep)",
+    conjunction: "Conjunction (conj)",
+    pronoun: "Pronoun (pron)",
+    interjection: "Interjection (interj)",
+    determiner: "Determiner (det)",
+    article: "Article (art)",
+    "phrasal verb": "Phrasal verb",
+    idiom: "Idiom",
+  };
+  return map[key] || (key ? key.charAt(0).toUpperCase() + key.slice(1) : "");
+}
+
+function getServerTranslateCache(key) {
+  const entry = translateCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    translateCache.delete(key);
+    return null;
+  }
+  // Refresh LRU order
+  translateCache.delete(key);
+  translateCache.set(key, entry);
+  return entry.data;
+}
+
+function setServerTranslateCache(key, data) {
+  if (translateCache.size >= TRANSLATE_CACHE_MAX) {
+    const oldestKey = translateCache.keys().next().value;
+    if (oldestKey !== undefined) translateCache.delete(oldestKey);
+  }
+  translateCache.set(key, { data, expiresAt: Date.now() + TRANSLATE_CACHE_TTL_MS });
+}
+
+function extractBestPhonetic(entry) {
+  if (!entry || typeof entry !== "object") return "";
+  const phonetics = Array.isArray(entry.phonetics) ? entry.phonetics : [];
+  // Prefer US/UK entry with valid /.../ IPA text
+  const withText = phonetics.filter((p) => typeof p?.text === "string" && p.text.trim());
+  const us = withText.find((p) => /-us\.mp3/i.test(String(p.audio || "")));
+  const uk = withText.find((p) => /-uk\.mp3/i.test(String(p.audio || "")));
+  const raw = (us || uk || withText[0])?.text || (typeof entry.phonetic === "string" ? entry.phonetic : "");
+  const clean = String(raw || "").trim();
+  if (!clean) return "";
+  return clean.startsWith("/") && clean.endsWith("/") ? clean : `/${clean.replace(/^\/+|\/+$/g, "")}/`;
+}
+
+async function fetchDictionaryMeta(rawWord, lemmaCandidates = []) {
+  const cleanBase = String(rawWord || "")
+    .toLowerCase()
+    .replace(/^[^a-z]+|[^a-z]+$/g, "")
+    .trim();
+  if (!cleanBase || cleanBase.split(/\s+/).length > 2) return null;
+
+  const tryList = [cleanBase];
+  for (const c of Array.isArray(lemmaCandidates) ? lemmaCandidates : []) {
+    const lc = String(c || "").toLowerCase().trim();
+    if (lc && !tryList.includes(lc) && tryList.length < 3) {
+      tryList.push(lc);
+    }
+  }
+
+  for (const candidate of tryList) {
+    try {
+      const res = await fetch(
+        `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(candidate)}`,
+        { signal: AbortSignal.timeout(Math.min(4500, TRANSLATE_TIMEOUT_MS)) }
+      );
+      if (!res.ok) continue;
+      const json = await res.json();
+      const first = Array.isArray(json) ? json[0] : null;
+      if (!first) continue;
+      const ipa = extractBestPhonetic(first);
+      const meanings = Array.isArray(first.meanings) ? first.meanings : [];
+      const firstPos = meanings.find((m) => typeof m?.partOfSpeech === "string" && m.partOfSpeech.trim())?.partOfSpeech || "";
+      const pos = normalizeTranslatePos(firstPos);
+      if (ipa || pos) {
+        return {
+          ipa,
+          pos,
+          matchedLemma: String(first.word || candidate).trim(),
+        };
+      }
+    } catch {
+      // ignore timeout/network failure for dictionary enrichment
+    }
+  }
+  return null;
+}
+
+async function fetchGtxTranslation(text) {
+  const clean = String(text || "").trim();
+  if (!clean) return null;
+  try {
+    const url =
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&dt=bd&q=${encodeURIComponent(clean)}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(TRANSLATE_TIMEOUT_MS) });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!Array.isArray(data) || !Array.isArray(data[0])) return null;
+
+    const meaning = data[0]
+      .map((seg) => (Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""))
+      .join("")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!meaning) return null;
+
+    let dictPos = "";
+    const altMeanings = [];
+    if (Array.isArray(data[1])) {
+      for (const group of data[1]) {
+        if (!Array.isArray(group)) continue;
+        if (!dictPos && typeof group[0] === "string" && group[0].trim()) {
+          dictPos = normalizeTranslatePos(group[0]);
+        }
+        const terms = Array.isArray(group[1]) ? group[1] : [];
+        for (const t of terms) {
+          const val = String(t || "").trim();
+          if (
+            val &&
+            val.toLowerCase() !== meaning.toLowerCase() &&
+            !altMeanings.some((a) => a.toLowerCase() === val.toLowerCase()) &&
+            altMeanings.length < 4
+          ) {
+            altMeanings.push(val);
+          }
+        }
+      }
+    }
+
+    return { meaning, altMeanings, dictPos, source: "gtx" };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchMyMemoryTranslation(text) {
+  const clean = String(text || "").trim();
+  if (!clean) return null;
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|vi`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(TRANSLATE_TIMEOUT_MS) });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const meaning = String(data?.responseData?.translatedText || "").replace(/\s+/g, " ").trim();
+    if (!meaning || /MYMEMORY WARNING/i.test(meaning)) return null;
+    return { meaning, altMeanings: [], dictPos: "", source: "mymemory" };
+  } catch {
+    return null;
+  }
+}
+
 /* ---------------- API Router ---------------- */
 async function handleApiRequest(req, res, urlObj) {
   const pathname = urlObj.pathname;
@@ -666,6 +833,116 @@ async function handleApiRequest(req, res, urlObj) {
   // Health check
   if (req.method === "GET" && pathname === "/api/health") {
     sendJson(res, 200, { ok: true, rooms: rooms.size, serverNow: Date.now() });
+    return;
+  }
+
+  // POST /api/translate -> Context-aware English-Vietnamese translation + authentic dictionary IPA/POS
+  if (req.method === "POST" && pathname === "/api/translate") {
+    let body;
+    try {
+      body = await readJsonBody(req, 64 * 1024);
+    } catch {
+      sendJson(res, 400, { ok: false, error: "BAD_JSON", message: "Dữ liệu yêu cầu dịch không hợp lệ." });
+      return;
+    }
+
+    const rawText = String(body.text || "").replace(/\s+/g, " ").trim();
+    if (!rawText || rawText.length > 700) {
+      sendJson(res, 400, {
+        ok: false,
+        error: "INVALID_TEXT",
+        message: "Nội dung cần dịch phải dài từ 1 đến 700 ký tự.",
+      });
+      return;
+    }
+
+    const contextSentence = String(body.contextSentence || "").replace(/\s+/g, " ").trim().slice(0, 600);
+    const suggestedPhrase = String(body.suggestedPhrase || "").replace(/\s+/g, " ").trim().slice(0, 160);
+    const mode = ["word", "phrase", "sentence"].includes(body.mode)
+      ? body.mode
+      : rawText.split(/\s+/).length === 1
+        ? "word"
+        : rawText.split(/\s+/).length <= 5
+          ? "phrase"
+          : "sentence";
+    const lemmaCandidates = Array.isArray(body.lemmaCandidates)
+      ? body.lemmaCandidates.slice(0, 4).map((x) => String(x || "").trim()).filter(Boolean)
+      : [];
+    const phoneticsOnly = Boolean(body.phoneticsOnly);
+
+    const cacheKey = `${mode}|${phoneticsOnly ? "ipa" : "full"}|${rawText.toLowerCase()}|${suggestedPhrase.toLowerCase()}|${contextSentence.toLowerCase().slice(0, 140)}`;
+    const cached = getServerTranslateCache(cacheKey);
+    if (cached) {
+      sendJson(res, 200, { ...cached, cached: true });
+      return;
+    }
+
+    if (phoneticsOnly) {
+      const dictMeta = await fetchDictionaryMeta(rawText, lemmaCandidates);
+      const payload = {
+        ok: true,
+        text: rawText,
+        ipa: dictMeta?.ipa || "",
+        pos: dictMeta?.pos || "",
+        lemma: dictMeta?.matchedLemma || "",
+        source: dictMeta ? "dictionaryapi" : "none",
+      };
+      setServerTranslateCache(cacheKey, payload);
+      sendJson(res, 200, { ...payload, cached: false });
+      return;
+    }
+
+    const shouldLookupDict = mode === "word" || (mode === "phrase" && rawText.split(/\s+/).length <= 2);
+    const shouldTranslateContext =
+      mode !== "sentence" &&
+      contextSentence.length > 0 &&
+      contextSentence.length <= 420 &&
+      contextSentence.toLowerCase() !== rawText.toLowerCase();
+    const shouldTranslateSuggested =
+      suggestedPhrase.length > 0 && suggestedPhrase.toLowerCase() !== rawText.toLowerCase();
+
+    const [txPrimary, dictMeta, suggestedTx, contextTx] = await Promise.all([
+      fetchGtxTranslation(rawText),
+      shouldLookupDict ? fetchDictionaryMeta(rawText, lemmaCandidates) : Promise.resolve(null),
+      shouldTranslateSuggested ? fetchGtxTranslation(suggestedPhrase) : Promise.resolve(null),
+      shouldTranslateContext ? fetchGtxTranslation(contextSentence) : Promise.resolve(null),
+    ]);
+
+    let finalTx = txPrimary;
+    if (!finalTx) {
+      finalTx = await fetchMyMemoryTranslation(rawText);
+    }
+
+    if (!finalTx) {
+      sendJson(res, 502, {
+        ok: false,
+        error: "TRANSLATE_UNAVAILABLE",
+        message: "Không thể kết nối dịch vụ dịch lúc này. Vui lòng thử lại sau.",
+      });
+      return;
+    }
+
+    const isLongSentence = mode === "sentence";
+    const resolvedPos = isLongSentence ? "" : dictMeta?.pos || finalTx.dictPos || "";
+    const resolvedIpa = isLongSentence ? "" : dictMeta?.ipa || "";
+    const resolvedLemma = isLongSentence ? "" : dictMeta?.matchedLemma || "";
+    const sourceTag = dictMeta ? `${finalTx.source}+dictionaryapi` : finalTx.source;
+
+    const payload = {
+      ok: true,
+      text: rawText,
+      meaning: finalTx.meaning,
+      altMeanings: isLongSentence ? [] : finalTx.altMeanings || [],
+      ipa: resolvedIpa,
+      pos: resolvedPos,
+      lemma: resolvedLemma,
+      suggestedPhraseTranslation: suggestedTx?.meaning || "",
+      contextTranslation: contextTx?.meaning || "",
+      source: sourceTag,
+    };
+
+    setServerTranslateCache(cacheKey, payload);
+    sendJson(res, 200, { ...payload, cached: false });
     return;
   }
 
