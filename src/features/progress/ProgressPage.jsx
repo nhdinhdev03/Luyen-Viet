@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../../context/AppContext.jsx";
-import { READING_PASSAGES } from "../../data/reading-ent503.js";
-import { LISTENING_EXERCISES } from "../../data/listening-ent503.js";
+import { READING_CATALOG } from "../../data/reading-ent503.js";
+import { LISTENING_CATALOG } from "../../data/listening-ent503.js";
 import {
   STORAGE_KEYS,
   loadComprehensionProgress,
@@ -50,8 +50,8 @@ export default function ProgressPage() {
   const progressModel = useMemo(
     () =>
       computeAllUnitsProgress(ent503Units, {
-        readingPassages: READING_PASSAGES,
-        listeningExercises: LISTENING_EXERCISES,
+        readingPassages: READING_CATALOG,
+        listeningExercises: LISTENING_CATALOG,
         vocabProgress,
         readingProgress: snapshot.readingProgress,
         listeningProgress: snapshot.listeningProgress,
@@ -68,8 +68,8 @@ export default function ProgressPage() {
       resolveTopResumeCard({
         resumeActivity: snapshot.resumeActivity,
         units: ent503Units,
-        readingPassages: READING_PASSAGES,
-        listeningExercises: LISTENING_EXERCISES,
+        readingPassages: READING_CATALOG,
+        listeningExercises: LISTENING_CATALOG,
         vocabProgress,
         readingProgress: snapshot.readingProgress,
         listeningProgress: snapshot.listeningProgress,

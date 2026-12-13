@@ -253,22 +253,33 @@ export function computeUnitProgress(
     const rec = readingProgress?.[p.id] || null;
     const completed = Boolean(rec?.completed);
     const draft = rec?.draft || null;
-    const hasDraft =
+    const totalQuestions = Number(p.questionCount) || (Array.isArray(p.questions) ? p.questions.length : 2);
+    const draftAnswers = draft?.answers && typeof draft.answers === "object" ? draft.answers : null;
+    const draftAnsweredCount = draftAnswers
+      ? Object.values(draftAnswers).filter((v) => v !== null && v !== undefined && v !== "").length
+      : 0;
+    const hasLegacyDraft =
       Boolean(draft) &&
-      (draft.selectedMainIdea !== null && draft.selectedMainIdea !== undefined ||
-        draft.selectedEvidence !== null && draft.selectedEvidence !== undefined);
+      ((draft.selectedMainIdea !== null && draft.selectedMainIdea !== undefined) ||
+        (draft.selectedEvidence !== null && draft.selectedEvidence !== undefined));
+    const hasDraft = Boolean(draft) && (draftAnsweredCount > 0 || hasLegacyDraft);
 
     let ratio = 0;
     let positionLabel = "";
     if (completed) {
       ratio = 1;
     } else if (hasDraft) {
-      const answeredParts =
-        (draft.selectedMainIdea !== null && draft.selectedMainIdea !== undefined ? 1 : 0) +
-        (draft.selectedEvidence !== null && draft.selectedEvidence !== undefined ? 1 : 0);
-      ratio = Math.min(0.9, Math.max(0.25, answeredParts / 2));
-      const curStep = Math.min(2, Math.max(1, Number(draft.currentStep) || (answeredParts >= 1 ? 2 : 1)));
-      positionLabel = `Câu ${curStep}/2`;
+      if (draftAnsweredCount > 0) {
+        ratio = Math.min(0.95, Math.max(0.15, draftAnsweredCount / Math.max(1, totalQuestions)));
+        positionLabel = `Đã trả lời ${draftAnsweredCount}/${totalQuestions} câu`;
+      } else {
+        const answeredParts =
+          (draft.selectedMainIdea !== null && draft.selectedMainIdea !== undefined ? 1 : 0) +
+          (draft.selectedEvidence !== null && draft.selectedEvidence !== undefined ? 1 : 0);
+        ratio = Math.min(0.9, Math.max(0.25, answeredParts / 2));
+        const curStep = Math.min(2, Math.max(1, Number(draft.currentStep) || (answeredParts >= 1 ? 2 : 1)));
+        positionLabel = `Câu ${curStep}/2`;
+      }
     }
 
     const wrongItems = Array.isArray(rec?.wrongItems)
@@ -282,7 +293,7 @@ export function computeUnitProgress(
       : completed
         ? rec?.allCorrect
           ? 100
-          : Math.round(((Number(rec?.lastScore) || 0) / 2) * 100)
+          : Math.round(((Number(rec?.lastScore) || 0) / Math.max(1, totalQuestions)) * 100)
         : null;
 
     const updatedAt = Math.max(Number(rec?.updatedAt) || 0, Number(draft?.updatedAt) || 0);
@@ -332,11 +343,17 @@ export function computeUnitProgress(
     const rec = listeningProgress?.[ex.id] || null;
     const completed = Boolean(rec?.completed);
     const draft = rec?.draft || null;
-    const totalLines = (ex.lines || []).length || 1;
+    const totalLines = Number(ex.totalLines) || (ex.lines || []).length || 1;
     const totalBlanks = (ex.lines || []).filter((ln) => Boolean(ln.blank)).length;
+    const totalQuestions = Number(ex.questionCount) || (Array.isArray(ex.questions) ? ex.questions.length : 1 + totalBlanks);
+    const draftAnswers = draft?.answers && typeof draft.answers === "object" ? draft.answers : null;
+    const draftAnsweredCount = draftAnswers
+      ? Object.values(draftAnswers).filter((v) => v !== null && v !== undefined && v !== "").length
+      : 0;
 
     const hasDraft = Boolean(draft) && (
-      draft.selectedMainIdea !== null && draft.selectedMainIdea !== undefined ||
+      draftAnsweredCount > 0 ||
+      (draft.selectedMainIdea !== null && draft.selectedMainIdea !== undefined) ||
       Number(draft.step) >= 2 ||
       Number(draft.playCount) > 0 ||
       Object.values(draft.blankAnswers || {}).some((v) => String(v || "").trim().length > 0)
@@ -347,23 +364,34 @@ export function computeUnitProgress(
     if (completed) {
       ratio = 1;
     } else if (hasDraft) {
-      const mainPicked =
-        draft.selectedMainIdea !== null && draft.selectedMainIdea !== undefined ? 1 : 0;
-      const filledBlanks = Object.values(draft.blankAnswers || {}).filter(
-        (v) => String(v || "").trim().length > 0
-      ).length;
-      const denom = Math.max(1, 1 + totalBlanks);
-      ratio = Math.min(0.95, Math.max(0.15, (mainPicked + filledBlanks) / denom));
-      const curLine = Math.min(totalLines - 1, Math.max(0, Number(draft.currentLineIndex) || 0));
-      positionLabel = `Câu ${curLine + 1}/${totalLines}`;
+      if (draftAnsweredCount > 0 || (ex.isLegacy === false && Number(draft.playCount) > 0)) {
+        const denom = Math.max(1, totalQuestions);
+        ratio = Math.min(0.95, Math.max(0.15, draftAnsweredCount / denom));
+        positionLabel =
+          draftAnsweredCount > 0
+            ? `Đã trả lời ${draftAnsweredCount}/${totalQuestions} câu`
+            : `Đang nghe (${draft.playCount || 1} lần)`;
+      } else {
+        const mainPicked =
+          draft.selectedMainIdea !== null && draft.selectedMainIdea !== undefined ? 1 : 0;
+        const filledBlanks = Object.values(draft.blankAnswers || {}).filter(
+          (v) => String(v || "").trim().length > 0
+        ).length;
+        const denom = Math.max(1, 1 + totalBlanks);
+        ratio = Math.min(0.95, Math.max(0.15, (mainPicked + filledBlanks) / denom));
+        const curLine = Math.min(totalLines - 1, Math.max(0, Number(draft.currentLineIndex) || 0));
+        positionLabel = `Câu ${curLine + 1}/${totalLines}`;
+      }
     }
 
     const wrongLines = Array.isArray(rec?.wrongLines) ? rec.wrongLines : [];
+    const wrongQuestions = Array.isArray(rec?.wrongQuestions) ? rec.wrongQuestions : [];
     const wrongMainIdea = Boolean(rec?.wrongMainIdea);
     const wrongCount =
+      wrongQuestions.length +
       wrongLines.length +
       (wrongMainIdea ? 1 : 0) +
-      (!wrongLines.length && !wrongMainIdea && completed && rec?.allCorrect === false ? 1 : 0);
+      (!wrongQuestions.length && !wrongLines.length && !wrongMainIdea && completed && rec?.allCorrect === false ? 1 : 0);
 
     const accuracyPct = Number.isFinite(rec?.accuracyPct)
       ? rec.accuracyPct
@@ -654,16 +682,24 @@ export function resolveTopResumeCard({
       if (!ex || !rec?.draft) return null;
       const unitList = listeningExercises.filter((e) => e.unitId === ex.unitId);
       const exNum = Math.max(1, unitList.findIndex((e) => e.id === ex.id) + 1);
-      const totalLines = (ex.lines || []).length || 1;
-      const lineIdx = Math.min(totalLines - 1, Math.max(0, Number(rec.draft.currentLineIndex) || 0));
+      const totalLines = Number(ex.totalLines) || (ex.lines || []).length || 1;
       const unitLabel = findUnitLabel(ex.unitId);
+      const draftAnsCount =
+        rec.draft.answers && typeof rec.draft.answers === "object"
+          ? Object.values(rec.draft.answers).filter((v) => v !== null && v !== undefined && v !== "").length
+          : 0;
+      const qTotal = Number(ex.questionCount) || (Array.isArray(ex.questions) ? ex.questions.length : 0);
+      const headlinePos =
+        draftAnsCount > 0 && qTotal > 0
+          ? `Đã trả lời ${draftAnsCount}/${qTotal} câu`
+          : `Câu ${Math.min(totalLines - 1, Math.max(0, Number(rec.draft.currentLineIndex) || 0)) + 1}/${totalLines}`;
       return {
         skill: "listening",
         skillLabel: "Nghe",
         unitId: ex.unitId,
         unitLabel,
         lessonTag: ex.lessonTag,
-        headline: `${unitLabel} · Nghe · Bài ${exNum} · Câu ${lineIdx + 1}/${totalLines}`,
+        headline: `${unitLabel} · Nghe · Bài ${exNum} · ${headlinePos}`,
         subtitle: `${ex.lessonTag} · ${ex.title}`,
         ctaLabel: "Học tiếp",
         url: `/listening/${encodeURIComponent(ex.unitId)}/${encodeURIComponent(ex.id)}?resume=1`,
@@ -677,15 +713,23 @@ export function resolveTopResumeCard({
       if (!p || !rec?.draft) return null;
       const unitList = readingPassages.filter((x) => x.unitId === p.unitId);
       const exNum = Math.max(1, unitList.findIndex((x) => x.id === p.id) + 1);
-      const curStep = Math.min(2, Math.max(1, Number(rec.draft.currentStep) || 1));
       const unitLabel = findUnitLabel(p.unitId);
+      const draftAnsCount =
+        rec.draft.answers && typeof rec.draft.answers === "object"
+          ? Object.values(rec.draft.answers).filter((v) => v !== null && v !== undefined && v !== "").length
+          : 0;
+      const qTotal = Number(p.questionCount) || (Array.isArray(p.questions) ? p.questions.length : 2);
+      const headlinePos =
+        draftAnsCount > 0
+          ? `Đã trả lời ${draftAnsCount}/${qTotal} câu`
+          : `Câu ${Math.min(2, Math.max(1, Number(rec.draft.currentStep) || 1))}/2`;
       return {
         skill: "reading",
         skillLabel: "Đọc",
         unitId: p.unitId,
         unitLabel,
         lessonTag: p.lessonTag,
-        headline: `${unitLabel} · Đọc · Bài ${exNum} · Câu ${curStep}/2`,
+        headline: `${unitLabel} · Đọc · Bài ${exNum} · ${headlinePos}`,
         subtitle: `${p.lessonTag} · ${p.title}`,
         ctaLabel: "Học tiếp",
         url: `/reading/${encodeURIComponent(p.unitId)}/${encodeURIComponent(p.id)}?resume=1`,

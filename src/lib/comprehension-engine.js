@@ -183,6 +183,78 @@ export function gradeListeningExercise(exercise, { mainIdeaIndex, blankAnswers =
 }
 
 /**
+ * Detect whether an exercise uses the upgraded multi-question exam format.
+ */
+export function isMultiQuestionExercise(exercise) {
+  return Boolean(exercise && Array.isArray(exercise.questions) && exercise.questions.length > 0);
+}
+
+/**
+ * Normalize a Reading exercise's body into paragraph objects:
+ * [{ label, sentences: string[] }]
+ * Supports both multi-paragraph upgraded passages and legacy 4-sentence passages.
+ */
+export function getReadingParagraphs(exercise) {
+  if (!exercise) return [];
+  if (Array.isArray(exercise.paragraphs) && exercise.paragraphs.length > 0) {
+    return exercise.paragraphs.map((p, idx) => ({
+      label: p?.label || `Đoạn ${idx + 1}`,
+      sentences: Array.isArray(p?.sentences) ? p.sentences : [],
+    }));
+  }
+  return [
+    {
+      label: "Đoạn văn",
+      sentences: Array.isArray(exercise.sentences) ? exercise.sentences : [],
+    },
+  ];
+}
+
+/**
+ * Flatten a Reading exercise into a plain array of sentences (for TTS and Highlight-to-Translate).
+ */
+export function getReadingFlatSentences(exercise) {
+  return getReadingParagraphs(exercise).flatMap((p) => p.sentences);
+}
+
+/**
+ * Grade an upgraded multi-question Reading or Listening exercise (A/B/C/D MCQs).
+ * answersMap: { [questionIndex]: selectedOptionIndex }
+ */
+export function gradeMultiQuestionExercise(exercise, answersMap = {}) {
+  const questions = Array.isArray(exercise?.questions) ? exercise.questions : [];
+  const results = questions.map((q, idx) => {
+    const raw = answersMap[idx];
+    const selectedIndex =
+      raw !== null && raw !== undefined && raw !== "" ? Number(raw) : null;
+    const isCorrect = selectedIndex !== null && selectedIndex === q.correctIndex;
+    return {
+      index: idx,
+      id: q.id || `q-${idx + 1}`,
+      type: q.type || "Comprehension",
+      selectedIndex,
+      correctIndex: q.correctIndex,
+      isCorrect,
+    };
+  });
+
+  const score = results.filter((r) => r.isCorrect).length;
+  const maxScore = questions.length;
+  const wrongQuestionIndices = results.filter((r) => !r.isCorrect).map((r) => r.index);
+
+  return {
+    results,
+    score,
+    maxScore,
+    earnedPoints: score,
+    totalPoints: maxScore,
+    scorePct: maxScore ? Math.round((score / maxScore) * 100) : 100,
+    allCorrect: maxScore > 0 && score === maxScore,
+    wrongQuestionIndices,
+  };
+}
+
+/**
  * Compute Unit-level or global completion statistics for Reading or Listening.
  */
 export function getUnitCompletionStats(exercises, progressMap = {}, unitId = "ALL") {

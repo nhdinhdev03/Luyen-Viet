@@ -5,6 +5,7 @@ import {
   formatRateLabel,
   formatVoiceDisplayName,
   getAccentShortFromLang,
+  getVoiceGenderTag,
   normalizeLangTag,
   resolveBestVoice,
   scoreVoiceQuality,
@@ -188,10 +189,20 @@ export function AudioProvider({ onToast, children }) {
 
   /**
    * Speak an array of listening lines sequentially with natural inter-sentence pauses
-   * and subtle speaker differentiation for dialogues.
+   * and multi-speaker voice/gender/accent differentiation (supports 2–4+ speakers & startIndex).
    */
   const speakSequence = useCallback(
-    (lines, { rateOverride = null, pauseMs = 340, onLineStart = null, onDone = null } = {}) => {
+    (
+      lines,
+      {
+        rateOverride = null,
+        pauseMs = 340,
+        onLineStart = null,
+        onDone = null,
+        speakers = null,
+        startIndex = 0,
+      } = {}
+    ) => {
       if (!Array.isArray(lines) || !lines.length) return;
       if (
         typeof window === "undefined" ||
@@ -215,21 +226,62 @@ export function AudioProvider({ onToast, children }) {
       const available = voicesRef.current.length ? voicesRef.current : synth.getVoices();
       const primaryVoice = resolveBestVoice(available, cur.locale, cur.voiceURI);
 
-      // Map distinct speakers to subtle pitch offsets / secondary English voice when available
-      const speakers = [];
+      const speakerNames = [];
       lines.forEach((ln) => {
         const sp = String(ln?.speaker || "Narrator").trim();
-        if (!speakers.includes(sp)) speakers.push(sp);
+        if (!speakerNames.includes(sp)) speakerNames.push(sp);
       });
-      const sameLocaleVoices = available
+
+      const speakerProfileMap = new Map();
+      if (Array.isArray(speakers)) {
+        speakers.forEach((prof) => {
+          if (prof?.name) speakerProfileMap.set(String(prof.name).trim(), prof);
+        });
+      }
+
+      const enVoices = available
         .filter((v) => /^en([-_]|$)/i.test(String(v.lang || "")))
         .sort((a, b) => scoreVoiceQuality(b, cur.locale) - scoreVoiceQuality(a, cur.locale));
-      const secondaryVoice =
-        sameLocaleVoices.find((v) => primaryVoice && v.voiceURI !== primaryVoice.voiceURI) ||
-        primaryVoice;
+
+      const usedVoiceURIs = new Set();
+      const speakerVoiceMap = new Map();
+      const pitchOffsets = [-0.05, 0.06, -0.01, 0.1];
+
+      speakerNames.forEach((name, idx) => {
+        const prof = speakerProfileMap.get(name);
+        const wantGenderTag =
+          prof?.gender === "female" ? "Nữ" : prof?.gender === "male" ? "Nam" : "";
+        const wantAccent = prof?.accent ? normalizeLangTag(prof.accent) : cur.locale;
+
+        let picked = null;
+        if (enVoices.length) {
+          const candidates = enVoices
+            .slice()
+            .sort((a, b) => {
+              let sa = scoreVoiceQuality(a, wantAccent);
+              let sb = scoreVoiceQuality(b, wantAccent);
+              if (wantGenderTag) {
+                if (getVoiceGenderTag(a) === wantGenderTag) sa += 65;
+                if (getVoiceGenderTag(b) === wantGenderTag) sb += 65;
+              }
+              if (usedVoiceURIs.has(a.voiceURI)) sa -= 55;
+              if (usedVoiceURIs.has(b.voiceURI)) sb -= 55;
+              return sb - sa;
+            });
+          picked = candidates[0] || primaryVoice;
+        } else {
+          picked = primaryVoice;
+        }
+        if (picked?.voiceURI) usedVoiceURIs.add(picked.voiceURI);
+        speakerVoiceMap.set(name, {
+          voice: picked,
+          pitchOffset: speakerNames.length > 1 ? pitchOffsets[idx % pitchOffsets.length] : 0,
+        });
+      });
 
       const baseRate = Number.isFinite(rateOverride) ? rateOverride : cur.rate;
       const rate = Math.min(2, Math.max(0.5, baseRate));
+      const safeStart = Math.min(lines.length - 1, Math.max(0, Number(startIndex) || 0));
 
       const playAt = (i) => {
         if (myToken !== tokenRef.current) return;
@@ -248,9 +300,8 @@ export function AudioProvider({ onToast, children }) {
         }
 
         const sp = String(entry?.speaker || "Narrator").trim();
-        const spIdx = Math.max(0, speakers.indexOf(sp));
-        const chosenVoice = spIdx % 2 === 1 ? secondaryVoice : primaryVoice;
-        const pitchOffset = speakers.length > 1 ? (spIdx % 2 === 1 ? 0.06 : -0.04) : 0;
+        const assigned = speakerVoiceMap.get(sp) || { voice: primaryVoice, pitchOffset: 0 };
+        const chosenVoice = assigned.voice || primaryVoice;
 
         setSequenceState({ playing: true, index: i });
         onLineStart?.(i);
@@ -258,7 +309,7 @@ export function AudioProvider({ onToast, children }) {
         const utt = new SpeechSynthesisUtterance(text);
         utt.lang = chosenVoice ? normalizeLangTag(chosenVoice.lang) : cur.locale;
         utt.rate = rate;
-        utt.pitch = Math.min(1.3, Math.max(0.75, cur.pitch + pitchOffset));
+        utt.pitch = Math.min(1.3, Math.max(0.75, cur.pitch + assigned.pitchOffset));
         if (chosenVoice) utt.voice = chosenVoice;
 
         let advanced = false;
@@ -272,7 +323,7 @@ export function AudioProvider({ onToast, children }) {
         synth.speak(utt);
       };
 
-      timerRef.current = setTimeout(() => playAt(0), 30);
+      timerRef.current = setTimeout(() => playAt(safeStart), 30);
     },
     [onToast]
   );
