@@ -851,7 +851,7 @@ export const LISTENING_U10_L1 = [
         ],
         correctIndex: 1,
         evidenceLineIndex: 2,
-        evidenceQuote: 'When severe storms wipe out rural roads, neighborhoods need buffers right where people live.',
+        evidenceQuote: 'When severe storms wipe out rural roads and wash away bridges, neighborhoods need reliable food buffers right where people live.',
         explanationVi: 'Rosa giải thích rằng việc chờ kho trung tâm mở cửa mất nhiều tuần, đặc biệt khi bão lớn phá hủy đường sá nông thôn, nên cần có nguồn dự trữ ngay tại khu dân cư.',
         distractorAnalysis: [
           'A sai vì không có chi tiết nào về phí thành viên của kho trung tâm.',
@@ -924,7 +924,7 @@ export const LISTENING_U10_L1 = [
         ],
         correctIndex: 2,
         evidenceLineIndex: 9,
-        evidenceQuote: 'History shows that corruption drains aid budgets faster than any supply bottleneck, leaving vulnerable districts exposed.',
+        evidenceQuote: 'History shows that corruption drains aid budgets faster than any supply bottleneck, leaving vulnerable districts exposed',
         explanationVi: 'Ông nhấn mạnh kiểm toán số minh bạch là điều bắt buộc vì tham nhũng làm thất thoát ngân sách cứu trợ nhanh hơn cả điểm nghẽn nguồn cung.',
         distractorAnalysis: [
           'A sai vì bài nghe không nhắc đến máy kéo nhập khẩu hay thủ tục hải quan.',

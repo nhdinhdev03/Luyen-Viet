@@ -44,8 +44,16 @@ import {
   applySyncPayload,
 } from "../src/lib/backup.js";
 import { STORAGE_KEYS, normalizeVocabProgress } from "../src/lib/storage.js";
-import { READING_PASSAGES } from "../src/data/reading-ent503.js";
-import { LISTENING_EXERCISES } from "../src/data/listening-ent503.js";
+import {
+  READING_PASSAGES,
+  READING_CATALOG,
+  loadReadingUnit,
+} from "../src/data/reading-ent503.js";
+import {
+  LISTENING_EXERCISES,
+  LISTENING_CATALOG,
+  loadListeningUnit,
+} from "../src/data/listening-ent503.js";
 import {
   segmentSentenceWithPhrases,
   gradeReadingExercise,
@@ -53,6 +61,13 @@ import {
   buildBlankHintMask,
   gradeListeningExercise,
   getUnitCompletionStats,
+  isMultiQuestionExercise,
+  getReadingParagraphs,
+  getReadingFlatSentences,
+  gradeMultiQuestionExercise,
+  getExerciseFilterBucket,
+  formatExercisePillLabel,
+  doesSentenceMatchQuote,
 } from "../src/lib/comprehension-engine.js";
 import {
   formatProgressPercent,
@@ -704,5 +719,136 @@ describe("Progress engine (/progress): consistent math, scoping, drafts, and res
     const afterJson = collectSyncPayload(dstJson);
     assert.deepEqual(afterJson.writingDrafts, exportedPayload.writingDrafts);
     assert.deepEqual(afterJson.listeningProgress, exportedPayload.listeningProgress);
+  });
+});
+
+describe("Upgraded Summit 2 Deep Reading & Listening Bank (Units 1–10)", () => {
+  it("exposes 200 Reading and 200 Listening entries in lightweight manifests (20/Unit) and lazy-loads per Unit", async () => {
+    assert.equal(READING_CATALOG.length, 200);
+    assert.equal(LISTENING_CATALOG.length, 200);
+
+    for (const unit of ENT503_UNITS) {
+      const rUnit = READING_CATALOG.filter((p) => p.unitId === unit.id);
+      const lUnit = LISTENING_CATALOG.filter((ex) => ex.unitId === unit.id);
+      assert.equal(rUnit.length, 20, `Reading catalog for ${unit.id} should have 20 items`);
+      assert.equal(lUnit.length, 20, `Listening catalog for ${unit.id} should have 20 items`);
+      assert.equal(rUnit.filter((p) => !p.isLegacy).length, 14);
+      assert.equal(lUnit.filter((ex) => !ex.isLegacy).length, 14);
+    }
+
+    const u01Reading = await loadReadingUnit("u01");
+    const u01Listening = await loadListeningUnit("u01");
+    assert.equal(u01Reading.length, 20);
+    assert.equal(u01Listening.length, 20);
+
+    const deepR = u01Reading.find((p) => p.id === "u01-l1-r1");
+    assert.ok(deepR && isMultiQuestionExercise(deepR));
+    assert.ok(getReadingParagraphs(deepR).length >= 2);
+    assert.ok(getReadingFlatSentences(deepR).length >= 6);
+
+    const deepL = u01Listening.find((ex) => ex.id === "u01-l1-l1");
+    assert.ok(deepL && isMultiQuestionExercise(deepL));
+    assert.ok(Array.isArray(deepL.speakers) && deepL.speakers.length >= 2);
+  });
+
+  it("grades multi-question exam exercises accurately and tracks multi-question drafts in progress engine", async () => {
+    const u01Reading = await loadReadingUnit("u01");
+    const deepR = u01Reading.find((p) => p.id === "u01-l1-r1");
+    const allCorrectAnswers = Object.fromEntries(
+      deepR.questions.map((q, idx) => [idx, q.correctIndex])
+    );
+    const perfect = gradeMultiQuestionExercise(deepR, allCorrectAnswers);
+    assert.equal(perfect.allCorrect, true);
+    assert.equal(perfect.score, deepR.questions.length);
+    assert.equal(perfect.scorePct, 100);
+    assert.deepEqual(perfect.wrongQuestionIndices, []);
+
+    const oneWrongAnswers = { ...allCorrectAnswers, 0: (deepR.questions[0].correctIndex + 1) % 4 };
+    const partial = gradeMultiQuestionExercise(deepR, oneWrongAnswers);
+    assert.equal(partial.allCorrect, false);
+    assert.equal(partial.score, deepR.questions.length - 1);
+    assert.deepEqual(partial.wrongQuestionIndices, [0]);
+
+    const unit1 = ENT503_UNITS[0];
+    const unitProgress = computeUnitProgress(unit1, {
+      readingPassages: READING_CATALOG,
+      listeningExercises: LISTENING_CATALOG,
+      readingProgress: {
+        "u01-l1-r1": {
+          unitId: "u01",
+          completed: false,
+          draft: { answers: { 0: 1, 1: 2 }, updatedAt: 9000 },
+          updatedAt: 9000,
+        },
+        "u01-exam-r1": {
+          unitId: "u01",
+          completed: true,
+          allCorrect: false,
+          accuracyPct: 80,
+          lastScore: 8,
+          wrongItems: ["q3", "q7"],
+          attempts: 1,
+          updatedAt: 9500,
+        },
+      },
+      listeningProgress: {
+        "u01-l1-l1": {
+          unitId: "u01",
+          completed: true,
+          allCorrect: false,
+          accuracyPct: 80,
+          lastScorePct: 80,
+          wrongQuestions: [2],
+          attempts: 1,
+          updatedAt: 9600,
+        },
+      },
+    });
+
+    const draftItem = unitProgress.skills.reading.items.find((x) => x.id === "u01-l1-r1");
+    assert.equal(draftItem.status, "in_progress");
+    assert.equal(draftItem.positionLabel, "Đã trả lời 2/5 câu");
+
+    const doneItem = unitProgress.skills.reading.items.find((x) => x.id === "u01-exam-r1");
+    assert.equal(doneItem.completed, true);
+    assert.equal(doneItem.wrongCount, 2);
+
+    const doneListen = unitProgress.skills.listening.items.find((x) => x.id === "u01-l1-l1");
+    assert.equal(doneListen.completed, true);
+    assert.equal(doneListen.wrongCount, 1);
+  });
+
+  it("matches evidence quotes robustly across smart quotes and multi-sentence spans, and categorizes pills cleanly", () => {
+    assert.equal(
+      doesSentenceMatchQuote(
+        "She couldn't afford formal training, so she learned on the job.",
+        "She couldn’t afford formal training"
+      ),
+      true
+    );
+    assert.equal(
+      doesSentenceMatchQuote(
+        "Blind repetition reinforces sloppy habits.",
+        "Anyone can become Mozart in 10,000 hours. Blind repetition reinforces sloppy habits."
+      ),
+      true
+    );
+    assert.equal(
+      doesSentenceMatchQuote("Unrelated opening sentence.", "completely different evidence quote"),
+      false
+    );
+
+    assert.equal(getExerciseFilterBucket({ isLegacy: true, category: "quick" }), "quick");
+    assert.equal(getExerciseFilterBucket({ isLegacy: false, category: "review", sectionId: "u01-review" }), "review-exam");
+    assert.equal(getExerciseFilterBucket({ isLegacy: false, category: "lesson", sectionId: "u03-lesson-2" }), "lesson-2");
+
+    const meta = { foundation: { short: "Cơ bản" }, exam: { short: "Luyện thi" } };
+    assert.equal(formatExercisePillLabel({ category: "unit-exam" }, 0, meta), "Đề tổng hợp");
+    assert.equal(formatExercisePillLabel({ category: "review" }, 0, meta), "Ôn tập Unit");
+    assert.equal(formatExercisePillLabel({ isLegacy: true }, 3, meta), "Nhanh 3");
+    assert.equal(
+      formatExercisePillLabel({ category: "lesson", sectionId: "u02-lesson-4", level: "exam" }, 0, meta),
+      "L4 · Luyện thi"
+    );
   });
 });

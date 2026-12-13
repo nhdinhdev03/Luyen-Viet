@@ -483,7 +483,7 @@ export const READING_U10_REV_EXAM = [
         contextNote: "Một trong những lợi ích chính mà những người ủng hộ thương mại tự do thường viện dẫn.",
       },
       {
-        phrase: "live up to expectations",
+        phrase: "lives up to expectations",
         vocabId: "u10-lesson-3-live-up-to-expectations-thanh-ngu-co-dong-tu",
         pos: "thành ngữ có động từ",
         meaning: "đáp ứng kỳ vọng",

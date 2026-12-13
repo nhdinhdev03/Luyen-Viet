@@ -13,6 +13,25 @@ import {
 
 const AudioContext = createContext(null);
 
+function pickVoiceForSpeaker(enVoices, profile, defaultLocale, fallbackVoice, usedVoiceURIs = null) {
+  if (!enVoices.length) return fallbackVoice;
+  const wantGenderTag =
+    profile?.gender === "female" ? "Nữ" : profile?.gender === "male" ? "Nam" : "";
+  const wantAccent = profile?.accent ? normalizeLangTag(profile.accent) : defaultLocale;
+  const candidates = enVoices.slice().sort((a, b) => {
+    let sa = scoreVoiceQuality(a, wantAccent);
+    let sb = scoreVoiceQuality(b, wantAccent);
+    if (wantGenderTag) {
+      if (getVoiceGenderTag(a) === wantGenderTag) sa += 65;
+      if (getVoiceGenderTag(b) === wantGenderTag) sb += 65;
+    }
+    if (usedVoiceURIs?.has(a.voiceURI)) sa -= 55;
+    if (usedVoiceURIs?.has(b.voiceURI)) sb -= 55;
+    return sb - sa;
+  });
+  return candidates[0] || fallbackVoice;
+}
+
 function loadInitialAudioPrefs() {
   const savedLocale = readRaw(STORAGE_KEYS.SPEECH_LOCALE);
   const locale = savedLocale && /^en-[A-Z]{2}$/i.test(savedLocale) ? savedLocale : "en-US";
@@ -139,7 +158,14 @@ export function AudioProvider({ onToast, children }) {
       const available = voicesRef.current.length
         ? voicesRef.current
         : window.speechSynthesis.getVoices();
-      const chosenVoice = opts.voice || resolveBestVoice(available, lang, cur.voiceURI);
+      const defaultVoice = resolveBestVoice(available, lang, cur.voiceURI);
+      let chosenVoice = opts.voice || defaultVoice;
+      if (!opts.voice && !isVi && opts.speakerProfile) {
+        const enList = available
+          .filter((v) => /^en([-_]|$)/i.test(String(v.lang || "")))
+          .sort((a, b) => scoreVoiceQuality(b, cur.locale) - scoreVoiceQuality(a, cur.locale));
+        chosenVoice = pickVoiceForSpeaker(enList, opts.speakerProfile, cur.locale, defaultVoice);
+      }
 
       const synth = window.speechSynthesis;
       const needsCancel = synth.speaking || synth.pending;
@@ -249,29 +275,7 @@ export function AudioProvider({ onToast, children }) {
 
       speakerNames.forEach((name, idx) => {
         const prof = speakerProfileMap.get(name);
-        const wantGenderTag =
-          prof?.gender === "female" ? "Nữ" : prof?.gender === "male" ? "Nam" : "";
-        const wantAccent = prof?.accent ? normalizeLangTag(prof.accent) : cur.locale;
-
-        let picked = null;
-        if (enVoices.length) {
-          const candidates = enVoices
-            .slice()
-            .sort((a, b) => {
-              let sa = scoreVoiceQuality(a, wantAccent);
-              let sb = scoreVoiceQuality(b, wantAccent);
-              if (wantGenderTag) {
-                if (getVoiceGenderTag(a) === wantGenderTag) sa += 65;
-                if (getVoiceGenderTag(b) === wantGenderTag) sb += 65;
-              }
-              if (usedVoiceURIs.has(a.voiceURI)) sa -= 55;
-              if (usedVoiceURIs.has(b.voiceURI)) sb -= 55;
-              return sb - sa;
-            });
-          picked = candidates[0] || primaryVoice;
-        } else {
-          picked = primaryVoice;
-        }
+        const picked = pickVoiceForSpeaker(enVoices, prof, cur.locale, primaryVoice, usedVoiceURIs);
         if (picked?.voiceURI) usedVoiceURIs.add(picked.voiceURI);
         speakerVoiceMap.set(name, {
           voice: picked,

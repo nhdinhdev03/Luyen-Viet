@@ -8,11 +8,13 @@ import {
 } from "../src/data/summit-ent503.js";
 import {
   READING_PASSAGES,
+  READING_CATALOG,
   READING_MIN_PER_UNIT,
   READING_MAX_PER_UNIT,
 } from "../src/data/reading-ent503.js";
 import {
   LISTENING_EXERCISES,
+  LISTENING_CATALOG,
   LISTENING_MIN_PER_UNIT,
   LISTENING_MAX_PER_UNIT,
 } from "../src/data/listening-ent503.js";
@@ -31,9 +33,13 @@ const jsFiles = [
   "src/data/core-dictionary.js",
   "src/data/reading/u01-u05.js",
   "src/data/reading/u06-u10.js",
+  "src/data/reading/manifest.js",
+  "src/data/reading/loader.js",
   "src/data/reading-ent503.js",
   "src/data/listening/u01-u05.js",
   "src/data/listening/u06-u10.js",
+  "src/data/listening/manifest.js",
+  "src/data/listening/loader.js",
   "src/data/listening-ent503.js",
   "src/lib/modes.js",
   "src/lib/storage.js",
@@ -153,7 +159,21 @@ for (const u of ENT503_UNITS) {
   }
 }
 console.log(
-  `   [OK] Reading: ${READING_PASSAGES.length} passages (${READING_PASSAGES.length / 10}/Unit) | Listening: ${LISTENING_EXERCISES.length} tracks (${LISTENING_EXERCISES.length / 10}/Unit)`
+  `   [OK] Legacy Quick Drills — Reading: ${READING_PASSAGES.length} (${READING_PASSAGES.length / 10}/Unit) | Listening: ${LISTENING_EXERCISES.length} (${LISTENING_EXERCISES.length / 10}/Unit)`
+);
+
+for (const u of ENT503_UNITS) {
+  const rc = READING_CATALOG.filter((p) => p.unitId === u.id);
+  const lc = LISTENING_CATALOG.filter((ex) => ex.unitId === u.id);
+  if (rc.length !== 20) {
+    throw new Error(`Unit ${u.id} READING_CATALOG expected 20 entries, found ${rc.length}`);
+  }
+  if (lc.length !== 20) {
+    throw new Error(`Unit ${u.id} LISTENING_CATALOG expected 20 entries, found ${lc.length}`);
+  }
+}
+console.log(
+  `   [OK] Full Catalog Manifests — Reading: ${READING_CATALOG.length} (20/Unit) | Listening: ${LISTENING_CATALOG.length} (20/Unit)`
 );
 
 console.log("\n3. Checking Vite entry, legal pages, and production build output...");
@@ -177,6 +197,14 @@ if (fs.existsSync(distIndex)) {
   if (hasReadingChunk && hasListeningChunk && hasProgressChunk) {
     console.log("   [OK] Reading, Listening, and Progress routes are code-split into lazy chunks");
   }
+  const lazyUnitChunks = distAssets.filter((f) => /^u\d{2}-[A-Za-z0-9_-]+\.js$/i.test(f));
+  const lazyLegacyChunks = distAssets.filter((f) => /^u0[16]-u(?:05|10)-[A-Za-z0-9_-]+\.js$/i.test(f));
+  if (lazyUnitChunks.length < 20) {
+    throw new Error(`Expected >= 20 lazy per-unit Reading/Listening chunks, found ${lazyUnitChunks.length}`);
+  }
+  console.log(
+    `   [OK] Lazy per-unit Reading/Listening chunks verified (${lazyUnitChunks.length} deep unit chunks + ${lazyLegacyChunks.length} lazy legacy chunks)`
+  );
 } else {
   console.log("   [INFO] dist/ not built yet — run `npm run build` before production start");
 }

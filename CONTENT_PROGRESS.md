@@ -30,8 +30,9 @@
 | u06 | 06. Troubles While Traveling | 6 → 20 | 6 → 20 | 204 (102 R + 102 L) | PASS (0 lỗi) | Hoàn thành |
 | u07 | 07. Mind Over Matter | 6 → 20 | 6 → 20 | 204 (102 R + 102 L) | PASS (0 lỗi) | Hoàn thành |
 | u08 | 08. Performing at Your Best | 6 → 20 | 6 → 20 | 204 (102 R + 102 L) | PASS (0 lỗi) | Hoàn thành |
-| u09 | 09. What Lies Ahead? | 6 → 20 | 6 → 20 | 0 | Chưa chạy | Pending |
-| u10 | 10. An Interconnected World | 6 → 20 | 6 → 20 | 0 | Chưa chạy | Pending |
+| u09 | 09. What Lies Ahead? | 6 → 20 | 6 → 20 | 204 (102 R + 102 L) | PASS (0 lỗi) | Hoàn thành |
+| u10 | 10. An Interconnected World | 6 → 20 | 6 → 20 | 204 (102 R + 102 L) | PASS (0 lỗi) | Hoàn thành |
+| **TỔNG** | **10 Units · 40 Lessons + 10 Reviews + 10 Unit Exams** | **60 → 200** | **60 → 200** | **2.040 (1.020 R + 1.020 L)** | **PASS (0 lỗi)** | **100% Hoàn thành** |
 
 ## 4. Nhật ký nghiên cứu & kiểm định từng Unit
 
@@ -83,4 +84,23 @@
 - **Nội dung bổ sung**: 14 bài Reading chuyên sâu (102 MCQs, A/B/C/D = 26/25/26/25) + 14 bài Listening chuyên sâu (102 MCQs, A/B/C/D = 26/25/25/26). Giữ nguyên 6 bài Đọc + 6 bài Nghe gốc (`u08-r1..r6`, `u08-l1..l6`).
 - **Kiểm định**: `node scripts/validate-content.mjs --unit u08` → 0 lỗi (đã sửa 2 dấu chấm thừa cuối `evidenceQuote` tại `u08-l4-l3-q1` & `q9`).
 
-*(Tiếp tục đợt cuối: Unit 9 & Unit 10)*
+### Unit 9 – 09. What Lies Ahead? (`u09`) — Hoàn thành (PASS 0 lỗi)
+- **Từ vựng tích hợp**: 88/94 mục từ vựng Unit 9 trong `summit-ent503.js` (93,6%).
+- **Nguồn nghiên cứu đã tham khảo**: Pearson Summit 2 Unit 9 Scope & Sequence (Future perfect & future perfect continuous, Future & future perfect passive, Feasibility of Technology, Medical Tech/VR/Nanotech, Climate/Renewable Energy & Demographics), British Council & BBC Learning English B2–C1 future trends/environment modules.
+- **Nội dung bổ sung**: 14 bài Reading chuyên sâu (~5.474 từ, 102 MCQs) + 14 bài Listening chuyên sâu (~4.649 từ, 102 MCQs). Giữ nguyên 6 bài Đọc + 6 bài Nghe gốc (`u09-r1..r6`, `u09-l1..l6`).
+- **Kiểm định**: `node scripts/validate-content.mjs --unit u09` → 0 lỗi (đã sửa 6 dấu chấm thừa cuối trích dẫn `evidenceQuote` trong `listening/bank/u09/review-exam.js`).
+
+### Unit 10 – 10. An Interconnected World (`u10`) — Hoàn thành (PASS 0 lỗi)
+- **Từ vựng tích hợp**: 90/97 mục từ vựng Unit 10 trong `summit-ent503.js` (92,8%).
+- **Nguồn nghiên cứu đã tham khảo**: Pearson Summit 2 Unit 10 Scope & Sequence (Formal/informal relative clauses, Reduced relative clauses, Separable/inseparable phrasal verbs, Global English/Lingua Franca, Global News, Imports vs Domestic Products, Globalization & Culture Shock), British Council & BBC Learning English B2–C1 global issues/culture modules.
+- **Nội dung bổ sung**: 14 bài Reading chuyên sâu (~5.135 từ, 102 MCQs) + 14 bài Listening chuyên sâu (~4.685 từ, 102 MCQs). Giữ nguyên 6 bài Đọc + 6 bài Nghe gốc (`u10-r1..r6`, `u10-l1..l6`).
+- **Kiểm định**: `node scripts/validate-content.mjs --unit u10` → 0 lỗi (đã chuẩn hóa độ dài 4 bài đọc sát biên `u10-l1-r2`, `u10-l2-r3`, `u10-l4-r2`, `u10-l4-r3`, sửa cụm từ chia động từ `"lives up to expectations"` tại `u10-exam-r1` và sửa 4 trích dẫn `evidenceQuote` khớp nguyên văn).
+
+---
+
+## 5. Tổng kết toàn hệ thống (10/10 Unit — Hoàn thành 100%)
+- **Reading**: 60 bài gốc (Khởi động nhanh) + **140 bài chuyên sâu mới** (120 Lesson + 10 Review + 10 Đề tổng hợp Unit) = **200 bài Reading** (~55.437 từ bài đọc mới, **1.020 câu hỏi trắc nghiệm A/B/C/D**, phân bố đáp án `266 / 247 / 258 / 249`).
+- **Listening**: 60 bài gốc (Khởi động nhanh) + **140 bài chuyên sâu mới** (120 Lesson + 10 Review + 10 Đề tổng hợp Unit) = **200 bài Listening** (~48.771 từ lời thoại đa giọng kèm dịch tiếng Việt, **1.020 câu hỏi trắc nghiệm A/B/C/D**, phân bố đáp án `256 / 257 / 250 / 257`).
+- **Tổng câu hỏi chuyên sâu mới**: **2.040 câu hỏi A/B/C/D** (100% có giải thích tiếng Việt, phân tích cả 4 phương án A/B/C/D, dẫn chứng nguyên văn khớp đoạn/dòng, từ khóa paraphrase).
+- **Tổng từ vựng Summit 2 ENT503 tích hợp bằng ID**: **887 / 952 mục (93,2%)** xác thực đối chiếu 100% với `src/data/summit-ent503.js`.
+- **Tối ưu hiệu năng**: Tách dữ liệu theo từng Unit và từng Lesson, tải lười (lazy-load) từng Unit on-demand qua Vite dynamic `import()`, `/progress` chỉ dùng manifest nhẹ (`manifest.js`).

@@ -158,7 +158,7 @@ export const READING_U10_L3 = [
         correctIndex: 3,
         paragraphIndex: 0,
         evidenceQuote:
-          "With funding provided by an international shipping group, local authorities rebuilt the harbor and constructed a modern highway linking the docks to inland factories.",
+          "With funding provided by an international shipping group, local authorities rebuilt the harbor, installed automated cranes, and constructed a modern highway linking the docks to inland factories.",
         explanationVi:
           "Đoạn 1 nêu rõ chính quyền địa phương đã xây lại cảng và làm đường cao tốc nhờ nguồn vốn do một tập đoàn vận tải biển quốc tế cung cấp.",
         distractorAnalysis: [
@@ -1005,7 +1005,7 @@ export const READING_U10_L3 = [
         correctIndex: 0,
         paragraphIndex: 3,
         evidenceQuote:
-          "Even when jobs arrive, intense cost pressure from global buyers can keep factory wages stagnant unless governments enforce labor standards.",
+          "Even when jobs arrive, intense cost pressure from global buyers can keep factory wages stagnant unless governments enforce labor standards",
         explanationVi:
           "Đoạn 4 nêu rằng ngay cả khi có việc làm, áp lực cắt giảm chi phí từ các nhà mua hàng toàn cầu vẫn có thể khiến lương nhà máy giậm chân tại chỗ nếu chính phủ không thực thi tiêu chuẩn lao động.",
         distractorAnalysis: [

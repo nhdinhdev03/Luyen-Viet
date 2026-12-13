@@ -273,7 +273,7 @@ export const LISTENING_U09_REV_EXAM = [
         ],
         correctIndex: 3,
         evidenceLineIndex: 5,
-        evidenceQuote: "Battery prices have started to come down significantly, so electric transit is bound to catch on once cities see the fuel savings.",
+        evidenceQuote: "Battery prices have started to come down significantly, so electric transit is bound to catch on once cities see the fuel savings",
         explanationVi:
           "Elena giải thích hai lý do: giá pin đã bắt đầu giảm đáng kể ('come down significantly') và các thành phố sẽ thấy khoản tiết kiệm nhiên liệu ('fuel savings').",
         distractorAnalysis: [
@@ -302,7 +302,7 @@ export const LISTENING_U09_REV_EXAM = [
         ],
         correctIndex: 2,
         evidenceLineIndex: 6,
-        evidenceQuote: "switching forty percent of diesel routes to renewable energy cut the transit agency's carbon footprint by almost a third in just two years.",
+        evidenceQuote: "switching forty percent of diesel routes to renewable energy cut the transit agency's carbon footprint by almost a third in just two years",
         explanationVi:
           "Sofia cho biết việc chuyển 40% tuyến diesel sang năng lượng tái tạo đã cắt giảm gần một phần ba ('almost a third') lượng khí thải cacbon của cơ quan giao thông chỉ trong hai năm.",
         distractorAnalysis: [
@@ -331,7 +331,7 @@ export const LISTENING_U09_REV_EXAM = [
         ],
         correctIndex: 0,
         evidenceLineIndex: 7,
-        evidenceQuote: "Expanding charging depots near coastal marshes could destroy local bird habitat.",
+        evidenceQuote: "Expanding charging depots near coastal marshes could destroy local bird habitat",
         explanationVi:
           "Liam lo ngại về hậu quả ngoài ý muốn: mở rộng trạm sạc gần đầm lầy ven biển có thể phá hủy môi trường sống của chim địa phương.",
         distractorAnalysis: [
@@ -675,7 +675,7 @@ export const LISTENING_U09_REV_EXAM = [
         ],
         correctIndex: 0,
         evidenceLineIndex: 3,
-        evidenceQuote: "I'd be concerned that insurers or companies might track private health data without genuine consent.",
+        evidenceQuote: "I'd be concerned that insurers or companies might track private health data without genuine consent",
         explanationVi:
           "Hannah lo ngại việc bắt buộc cấy chip sẽ mở đường cho các công ty hoặc hãng bảo hiểm theo dõi dữ liệu sức khỏe cá nhân mà không có sự đồng thuận thực sự.",
         distractorAnalysis: [
@@ -762,7 +762,7 @@ export const LISTENING_U09_REV_EXAM = [
         ],
         correctIndex: 3,
         evidenceLineIndex: 9,
-        evidenceQuote: "AI tools can help smaller workforces cope with older patients, provided hospitals still hire enough human caregivers.",
+        evidenceQuote: "AI tools can help smaller workforces cope with older patients, provided hospitals still hire enough human caregivers",
         explanationVi:
           "Mệnh đề điều kiện 'provided hospitals still hire enough human caregivers' cho thấy Hannah coi AI là công cụ hỗ trợ hữu ích cho lực lượng lao động mỏng, nhưng không thể thay thế đủ nhân lực con người.",
         distractorAnalysis: [
@@ -791,7 +791,7 @@ export const LISTENING_U09_REV_EXAM = [
         ],
         correctIndex: 2,
         evidenceLineIndex: 11,
-        evidenceQuote: "Without steady access to technical training, the youth unemployment rate rises fast.",
+        evidenceQuote: "Without steady access to technical training, the youth unemployment rate rises fast",
         explanationVi:
           "David nêu rõ mối quan hệ nhân quả: nếu không có quyền tiếp cận ổn định với đào tạo kỹ thuật, tỷ lệ thất nghiệp ở thanh niên sẽ tăng nhanh.",
         distractorAnalysis: [

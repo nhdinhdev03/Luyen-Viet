@@ -5,8 +5,13 @@ import {
   READING_CATALOG,
   getReadingCatalogByUnit,
   loadReadingUnit,
-} from "../../data/reading-ent503.js";
+} from "../../data/reading/loader.js";
 import {
+  COMP_FILTER_TABS,
+  OPTION_LETTERS,
+  doesSentenceMatchQuote,
+  formatExercisePillLabel,
+  getExerciseFilterBucket,
   getReadingFlatSentences,
   getReadingParagraphs,
   getUnitCompletionStats,
@@ -38,46 +43,12 @@ import {
   useHighlightTranslate,
 } from "../../context/HighlightTranslateContext.jsx";
 
-const OPTION_LETTERS = ["A", "B", "C", "D"];
-
 const LEVEL_META = {
   foundation: { label: "Cơ bản (B2)", short: "Cơ bản", badge: "vq-badge--ok" },
   intermediate: { label: "Trung cấp (B2+)", short: "Trung cấp", badge: "vq-badge--accent" },
   exam: { label: "Luyện thi (C1)", short: "Luyện thi", badge: "vq-badge--warn" },
   quick: { label: "Khởi động nhanh", short: "Nhanh", badge: "" },
 };
-
-const FILTER_TABS = [
-  { id: "ALL", label: "Tất cả" },
-  { id: "lesson-1", label: "Lesson 1" },
-  { id: "lesson-2", label: "Lesson 2" },
-  { id: "lesson-3", label: "Lesson 3" },
-  { id: "lesson-4", label: "Lesson 4" },
-  { id: "review-exam", label: "Ôn tập & Đề Unit" },
-  { id: "quick", label: "Khởi động nhanh" },
-];
-
-function getFilterBucket(item) {
-  if (!item) return "ALL";
-  if (item.isLegacy || item.category === "quick") return "quick";
-  if (item.category === "review" || item.category === "unit-exam") return "review-exam";
-  const sec = String(item.sectionId || "");
-  if (sec.endsWith("-lesson-1")) return "lesson-1";
-  if (sec.endsWith("-lesson-2")) return "lesson-2";
-  if (sec.endsWith("-lesson-3")) return "lesson-3";
-  if (sec.endsWith("-lesson-4")) return "lesson-4";
-  return "quick";
-}
-
-function formatPillLabel(item, quickIndex) {
-  if (item.category === "unit-exam") return "Đề tổng hợp";
-  if (item.category === "review") return "Ôn tập Unit";
-  if (item.isLegacy || item.category === "quick") return `Nhanh ${quickIndex}`;
-  const secMatch = String(item.sectionId || "").match(/lesson-(\d)/);
-  const lPrefix = secMatch ? `L${secMatch[1]}` : "Bài";
-  const lvl = LEVEL_META[item.level]?.short || "";
-  return lvl ? `${lPrefix} · ${lvl}` : `${lPrefix}`;
-}
 
 function buildVocabLookup(units) {
   const map = new Map();
@@ -156,14 +127,14 @@ export default function ReadingPage() {
   // Ensure filter tab displays the currently selected exercise when navigated directly via URL
   useEffect(() => {
     if (!activeCatalogMeta) return;
-    if (lessonFilter !== "ALL" && getFilterBucket(activeCatalogMeta) !== lessonFilter) {
-      setLessonFilter(getFilterBucket(activeCatalogMeta));
+    if (lessonFilter !== "ALL" && getExerciseFilterBucket(activeCatalogMeta) !== lessonFilter) {
+      setLessonFilter(getExerciseFilterBucket(activeCatalogMeta));
     }
   }, [activeCatalogMeta?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const filteredCatalog = useMemo(() => {
     if (lessonFilter === "ALL") return unitCatalog;
-    return unitCatalog.filter((c) => getFilterBucket(c) === lessonFilter);
+    return unitCatalog.filter((c) => getExerciseFilterBucket(c) === lessonFilter);
   }, [unitCatalog, lessonFilter]);
 
   const activeIndexInUnit = useMemo(
@@ -366,13 +337,18 @@ export default function ReadingPage() {
 
   const linkedVocabItems = useMemo(() => {
     if (!Array.isArray(activeExercise?.vocabIds)) return [];
+    const phraseTerms = new Set(
+      (activeExercise.phrases || []).map((ph) => String(ph?.phrase || "").trim().toLowerCase())
+    );
     const out = [];
     const seen = new Set();
     for (const vid of activeExercise.vocabIds) {
       if (seen.has(vid)) continue;
       seen.add(vid);
       const item = vocabById.get(vid);
-      if (item) out.push(item);
+      if (item && !phraseTerms.has(String(item.term || "").trim().toLowerCase())) {
+        out.push(item);
+      }
     }
     return out;
   }, [activeExercise, vocabById]);
@@ -640,11 +616,11 @@ export default function ReadingPage() {
           </div>
 
           <div className="vq-comp-filter-row" role="group" aria-label="Lọc theo Lesson">
-            {FILTER_TABS.map((tab) => {
+            {COMP_FILTER_TABS.map((tab) => {
               const count =
                 tab.id === "ALL"
                   ? unitCatalog.length
-                  : unitCatalog.filter((c) => getFilterBucket(c) === tab.id).length;
+                  : unitCatalog.filter((c) => getExerciseFilterBucket(c) === tab.id).length;
               if (tab.id !== "ALL" && count === 0) return null;
               return (
                 <button
@@ -667,7 +643,7 @@ export default function ReadingPage() {
             if (item.isLegacy || item.category === "quick") quickCounter++;
             const rec = progress[item.id];
             const isCurrent = item.id === activeExercise?.id;
-            const label = formatPillLabel(item, quickCounter);
+            const label = formatExercisePillLabel(item, quickCounter, LEVEL_META);
             return (
               <button
                 key={item.id}
@@ -821,9 +797,7 @@ export default function ReadingPage() {
                           const isSpeakingNow =
                             isPlayingPassage && sequenceState.index === item.globalIdx;
                           const matchesQuote =
-                            isFocusedPar &&
-                            focusedQuote &&
-                            item.raw.toLowerCase().includes(focusedQuote.toLowerCase().slice(0, 28));
+                            isFocusedPar && doesSentenceMatchQuote(item.raw, focusedQuote);
                           return (
                             <span
                               key={item.globalIdx}

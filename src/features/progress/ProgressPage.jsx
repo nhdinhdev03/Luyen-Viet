@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../../context/AppContext.jsx";
-import { READING_CATALOG } from "../../data/reading-ent503.js";
-import { LISTENING_CATALOG } from "../../data/listening-ent503.js";
+import { READING_CATALOG } from "../../data/reading/manifest.js";
+import { LISTENING_CATALOG } from "../../data/listening/manifest.js";
 import {
   STORAGE_KEYS,
   loadComprehensionProgress,

@@ -5,9 +5,13 @@ import {
   LISTENING_CATALOG,
   getListeningCatalogByUnit,
   loadListeningUnit,
-} from "../../data/listening-ent503.js";
+} from "../../data/listening/loader.js";
 import {
+  COMP_FILTER_TABS,
+  OPTION_LETTERS,
   buildBlankHintMask,
+  formatExercisePillLabel,
+  getExerciseFilterBucket,
   getUnitCompletionStats,
   gradeListeningExercise,
   gradeMultiQuestionExercise,
@@ -35,7 +39,6 @@ import {
 } from "../../components/Icons.jsx";
 
 const QUICK_RATES = [0.75, 0.9, 1, 1.25];
-const OPTION_LETTERS = ["A", "B", "C", "D"];
 
 const LEVEL_META = {
   foundation: { label: "Cơ bản · Hội thoại ngắn", short: "Cơ bản", badge: "vq-badge--ok" },
@@ -43,38 +46,6 @@ const LEVEL_META = {
   exam: { label: "Luyện thi (PT/FE)", short: "Luyện thi", badge: "vq-badge--warn" },
   quick: { label: "Khởi động nhanh", short: "Nhanh", badge: "" },
 };
-
-const FILTER_TABS = [
-  { id: "ALL", label: "Tất cả" },
-  { id: "lesson-1", label: "Lesson 1" },
-  { id: "lesson-2", label: "Lesson 2" },
-  { id: "lesson-3", label: "Lesson 3" },
-  { id: "lesson-4", label: "Lesson 4" },
-  { id: "review-exam", label: "Ôn tập & Đề Unit" },
-  { id: "quick", label: "Khởi động nhanh" },
-];
-
-function getFilterBucket(item) {
-  if (!item) return "ALL";
-  if (item.isLegacy || item.category === "quick") return "quick";
-  if (item.category === "review" || item.category === "unit-exam") return "review-exam";
-  const sec = String(item.sectionId || "");
-  if (sec.endsWith("-lesson-1")) return "lesson-1";
-  if (sec.endsWith("-lesson-2")) return "lesson-2";
-  if (sec.endsWith("-lesson-3")) return "lesson-3";
-  if (sec.endsWith("-lesson-4")) return "lesson-4";
-  return "quick";
-}
-
-function formatPillLabel(item, quickIndex) {
-  if (item.category === "unit-exam") return "Đề tổng hợp";
-  if (item.category === "review") return "Ôn tập Unit";
-  if (item.isLegacy || item.category === "quick") return `Nhanh ${quickIndex}`;
-  const secMatch = String(item.sectionId || "").match(/lesson-(\d)/);
-  const lPrefix = secMatch ? `L${secMatch[1]}` : "Bài";
-  const lvl = LEVEL_META[item.level]?.short || "";
-  return lvl ? `${lPrefix} · ${lvl}` : `${lPrefix}`;
-}
 
 function formatTimeSec(sec) {
   const s = Math.max(0, Math.floor(Number(sec) || 0));
@@ -141,14 +112,14 @@ export default function ListeningPage() {
 
   useEffect(() => {
     if (!activeCatalogMeta) return;
-    if (lessonFilter !== "ALL" && getFilterBucket(activeCatalogMeta) !== lessonFilter) {
-      setLessonFilter(getFilterBucket(activeCatalogMeta));
+    if (lessonFilter !== "ALL" && getExerciseFilterBucket(activeCatalogMeta) !== lessonFilter) {
+      setLessonFilter(getExerciseFilterBucket(activeCatalogMeta));
     }
   }, [activeCatalogMeta?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const filteredCatalog = useMemo(() => {
     if (lessonFilter === "ALL") return unitCatalog;
-    return unitCatalog.filter((c) => getFilterBucket(c) === lessonFilter);
+    return unitCatalog.filter((c) => getExerciseFilterBucket(c) === lessonFilter);
   }, [unitCatalog, lessonFilter]);
 
   const activeIndexInUnit = useMemo(
@@ -384,8 +355,33 @@ export default function ListeningPage() {
     if (list.length) goToExercise(nextUnitId, list[0].id);
   };
 
+  const findSpeakerProfile = useCallback(
+    (speakerName) => {
+      if (!Array.isArray(activeExercise?.speakers) || !speakerName) return null;
+      return (
+        activeExercise.speakers.find(
+          (sp) => String(sp?.name || "").trim() === String(speakerName).trim()
+        ) || null
+      );
+    },
+    [activeExercise]
+  );
+
   const handlePlayFull = (startIndex = 0) => {
     if (!activeExercise) return;
+    if (activeExercise.audioMode === "url" && activeExercise.audioUrl && htmlAudioRef.current) {
+      const el = htmlAudioRef.current;
+      if (!el.paused) {
+        el.pause();
+      } else {
+        el.playbackRate = playRate;
+        const nextPlayCount = playCount + 1;
+        setPlayCount(nextPlayCount);
+        if (!result) persistListeningDraft({ playCount: nextPlayCount });
+        el.play?.().catch(() => {});
+      }
+      return;
+    }
     if (sequenceState.playing && startIndex === 0) {
       stopSpeech();
       return;
@@ -416,22 +412,24 @@ export default function ListeningPage() {
       setCurrentLineIndex(lineIdx);
       persistListeningDraft({ currentLineIndex: lineIdx });
     }
-    if (activeExercise?.speakers && typeof lineIdx === "number") {
-      // Play single line with speaker profile via speakSequence on 1-element slice or direct speakText
-      speakText(line.text, { rate: playRate });
-      return;
-    }
-    speakText(line.text, { rate: playRate });
+    speakText(line.text, {
+      rate: playRate,
+      speakerProfile: findSpeakerProfile(line.speaker),
+    });
   };
 
   const handleJumpEvidenceLine = (lineIdx) => {
-    if (!activeExercise?.lines?.[lineIdx]) return;
+    const targetLine = activeExercise?.lines?.[lineIdx];
+    if (!targetLine) return;
     setFocusedLineIdx(lineIdx);
     const el = lineRefs.current[lineIdx];
     if (el && typeof el.scrollIntoView === "function") {
       el.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-    speakText(activeExercise.lines[lineIdx].text, { rate: playRate });
+    speakText(targetLine.text, {
+      rate: playRate,
+      speakerProfile: findSpeakerProfile(targetLine.speaker),
+    });
   };
 
   const handleToggleSaveVocab = useCallback(
@@ -740,11 +738,11 @@ export default function ListeningPage() {
           </div>
 
           <div className="vq-comp-filter-row" role="group" aria-label="Lọc theo Lesson">
-            {FILTER_TABS.map((tab) => {
+            {COMP_FILTER_TABS.map((tab) => {
               const count =
                 tab.id === "ALL"
                   ? unitCatalog.length
-                  : unitCatalog.filter((c) => getFilterBucket(c) === tab.id).length;
+                  : unitCatalog.filter((c) => getExerciseFilterBucket(c) === tab.id).length;
               if (tab.id !== "ALL" && count === 0) return null;
               return (
                 <button
@@ -767,7 +765,7 @@ export default function ListeningPage() {
             if (item.isLegacy || item.category === "quick") quickCounter++;
             const rec = progress[item.id];
             const isCurrent = item.id === activeExercise?.id;
-            const label = formatPillLabel(item, quickCounter);
+            const label = formatExercisePillLabel(item, quickCounter, LEVEL_META);
             return (
               <button
                 key={item.id}

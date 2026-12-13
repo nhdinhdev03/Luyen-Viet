@@ -183,6 +183,73 @@ export function gradeListeningExercise(exercise, { mainIdeaIndex, blankAnswers =
 }
 
 /**
+ * Shared UI constants & pure helpers for Reading (/reading) and Listening (/listening).
+ */
+export const OPTION_LETTERS = ["A", "B", "C", "D"];
+
+export const COMP_FILTER_TABS = [
+  { id: "ALL", label: "Tất cả" },
+  { id: "lesson-1", label: "Lesson 1" },
+  { id: "lesson-2", label: "Lesson 2" },
+  { id: "lesson-3", label: "Lesson 3" },
+  { id: "lesson-4", label: "Lesson 4" },
+  { id: "review-exam", label: "Ôn tập & Đề Unit" },
+  { id: "quick", label: "Khởi động nhanh" },
+];
+
+export function getExerciseFilterBucket(item) {
+  if (!item) return "ALL";
+  if (item.isLegacy || item.category === "quick") return "quick";
+  if (item.category === "review" || item.category === "unit-exam") return "review-exam";
+  const sec = String(item.sectionId || "");
+  if (sec.endsWith("-lesson-1")) return "lesson-1";
+  if (sec.endsWith("-lesson-2")) return "lesson-2";
+  if (sec.endsWith("-lesson-3")) return "lesson-3";
+  if (sec.endsWith("-lesson-4")) return "lesson-4";
+  return "quick";
+}
+
+export function formatExercisePillLabel(item, quickIndex, levelMetaMap = {}) {
+  if (!item) return "";
+  if (item.category === "unit-exam") return "Đề tổng hợp";
+  if (item.category === "review") return "Ôn tập Unit";
+  if (item.isLegacy || item.category === "quick") return `Nhanh ${quickIndex}`;
+  const secMatch = String(item.sectionId || "").match(/lesson-(\d)/);
+  const lPrefix = secMatch ? `L${secMatch[1]}` : "Bài";
+  const lvl = levelMetaMap[item.level]?.short || "";
+  return lvl ? `${lPrefix} · ${lvl}` : lPrefix;
+}
+
+/**
+ * Normalize punctuation & whitespace for quote/sentence matching.
+ */
+function normalizeMatchText(str) {
+  return String(str || "")
+    .replace(/[\u2018\u2019\u2032]/g, "'")
+    .replace(/[\u201C\u201D\u2033]/g, '"')
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Check whether a paragraph sentence overlaps a question's verbatim evidenceQuote
+ * (handles smart quotes, whitespace, partial quotes, and multi-sentence quotes).
+ */
+export function doesSentenceMatchQuote(sentence, quote) {
+  const s = normalizeMatchText(sentence);
+  const q = normalizeMatchText(quote);
+  if (!s || !q) return false;
+  if (s.includes(q)) return true;
+  if (q.length >= 20 && s.includes(q.slice(0, 28))) return true;
+  if (s.length >= 18 && q.includes(s)) return true;
+  // Handle a multi-sentence quote starting near the end of sentence 1 and ending in sentence 2
+  const tail = q.slice(-28);
+  if (q.length >= 36 && s.includes(tail)) return true;
+  return false;
+}
+
+/**
  * Detect whether an exercise uses the upgraded multi-question exam format.
  */
 export function isMultiQuestionExercise(exercise) {
