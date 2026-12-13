@@ -632,7 +632,7 @@ export const LISTENING_U04_L2 = [
         correctIndex: 2,
         evidenceLineIndex: 3,
         evidenceQuote:
-          "Oh no—I didn't realize that! ... I didn't mean to be inconsiderate, Chloe.",
+          "I didn't mean to be inconsiderate, Chloe.",
         explanationVi:
           "Jae đón nhận góp ý rất thiện chí: cậu lập tức thừa nhận không nhận ra tiếng ồn vọng qua tường, xin lỗi vì không cố ý thiếu ý tứ và sau đó chủ động đề xuất vào phòng ngủ đeo tai nghe.",
         distractorAnalysis: [

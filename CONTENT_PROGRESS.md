@@ -25,11 +25,11 @@
 | u01 | 01. Dreams and Goals | 6 → 20 | 6 → 20 | 204 (102 R + 102 L) | PASS (0 lỗi) | Hoàn thành |
 | u02 | 02. Character and Responsibility | 6 → 20 | 6 → 20 | 204 (102 R + 102 L) | PASS (0 lỗi) | Hoàn thành |
 | u03 | 03. Fears, Hardships, and Heroism | 6 → 20 | 6 → 20 | 204 (102 R + 102 L) | PASS (0 lỗi) | Hoàn thành |
-| u04 | 04. Getting Along with Others | 6 → 20 | 6 → 20 | 0 | Chưa chạy | Pending |
-| u05 | 05. Humor | 6 → 20 | 6 → 20 | 0 | Chưa chạy | Pending |
-| u06 | 06. Troubles While Traveling | 6 → 20 | 6 → 20 | 0 | Chưa chạy | Pending |
-| u07 | 07. Mind Over Matter | 6 → 20 | 6 → 20 | 0 | Chưa chạy | Pending |
-| u08 | 08. Performing at Your Best | 6 → 20 | 6 → 20 | 0 | Chưa chạy | Pending |
+| u04 | 04. Getting Along with Others | 6 → 20 | 6 → 20 | 204 (102 R + 102 L) | PASS (0 lỗi) | Hoàn thành |
+| u05 | 05. Humor | 6 → 20 | 6 → 20 | 204 (102 R + 102 L) | PASS (0 lỗi) | Hoàn thành |
+| u06 | 06. Troubles While Traveling | 6 → 20 | 6 → 20 | 204 (102 R + 102 L) | PASS (0 lỗi) | Hoàn thành |
+| u07 | 07. Mind Over Matter | 6 → 20 | 6 → 20 | 204 (102 R + 102 L) | PASS (0 lỗi) | Hoàn thành |
+| u08 | 08. Performing at Your Best | 6 → 20 | 6 → 20 | 204 (102 R + 102 L) | PASS (0 lỗi) | Hoàn thành |
 | u09 | 09. What Lies Ahead? | 6 → 20 | 6 → 20 | 0 | Chưa chạy | Pending |
 | u10 | 10. An Interconnected World | 6 → 20 | 6 → 20 | 0 | Chưa chạy | Pending |
 
@@ -53,4 +53,34 @@
 - **Nội dung bổ sung**: 14 bài Reading chuyên sâu (102 MCQs, A/B/C/D = 26/24/27/25) + 14 bài Listening chuyên sâu (102 MCQs, A/B/C/D = 26/26/25/25). Giữ nguyên 6 bài Đọc + 6 bài Nghe gốc (`u03-r1..r6`, `u03-l1..l6`).
 - **Kiểm định**: `node scripts/validate-content.mjs --unit u03` → 0 lỗi.
 
-*(Tiếp tục cuốn chiếu Unit 4 → Unit 10)*
+### Unit 4 – 04. Getting Along with Others (`u04`) — Hoàn thành (PASS 0 lỗi)
+- **Từ vựng tích hợp**: 90/90 mục từ vựng Unit 4 trong `summit-ent503.js` (**100%**).
+- **Nguồn nghiên cứu đã tham khảo**: Pearson Summit 2 Unit 4 Scope & Sequence (Cleft sentences `What`, Gerunds & infinitives, Shortcomings, Managing Anger & Friendship), British Council LearnEnglish / TeachingEnglish (interpersonal conflict & stories), BBC Learning English & ELLLO (managing stress/emotions & friendship).
+- **Nội dung bổ sung**: 14 bài Reading chuyên sâu (102 MCQs, A/B/C/D = 27/24/26/25) + 14 bài Listening chuyên sâu (102 MCQs, A/B/C/D = 25/26/26/25). Giữ nguyên 6 bài Đọc + 6 bài Nghe gốc (`u04-r1..r6`, `u04-l1..l6`).
+- **Kiểm định**: `node scripts/validate-content.mjs --unit u04` → 0 lỗi (đã sửa 1 dấu `...` trong `evidenceQuote` tại `u04-l2-l2-q4` thành trích dẫn nguyên văn).
+
+### Unit 5 – 05. Humor (`u05`) — Hoàn thành (PASS 0 lỗi)
+- **Từ vựng tích hợp**: 69/74 mục từ vựng Unit 5 trong `summit-ent503.js` (93,2%).
+- **Nguồn nghiên cứu đã tham khảo**: Pearson Summit 2 Unit 5 Scope & Sequence (Real/Unreal Conditionals, Direct & Indirect Speech, Laughter & Health, Theories of Humor, Practical Jokes & Limits of Humor), BBC Learning English & British Council B2–C1 psychology/happiness themes.
+- **Nội dung bổ sung**: 14 bài Reading chuyên sâu (102 MCQs, A/B/C/D = 27/25/25/25) + 14 bài Listening chuyên sâu (102 MCQs, A/B/C/D = 26/25/24/27). Giữ nguyên 6 bài Đọc + 6 bài Nghe gốc (`u05-r1..r6`, `u05-l1..l6`).
+- **Kiểm định**: `node scripts/validate-content.mjs --unit u05` → 0 lỗi.
+
+### Unit 6 – 06. Troubles While Traveling (`u06`) — Hoàn thành (PASS 0 lỗi)
+- **Từ vựng tích hợp**: 78/81 mục từ vựng Unit 6 trong `summit-ent503.js` (96,3%).
+- **Nguồn nghiên cứu đã tham khảo**: Pearson Summit 2 Unit 6 Scope & Sequence (`If it hadn't been for / If it weren't for`, Indirect Speech, Participial Adjectives, Travel Nightmares, Internet Safety & Lost/Damaged Luggage), British Council & BBC Learning English travel problems/cybersecurity themes.
+- **Nội dung bổ sung**: 14 bài Reading chuyên sâu (102 MCQs, A/B/C/D = 27/25/26/24) + 14 bài Listening chuyên sâu (102 MCQs, A/B/C/D = 25/26/26/25). Giữ nguyên 6 bài Đọc + 6 bài Nghe gốc (`u06-r1..r6`, `u06-l1..l6`).
+- **Kiểm định**: `node scripts/validate-content.mjs --unit u06` → 0 lỗi.
+
+### Unit 7 – 07. Mind Over Matter (`u07`) — Hoàn thành (PASS 0 lỗi)
+- **Từ vựng tích hợp**: 88/109 mục từ vựng Unit 7 trong `summit-ent503.js` (80,7%).
+- **Nguồn nghiên cứu đã tham khảo**: Pearson Summit 2 Unit 7 Scope & Sequence (Article usage, Subjunctive clauses, Indirect passive reporting, Optical illusions, Superstitions, Placebo/Nocebo effects & Mind idioms), British Council & BBC Learning English B2–C1 psychology/health modules.
+- **Nội dung bổ sung**: 14 bài Reading chuyên sâu (102 MCQs, A/B/C/D = 27/25/25/25) + 14 bài Listening chuyên sâu (102 MCQs, A/B/C/D = 26/26/25/25). Giữ nguyên 6 bài Đọc + 6 bài Nghe gốc (`u07-r1..r6`, `u07-l1..l6`).
+- **Kiểm định**: `node scripts/validate-content.mjs --unit u07` → 0 lỗi.
+
+### Unit 8 – 08. Performing at Your Best (`u08`) — Hoàn thành (PASS 0 lỗi)
+- **Từ vựng tích hợp**: 90/101 mục từ vựng Unit 8 trong `summit-ent503.js` (89,1%).
+- **Nguồn nghiên cứu đã tham khảo**: Pearson Summit 2 Unit 8 Scope & Sequence (Emphatic `do`, Negative inversion, Emotional Intelligence, Talents & Strengths, Multiple Intelligences, Focus & Genius), British Council & BBC Learning English B2–C1 cognition/productivity modules.
+- **Nội dung bổ sung**: 14 bài Reading chuyên sâu (102 MCQs, A/B/C/D = 26/25/26/25) + 14 bài Listening chuyên sâu (102 MCQs, A/B/C/D = 26/25/25/26). Giữ nguyên 6 bài Đọc + 6 bài Nghe gốc (`u08-r1..r6`, `u08-l1..l6`).
+- **Kiểm định**: `node scripts/validate-content.mjs --unit u08` → 0 lỗi (đã sửa 2 dấu chấm thừa cuối `evidenceQuote` tại `u08-l4-l3-q1` & `q9`).
+
+*(Tiếp tục đợt cuối: Unit 9 & Unit 10)*
